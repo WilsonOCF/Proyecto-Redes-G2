@@ -148,3 +148,14 @@ func TestFQDN(t *testing.T) {
 		}
 	}
 }
+
+// Una fase que empezó y no terminó (p. ej. SYN sin respuesta) cuenta hasta el fallo, no 0.
+func TestFaseInterrumpida(t *testing.T) {
+	t0 := time.Now()
+	m := &marcas{dnsIni: t0, dnsFin: t0.Add(10 * time.Millisecond), tcpIni: t0.Add(10 * time.Millisecond)}
+	var r Resultado
+	m.copiar(&r, t0.Add(2*time.Second))
+	if r.DNS != 10*time.Millisecond || r.TCP != 1990*time.Millisecond || r.TLS != 0 || r.PrimerByte != 0 {
+		t.Errorf("DNS %v TCP %v TLS %v 1er byte %v; quería 10ms, 1.99s, 0, 0", r.DNS, r.TCP, r.TLS, r.PrimerByte)
+	}
+}

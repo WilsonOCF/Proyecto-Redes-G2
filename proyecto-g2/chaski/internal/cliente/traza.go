@@ -62,12 +62,21 @@ func (m *marcas) conectado() bool {
 func (m *marcas) copiar(r *Resultado, fin time.Time) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	r.DNS = entre(m.dnsIni, m.dnsFin)
-	r.TCP = entre(m.tcpIni, m.tcpFin)
-	r.TLS = entre(m.tlsIni, m.tlsFin)
-	r.PrimerByte = entre(m.conexion, m.primerByte)
+	r.DNS = fase(m.dnsIni, m.dnsFin, fin)
+	r.TCP = fase(m.tcpIni, m.tcpFin, fin)
+	r.TLS = fase(m.tlsIni, m.tlsFin, fin)
+	r.PrimerByte = fase(m.conexion, m.primerByte, fin)
 	r.Transf = entre(m.primerByte, fin)
 	r.Reutilizada = m.reutilizada
+}
+
+// fase: duración de una fase. Si empezó y nunca terminó (la petición falló en medio),
+// cuenta hasta el fallo; así un SYN sin respuesta muestra ≈2 s en TCP y no 0.
+func fase(ini, finFase, fallo time.Time) time.Duration {
+	if !ini.IsZero() && finFase.IsZero() {
+		return entre(ini, fallo)
+	}
+	return entre(ini, finFase)
 }
 
 func entre(a, b time.Time) time.Duration {

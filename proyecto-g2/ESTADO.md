@@ -58,6 +58,7 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - 30/11 F03: iperf3 se mide con `-w` = 2×BDP (mín. 64 KB): sin eso, la cola pfifo de 1000 paquetes a 1 Mbit/s acumula ~12 s y iperf3 no recibe sus resultados.
 - 30/11 F04: agentes = imagen `chaski/agente:f04` (herramientas de F03 + `chaski`), montan `/certs`, `/escenarios` (`chaski/escenarios`) y `/resultados`. Pruebas: `docker build --target pruebas chaski` (golang Debian por `-race`). En el límite `max_en_vuelo` la petición espera y se cuenta (`esperas_por_maximo`); su espera entra en `total_plan_ms`.
 - 30/11 F04: `cierre: servidor` no envía `close_notify` tras la respuesta y espera el FIN; si lo enviara, nginx responde RST y su TIME_WAIT desaparece (medido).
+- 30/11 F04: una fase que empezó y no terminó (p. ej. SYN sin respuesta) se mide hasta el instante del fallo, no como 0. En Git Bash, `PYTHONIOENCODING=utf-8` para que python escriba bien los acentos.
 
 ## Problemas abiertos
 - RAM de Windows con el lab F01 arriba: entre 0,65 y 2,18 GB libres (el lab solo usa ~30 MiB; el resto son otros programas). Hay que cerrar programas antes de F02+ (umbral F00: 5 GB).
@@ -94,9 +95,8 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - traceroute: salto 1 = router a ≈ RTT/2 y salto 2 = edge; TTL 63; 22 interfaces con offloads apagados; conntrack `src=10.20.x.10 → dst=10.30.0.1N`; el edge ve la IP del router. `--puertos 40000-40099` → puerto 40053.
 - No demostrado: comportamiento de fq_codel vs pfifo bajo carga (E2) y si el límite de CPU del router frena el reenvío. RAM del lab: 68 MiB; Windows: 4,82 GB libres.
 
-### F04 (30/11/2026, verificada con una 2.ª pasada)
-- Criterio cumplido (`sh resultados/f04/verificar.sh` → `verificacion.txt`; esperado commiteado antes en `esperado.md`): `go vet` + `go test -race` en verde (4 paquetes). probe en mala sin pérdida, 20 peticiones: DNS 200,7–207,4, TCP 200,6–208,4 y TLS 201,5–210,2 ms; negocia HTTP/1.1 y HTTP/2.0.
-- run 100/s × 30 s: **3000 filas** las dos veces, 0 errores, p50 12,13 / 12,07 ms y retraso del despachador con p99 de 1,19 / 1,20 ms. La consulta DNS cruza el router (`dns-por-router.txt`).
-- Predicción fallida: TLS 1–2 ms más rápido. El ClientHello de Go 1.25 pesa 1474 B (X25519MLKEM768) y el vuelo del servidor, 818 B: los dos caben en el burst de 1600 B de HTB. Algunos totales quedaron en 804 ms (predicho ≥ 805).
-- TIME_WAIT (`cierre-time-wait.txt`): con cierre cliente, el agente suma +41 y el edge +0; con cierre servidor, el edge suma +40 y hay 0 RST (antes del arreglo: edge +0 por RST).
-- Otros (`otros-escenarios.txt`): Poisson 995 filas (20 usuarios h2, 975 reutilizadas); pico 1500 = 20×25 + 200×5, todas nuevas; keylog con 4 secretos TLS 1.3. No demostrado: abrir el keylog en Wireshark y el comportamiento con carga que sature el servidor (E5/E8). HTTP/3 queda para F05.
+### F04 (30/11/2026, 4 pasadas; la última con el binario final)
+- Criterio cumplido (`sh resultados/f04/verificar.sh` → `verificacion-4.txt`; esperados en `esperado.md` y `esperado-2.md`, commiteados antes). `go vet` + `go test -race`: 4 paquetes ok. probe en mala sin pérdida (40 probes): DNS 200,7–207,4, TCP 200,4–211,3 y TLS 201,5–213,4 ms; negocia HTTP/1.1 y HTTP/2.0.
+- run 100/s × 30 s: **3000 filas** en las 4 pasadas (3000 `t_plan` distintos cada 10,0 ms, columnas exactas), 0 errores, p50 ≈ 12,1 ms. Extra en el lab: con `max_en_vuelo: 1`, 999 esperas registradas (p50 11,6 ms desde el envío y 3391 ms desde el plan); keylog descifrado con TShark; `timeout_conexion` real (TCP 1990 ms).
+- Predicción fallida: TLS 36/40 bajo los 203 ms predichos (ClientHello de 1474 B + 818 B del servidor caben en el burst de 1600 B de HTB); 16/40 totales bajo 805 ms. Corregidos 2 errores de CHASKI: RST de nginx con `cierre: servidor` (ahora edge +40 TIME_WAIT, 0 RST) y fase interrumpida que marcaba 0 ms.
+- Sin demostrar en el lab (solo pruebas unitarias): `sin_puertos`, `reset`, `timeout_respuesta`, `http_429`, `http_5xx` (E3/E4/E8). Limitaciones: `peso: 0` = 1; los agentes ven `ca.key` (volumen `certs`, solo lectura). HTTP/3 queda para F05.

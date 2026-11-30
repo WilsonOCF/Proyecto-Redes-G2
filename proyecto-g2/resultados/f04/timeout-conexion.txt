@@ -1,0 +1,6 @@
+(binario con el arreglo de fases interrumpidas)
+regla puesta: -A FORWARD -p tcp -m tcp --dport 444 --tcp-flags FIN,SYN,RST,ACK SYN -j DROP
+  1    11.4  1990.1     0.0          0.0        0.0    2001.6       0                 0  timeout_conexion
+chaski: petición 1: timeout_conexion (estado 0): context deadline exceeded
+regla quitada: 0 reglas con 444
+chaski: petición 1: rechazada (estado 0): dial tcp4 10.30.0.80:444: connect: connection refused

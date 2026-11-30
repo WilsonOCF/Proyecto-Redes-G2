@@ -1,0 +1,17 @@
+nombre: tope-en-vuelo
+url: https://tienda.g2.lab
+proto: h1
+conexion: reutilizar
+max_en_vuelo: 1
+carga: { tipo: constante, tasa: 200, duracion: 5s }
+rutas: [ { ruta: /api/productos } ]
+salida: /resultados/f04/run-tope-en-vuelo
+chaski run "tope-en-vuelo": 1000 peticiones en 5s (constante, h1, reutilizar)
+filas=1000 planificadas=1000 enviadas=1000 ok=1000 errores=map[] esperas_por_maximo=999
+latencia desde el plan: p50=3391.49 p90=6057.98 p99=6651.90 p99.9=6713.34 max=6721.53 ms
+retraso del despachador (envío − plan): p99=6639.615 max=6709.247 ms
+salida: /resultados/f04/run-tope-en-vuelo.csv y /resultados/f04/run-tope-en-vuelo.json
+filas CSV: 1000
+despacho {'planificadas': 1000, 'enviadas': 1000, 'esperas_por_maximo': 999, 'no_enviadas': 0} duracion_real_s 11.72
+latencia_desde_envio p50 11.6 p99 12.7 max 47.8
+latencia_desde_plan p50 3391.5 p99 6651.9 max 6721.5
