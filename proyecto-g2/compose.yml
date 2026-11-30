@@ -1,5 +1,10 @@
-# Laboratorio CHASKI (G2). F01: redes, DNS, certificados, edge, apps provisionales y bench.
-# Los routers ISP, agentes, PostgreSQL y monitoreo se añaden en fases posteriores.
+# Laboratorio CHASKI (G2). F01: redes, DNS, certificados, edge y bench. F02: apps en Go + PostgreSQL.
+# Los routers ISP, agentes y monitoreo se añaden en fases posteriores.
+#
+# Variables (se eligen al levantar, p. ej. UPSTREAM=round_robin docker compose up -d edge):
+#   UPSTREAM     least_conn (defecto) | round_robin       -> edge/upstream/*.conf
+#   LIMITE       off (defecto) | global | porip           -> edge/limite/*.conf
+#   BUSCAR_ITER  rondas de SHA-256 de /api/buscar (44000, calibrado en F02)
 #
 # CPU separada (cpuset) para que el generador no robe CPU al servidor:
 #   0-5   servidor bajo prueba (edge, apps, postgres)
@@ -18,27 +23,29 @@ networks:
 volumes:
   certs: {}   # CA, certificado y clave (nunca salen a Git)
   www: {}     # estáticos aleatorios
+  pgdata: {}  # datos de PostgreSQL
+  logs-edge: {}  # registro de acceso del edge (acceso.log)
 
-# App provisional (se reemplaza en F02 por la API en Go)
+# App tienda en Go (app/). La API escucha solo en net-dc y la gestión solo en net-mgmt.
 x-app: &app
-  image: busybox:1.37
-  command:
-    - sh
-    - -c
-    - |
-      mkdir -p /www/api
-      echo "app provisional $$HOSTNAME" > /www/index.html
-      cp /www/index.html /www/api/index.html
-      exec httpd -f -p 8000 -h /www
+  build: ./app
+  image: chaski/app:f02
+  depends_on:
+    postgres: { condition: service_healthy }
   cpuset: "0-5"
   cpus: 0.5
   mem_limit: 128m
   healthcheck:
-    test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/"]
+    test: ["CMD", "tienda", "-salud"]
     interval: 10s
     timeout: 3s
     retries: 3
   restart: unless-stopped
+
+# Contraseña solo de laboratorio: PostgreSQL no publica ningún puerto y solo está en net-dc.
+x-app-env: &app-env
+  DB_URL: postgres://tienda:tienda_lab@10.40.0.20:5432/tienda
+  BUSCAR_ITER: ${BUSCAR_ITER:-44000}   # calibrado en F02: ~100 pet/s con 0,5 CPU
 
 services:
   # --- Tareas de una sola vez ---
@@ -97,6 +104,9 @@ services:
       - "127.0.0.1:443:443/udp"
     volumes:
       - ./edge/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./edge/upstream/${UPSTREAM:-least_conn}.conf:/etc/nginx/upstream.conf:ro
+      - ./edge/limite/${LIMITE:-off}.conf:/etc/nginx/limite.conf:ro
+      - logs-edge:/var/log/edge
       - certs:/certs:ro
       - www:/srv/www:ro
     cpuset: "0-5"
@@ -114,21 +124,64 @@ services:
   app-1:
     <<: *app
     hostname: app-1
+    environment:
+      <<: *app-env
+      APP_NOMBRE: app-1
+      API_ADDR: 10.40.0.11:8000
+      MGMT_ADDR: 10.50.0.41:9100
     networks:
       net-dc:   { ipv4_address: 10.40.0.11 }
       net-mgmt: { ipv4_address: 10.50.0.41 }
   app-2:
     <<: *app
     hostname: app-2
+    environment:
+      <<: *app-env
+      APP_NOMBRE: app-2
+      API_ADDR: 10.40.0.12:8000
+      MGMT_ADDR: 10.50.0.42:9100
     networks:
       net-dc:   { ipv4_address: 10.40.0.12 }
       net-mgmt: { ipv4_address: 10.50.0.42 }
   app-3:
     <<: *app
     hostname: app-3
+    environment:
+      <<: *app-env
+      APP_NOMBRE: app-3
+      API_ADDR: 10.40.0.13:8000
+      MGMT_ADDR: 10.50.0.43:9100
     networks:
       net-dc:   { ipv4_address: 10.40.0.13 }
       net-mgmt: { ipv4_address: 10.50.0.43 }
+
+  # --- Base de datos ---
+  postgres:
+    image: postgres:16-alpine
+    hostname: postgres
+    environment:
+      POSTGRES_USER: tienda
+      POSTGRES_PASSWORD: tienda_lab   # solo laboratorio (ver x-app-env)
+      POSTGRES_DB: tienda
+    # Configuración ligera: poca memoria compartida y pocas conexiones.
+    command: >
+      postgres -c shared_buffers=32MB -c max_connections=30
+               -c work_mem=1MB -c maintenance_work_mem=16MB
+               -c effective_cache_size=128MB
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      net-dc: { ipv4_address: 10.40.0.20 }
+    cpuset: "0-5"
+    mem_limit: 512m
+    shm_size: 64m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tienda -d tienda -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
 
   # --- Cliente de pruebas ---
   bench:

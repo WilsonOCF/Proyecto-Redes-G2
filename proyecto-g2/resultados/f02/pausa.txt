@@ -1,0 +1,10 @@
+=== POST /admin/pausa?t=25 a las 3 apps (desde net-mgmt)
+{"backend":"app-1","hasta":"2026-11-30T05:24:01Z","segundos":25}
+{"backend":"app-2","hasta":"2026-11-30T05:24:01Z","segundos":25}
+{"backend":"app-3","hasta":"2026-11-30T05:24:02Z","segundos":25}
+bench -> /admin/pausa: 000 (no llega: solo mgmt)
+--- 100 peticiones (una cada ~0,25 s) por el edge; se muestran las lentas (> 0,3 s):
+  seg :41  app-2  0.822 s
+  seg :51  app-1  0.866 s
+  seg :01  app-3  0.851 s
+tienda_pausa_activa 0

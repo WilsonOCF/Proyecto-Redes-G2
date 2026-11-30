@@ -1,0 +1,38 @@
+=== tamaño de /api/productos
+2023 bytes
+
+=== limit_req apagado por defecto: 300 peticiones rápidas
+    300 200
+
+=== UPSTREAM=round_robin LIMITE=global
+    server 10.40.0.11:8000;
+    server 10.40.0.12:8000;
+limit_req zone=global burst=50 nodelay;
+limit_req_status 429;
+--- 30 peticiones:
+     10 x-backend: app-1
+     10 x-backend: app-2
+     10 x-backend: app-3
+--- 300 peticiones en paralelo (tasa 200 r/s, burst 50):
+    300 200
+
+=== vuelta a los valores por defecto (least_conn, off)
+least_conn: 2
+reglas limit_req activas: 0
+=== LIMITE=global con wrk (-c32 -d5s) a 8081 /api/productos
+  198967 requests in 5.00s, 62.21MB read
+  Non-2xx or 3xx responses: 197917
+Requests/sec:  39778.97
+   3000 /api/productos
+--- 200 aceptadas por segundo (log del edge, últimos 5 s con tráfico):
+
+=== mismo wrk con LIMITE=off (por defecto)
+  63164 requests in 5.00s, 131.92MB read
+Requests/sec:  12620.46
+=== LIMITE=global, wrk 3 s: códigos en el log del edge
+  120079 requests in 3.10s, 37.61MB read
+  Non-2xx or 3xx responses: 119409
+    670 200
+ 119438 429
+2026-11-30T05:23:11+00:00 10.30.0.70 "GET /api/productos HTTP/1.1" 429 HTTP/1.1 162 rt=0.000 up=- urt=- ust=-
+vuelta a LIMITE=off, reglas activas: 0

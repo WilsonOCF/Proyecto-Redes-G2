@@ -1,0 +1,41 @@
+=== /api/productos: tamaño y cabecera
+HTTP/2 200 
+content-type: application/json
+x-backend: app-1
+cuerpo: 1616 bytes, productos: 20
+[{"id":1,"nombre":"Producto 001","categoria":"hogar","precio":42.9,"stock":23},{"id":2,"nombre":"Producto 002","categoria":"tecnologia","precio":79.9,"stock":36
+
+=== 30 peticiones a /api/productos (UPSTREAM=least_conn)
+     10 x-backend: app-1
+     10 x-backend: app-2
+     10 x-backend: app-3
+
+=== POST /api/pedido
+{"backend":"app-2","creado":"2026-11-30T05:17:01.51736Z","id":1}
+  -> HTTP 201
+{"error":"se espera {\"producto_id\":N,\"cantidad\":N}"}
+  -> HTTP 400 (pedido inválido)
+--- en PostgreSQL:
+ id | producto_id |    nombre    | cantidad | backend |            creado            
+----+-------------+--------------+----------+---------+------------------------------
+  1 |           7 | Producto 007 |        3 | app-2   | 2026-11-30 05:17:01.51736+00
+(1 row)
+
+productos: 200
+shared_buffers: 32MB
+
+=== /api/buscar
+{"huella":"13d0fb98","q":"libros","resultados":[{"id":3,"nombre":"Producto 003","categoria":"libros","precio":116.9,"stock":49},{"id":8,"nom
+  -> 200 en 0.005949 s
+
+=== gestión solo en mgmt
+bench -> 10.50.0.41:9100/metrics: 000
+bench -> /metrics por el edge: 404
+tienda_pausa_activa 0
+tienda_peticion_segundos_count{codigo="200",ruta="/api/buscar"} 1
+tienda_peticion_segundos_count{codigo="200",ruta="/api/productos"} 11
+tienda_peticion_segundos_count{codigo="200",ruta="/healthz"} 4
+
+=== log de acceso del edge (últimas 2 líneas)
+2026-11-30T05:17:03+00:00 10.30.0.70 "GET /api/buscar?q=libros HTTP/2.0" 200 HTTP/2.0 871 rt=0.002 up=10.40.0.11:8000 urt=0.003 ust=200
+2026-11-30T05:17:07+00:00 10.30.0.70 "GET /metrics HTTP/2.0" 404 HTTP/2.0 19 rt=0.000 up=10.40.0.12:8000 urt=0.001 ust=404

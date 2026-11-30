@@ -6,7 +6,7 @@
 |---|---|---|---|
 | F00 | Entorno y pruebas críticas | hecho | 29/11/2026 |
 | F01 | Topología base, DNS, TLS, edge | hecho | 29/11/2026 |
-| F02 | App tienda + PostgreSQL + balanceo | pendiente | |
+| F02 | App tienda + PostgreSQL + balanceo | hecho | 30/11/2026 |
 | F03 | Routers ISP: NAT + emulación | pendiente | |
 | F04 | CHASKI núcleo (H1/H2, capas, carga abierta) | pendiente | |
 | F05 | CHASKI HTTP/3 + página de 31 objetos | pendiente | |
@@ -53,9 +53,11 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 
 - 29/11 F01: curl con HTTP/3 se compila en `bench` con ngtcp2 + GnuTLS (Alpine no trae ninguno). Edge con `ssl_ecdh_curve X25519:prime256v1` para un ServerHello pequeño. Las claves TLS viven en el volumen `certs`, no en el disco de Windows.
 - 29/11 F01: en Git Bash usar `MSYS_NO_PATHCONV=1` para `docker compose exec ... /ruta`.
+- 30/11 F02: `/api/buscar` = SHA-256 repetido, `BUSCAR_ITER=44000` (≈ 98 pet/s por backend). API en net-dc:8000; `/metrics` y `/admin/pausa` solo en net-mgmt:9100. Balanceo con `UPSTREAM`, límite con `LIMITE` (por defecto `off`; clave global `$server_name`, 429).
 
 ## Problemas abiertos
 - RAM de Windows con el lab F01 arriba: entre 0,65 y 2,18 GB libres (el lab solo usa ~30 MiB; el resto son otros programas). Hay que cerrar programas antes de F02+ (umbral F00: 5 GB).
+- La capacidad por backend cambia con la carga total: 94–99 pet/s sola, 110–121 con las 3 a la vez (detrás del edge suman 345). Hipótesis sin verificar: Windows elige núcleos P o E para las CPU de WSL. En E8, medir la saturación en las mismas condiciones.
 - net-fibra/4g/mala no existen en Docker hasta F03: ningún servicio las usa todavía.
 - `bbr` no aparece al encender WSL. Tras el reinicio el valor fue `reno cubic`; `modprobe tcp_bbr` lo agrega. Hay que repetirlo en cada arranque. No se omite BBR en E5.
 
@@ -73,3 +75,9 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - 6 servicios *healthy*. `certs` y `estaticos` son de un solo uso (salen con 0, sin healthcheck). RAM del lab: 24–31 MiB. Windows: entre 0,65 y 2,18 GB libres según el momento.
 - Certificado ECDSA P-256 de 456–458 B (cada firma varía), solo la hoja. Primer datagrama QUIC del servidor: 1200 B (≤ 3600). Windows llega por 127.0.0.1:443 (HTTP/1.1, con `--ssl-no-revoke`).
 - No cumple: net-fibra, net-4g y net-mala están declaradas, pero Docker no las crea hasta que un servicio las use (F03). `index.html` es base64 y se comprime al 70 % (gzip apagado, sin efecto en lo medido).
+
+### F02 (30/11/2026)
+- Criterio cumplido: 30 × `/api/productos` → 10/10/10 por `X-Backend`. Pedido id 2 (producto 42, app-1) visible en `pedidos`. Prueba: `sh resultados/f02/verificar.sh`.
+- **Capacidad de un backend (0,5 CPU, `/api/buscar`): 97,18 / 98,25 / 99,19 / 97,48 pet/s** (CPU ≈ 50 %, p50 ≈ 116 ms, p99 ≈ 390 ms). `/api/productos` en un backend: 3565 pet/s. Archivo: `resultados/f02/capacidad.txt`.
+- `LIMITE=global`: 670 respuestas 200 en 3,1 s (= 50 + 200 × 3,1) y el resto 429. Pausa: lentas solo en :40, :50 y :00, en las 3 apps.
+- RAM del lab: 142 MiB (postgres 77 MiB). Windows: 5,74 GB libres al empezar y 3,93 GB con carga; no hizo falta cerrar programas.

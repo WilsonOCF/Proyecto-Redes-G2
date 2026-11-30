@@ -1,0 +1,53 @@
+# Capacidad de UN backend (app-1, 0,5 CPU) en /api/buscar — 30/11/2026 00:19
+# wrk -t2 -c16 -d20s, directo a 10.40.0.11:8000 desde net-dc (sin edge ni TLS), generador en CPU 6-11
+BUSCAR_ITER=44000
+corrida 1:
+CPU app-1 a mitad: 50.05%
+     50%  116.72ms
+     90%  292.27ms
+     99%  388.26ms
+Requests/sec:     98.25
+corrida 2:
+CPU app-1 a mitad: 49.12%
+     50%  117.70ms
+     90%  293.43ms
+     99%  390.41ms
+Requests/sec:     97.18
+corrida 3:
+CPU app-1 a mitad: 50.62%
+     50%  114.41ms
+     90%  291.50ms
+     99%  395.11ms
+Requests/sec:     99.19
+
+# Referencia: /api/productos (lee PostgreSQL) en un backend
+     50%    1.97ms
+     99%   72.35ms
+Requests/sec:   3565.08
+
+# Extra: los 3 backends detrás del edge (least_conn), wrk desde bench a 8081 /api/buscar
+     50%  108.45ms
+     99%  385.48ms
+Requests/sec:    344.89
+     50%  108.48ms
+     99%  382.36ms
+Requests/sec:    344.93
+chaski-edge-1 6.996MiB / 256MiB
+chaski-app-1-1 8.809MiB / 128MiB
+chaski-app-3-1 8.828MiB / 128MiB
+chaski-app-2-1 8.84MiB / 128MiB
+chaski-postgres-1 77.29MiB / 512MiB
+chaski-coredns-1 14.33MiB / 64MiB
+chaski-bench-1 17.12MiB / 256MiB
+TOTAL lab: 142.2 MiB
+Windows: 3.93 GB disponibles
+
+# Comparación solo vs simultáneo (directo, sin edge), wrk -t2 -c16 -d15s
+--- 3 wrk a la vez, uno directo a cada app:
+app-1 Requests/sec:    121.43
+app-2 Requests/sec:    110.04
+app-3 Requests/sec:    119.20
+--- otra vez app-1 sola:
+Requests/sec:     94.32
+# Topología vista por WSL: cpu0-1, 2-3, ... 18-19 aparecen como hermanos HT (también 12-19,
+# aunque los núcleos E del i7-12700H no tienen HT): la topología de WSL es virtual.
