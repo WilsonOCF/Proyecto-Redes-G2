@@ -1,0 +1,87 @@
+=== 0) arranque desde cero (down -v + up -d) 30/11/2026 00:06
+redes del laboratorio creadas por Docker:
+chaski_net-core
+chaski_net-dc
+chaski_net-mgmt
+
+=== 1) dig @10.30.0.53 tienda.g2.lab (desde bench)
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 33012
+tienda.g2.lab.		60	IN	A	10.30.0.80
+;; SERVER: 10.30.0.53#53(10.30.0.53) (UDP)
+
+=== 2a) curl -v --cacert (sin forzar versión)
+* ALPN: curl offers h2,http/1.1
+* SSL connection using TLS1.3 / ECDHE_RSA_AES_256_GCM_SHA384
+* ALPN: server accepted h2
+< HTTP/2 200 
+< alt-svc: h3=":443"; ma=86400
+--- openssl s_client (GnuTLS rotula mal el tipo de clave)
+Peer signature type: ecdsa_secp256r1_sha256
+Protocol: TLSv1.3
+ALPN protocol: h2
+Verify return code: 0 (ok)
+certificados enviados: 1
+tamaño DER del certificado: 456 bytes
+
+=== 2b) curl --http1.1
+* ALPN: curl offers http/1.1
+* SSL connection using TLS1.3 / ECDHE_RSA_AES_256_GCM_SHA384
+* ALPN: server accepted http/1.1
+app provisional app-1
+< HTTP/1.1 200 OK
+
+=== 2c) curl --http3-only
+* SSL connection using TLS1.3 / ECDHE_RSA_AES_128_GCM_SHA256
+* using HTTP/3
+< HTTP/3 200 
+--- primeros datagramas QUIC (límite anti-amplificación = 3 x 1200 = 3600 B)
+eth0  Out IP 10.30.0.70.53574 > 10.30.0.80.443: UDP, length 1200
+eth0  In  IP 10.30.0.80.443 > 10.30.0.70.53574: UDP, length 1200
+eth0  Out IP 10.30.0.70.53574 > 10.30.0.80.443: UDP, length 1200
+eth0  Out IP 10.30.0.70.53574 > 10.30.0.80.443: UDP, length 1406
+
+=== 3) docker compose ps
+SERVICE     STATUS
+app-1       Up 31 seconds (healthy)
+app-2       Up 31 seconds (healthy)
+app-3       Up 31 seconds (healthy)
+bench       Up 31 seconds (healthy)
+certs       Exited (0) 31 seconds ago
+coredns     Up 31 seconds (healthy)
+edge        Up 20 seconds (healthy)
+estaticos   Exited (0) 31 seconds ago
+--- RAM (docker stats)
+chaski-edge-1 6.816MiB / 256MiB
+chaski-app-3-1 1.293MiB / 128MiB
+chaski-app-1-1 1.344MiB / 128MiB
+chaski-app-2-1 1.277MiB / 128MiB
+chaski-coredns-1 10.94MiB / 64MiB
+chaski-bench-1 2.516MiB / 256MiB
+TOTAL lab: 24.4 MiB
+Windows: 1.45 GB disponibles de 15.64 GB
+
+=== Extra: tareas de la fase
+HTTP/1.1 301 Moved Permanently
+Location: https://tienda.g2.lab/
+5MB.bin: 200 5242880 B
+index.html: 200 16553 B
+objetos 200 y 20480 B por H3: 30/30
+5MB.bin comprimido con gzip: 5243698 B (no comprimible si ~5,24 MB)
+8081 en claro (net-core): 200
+stub_status desde bench (net-core): 000
+stub_status desde mgmt: Active connections: 1 
+      2 app provisional app-1
+      2 app provisional app-2
+      2 app provisional app-3
+interfaces del edge: core0 dc0 mgmt0 
+edge cpuset=0-5 cpus=1000000000 mem=268435456
+app-1 cpuset=0-5 cpus=500000000 mem=134217728
+app-2 cpuset=0-5 cpus=500000000 mem=134217728
+app-3 cpuset=0-5 cpus=500000000 mem=134217728
+coredns cpuset=12-19 cpus=0 mem=67108864
+bench cpuset=6-11 cpus=1000000000 mem=268435456
+puertos publicados: 127.0.0.1:80 127.0.0.1:443/tcp 127.0.0.1:443/udp
+Windows -> 127.0.0.1:443: 200 16553 B HTTP/1.1
+index.html: 16553 B -> gzip 11523 B
+obj-01.bin: 20480 B -> gzip 20503 B
+cabeceras content-encoding con Accept-Encoding gzip,br: 0

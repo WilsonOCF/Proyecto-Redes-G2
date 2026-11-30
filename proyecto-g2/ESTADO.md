@@ -55,7 +55,8 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - 29/11 F01: en Git Bash usar `MSYS_NO_PATHCONV=1` para `docker compose exec ... /ruta`.
 
 ## Problemas abiertos
-- RAM de Windows con el lab F01 arriba: 2,18 GB libres (el lab usa 31,7 MiB). Hay que cerrar programas otra vez antes de F02+.
+- RAM de Windows con el lab F01 arriba: entre 0,65 y 2,18 GB libres (el lab solo usa ~30 MiB; el resto son otros programas). Hay que cerrar programas antes de F02+ (umbral F00: 5 GB).
+- net-fibra/4g/mala no existen en Docker hasta F03: ningún servicio las usa todavía.
 - `bbr` no aparece al encender WSL. Tras el reinicio el valor fue `reno cubic`; `modprobe tcp_bbr` lo agrega. Hay que repetirlo en cada arranque. No se omite BBR en E5.
 
 ## Notas por fase
@@ -67,8 +68,8 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - RAM ya pasa el umbral: 6,60 GB disponibles tras cerrar ChatGPT, el Administrador de tareas y Enlace móvil. Docker siguió abierto.
 - El laboratorio queda cerrado en esta laptop. Una segunda máquina es solo respaldo. Presenta todo el grupo.
 
-### F01 (29/11/2026)
-- Criterio cumplido: `dig` → 10.30.0.80 (TTL 60). TLS1.3 + ALPN h2, `--http1.1` y `--http3-only` responden 200. Salidas en `resultados/f01/`.
-- 6 servicios *healthy* (`certs` y `estaticos` salen con 0). RAM del lab: **31,7 MiB** (`resultados/f01/ram.txt`).
-- Certificado ECDSA P-256 de 458 B DER, solo la hoja. El primer datagrama QUIC del servidor mide 1200 B (≤ 3600): 1 RTT.
-- cpuset: servidor 0-5, generadores 6-11, infraestructura 12-19. Interfaces del edge: core0/dc0/mgmt0.
+### F01 (29/11/2026, reverificada desde cero el 30/11)
+- Criterio cumplido: `dig` → 10.30.0.80 (TTL 60). TLS1.3 + ALPN h2, `--http1.1` y `--http3-only` responden 200. Prueba: `sh resultados/f01/verificar.sh` → `verificacion-2.txt`.
+- 6 servicios *healthy*. `certs` y `estaticos` son de un solo uso (salen con 0, sin healthcheck). RAM del lab: 24–31 MiB. Windows: entre 0,65 y 2,18 GB libres según el momento.
+- Certificado ECDSA P-256 de 456–458 B (cada firma varía), solo la hoja. Primer datagrama QUIC del servidor: 1200 B (≤ 3600). Windows llega por 127.0.0.1:443 (HTTP/1.1, con `--ssl-no-revoke`).
+- No cumple: net-fibra, net-4g y net-mala están declaradas, pero Docker no las crea hasta que un servicio las use (F03). `index.html` es base64 y se comprime al 70 % (gzip apagado, sin efecto en lo medido).
