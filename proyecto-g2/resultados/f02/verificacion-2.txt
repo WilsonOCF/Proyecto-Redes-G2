@@ -1,0 +1,45 @@
+=== 0) arranque desde cero (down -v borra también la BD)
+productos=200 pedidos=0
+=== 30/11/2026 00:32  upstream: least_conn
+SERVICE     STATUS
+app-1       Up 23 seconds (healthy)
+app-2       Up 23 seconds (healthy)
+app-3       Up 23 seconds (healthy)
+bench       Up 29 seconds (healthy)
+certs       Exited (0) 29 seconds ago
+coredns     Up 29 seconds (healthy)
+edge        Up 12 seconds (healthy)
+estaticos   Exited (0) 29 seconds ago
+postgres    Up 29 seconds (healthy)
+
+=== 1) 30 peticiones a /api/productos: reparto por X-Backend
+     10 x-backend: app-1
+     10 x-backend: app-2
+     10 x-backend: app-3
+
+=== 2) un pedido insertado y visible en la BD
+{"backend":"app-1","creado":"2026-11-30T05:32:27.872721Z","id":1}
+  -> HTTP 201
+ id | producto_id | cantidad | backend |            creado             
+----+-------------+----------+---------+-------------------------------
+  1 |          42 |        1 | app-1   | 2026-11-30 05:32:27.872721+00
+(1 row)
+
+=== 3) capacidad de UN backend (app-1, 0,5 CPU): wrk directo desde net-dc, CPU 6-11
+BUSCAR_ITER=44000
+    Req/Sec    48.83     14.40   131.00     75.50%
+     50%  121.57ms
+     99%  394.67ms
+Requests/sec:     97.50
+
+=== Extra A) keepalive edge -> apps: wrk 4 s y conexiones TCP del edge hacia :8000 (0x1F40)
+  antes:       3 ESTABLISHED
+  32120 requests in 4.01s, 67.08MB read
+  después:       1 ESTABLISHED
+  después:      27 TIME_WAIT
+
+=== Extra B) tiempo máximo de /api/pedido con PostgreSQL detenido
+{"error":"context deadline exceeded"}
+  -> HTTP 503 en 2.005691 s
+{"backend":"app-3","creado":"2026-11-30T05:33:05.823399Z","id":2}
+  -> HTTP 201 tras arrancar postgres

@@ -76,8 +76,8 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - Certificado ECDSA P-256 de 456–458 B (cada firma varía), solo la hoja. Primer datagrama QUIC del servidor: 1200 B (≤ 3600). Windows llega por 127.0.0.1:443 (HTTP/1.1, con `--ssl-no-revoke`).
 - No cumple: net-fibra, net-4g y net-mala están declaradas, pero Docker no las crea hasta que un servicio las use (F03). `index.html` es base64 y se comprime al 70 % (gzip apagado, sin efecto en lo medido).
 
-### F02 (30/11/2026)
-- Criterio cumplido: 30 × `/api/productos` → 10/10/10 por `X-Backend`. Pedido id 2 (producto 42, app-1) visible en `pedidos`. Prueba: `sh resultados/f02/verificar.sh`.
-- **Capacidad de un backend (0,5 CPU, `/api/buscar`): 97,18 / 98,25 / 99,19 / 97,48 pet/s** (CPU ≈ 50 %, p50 ≈ 116 ms, p99 ≈ 390 ms). `/api/productos` en un backend: 3565 pet/s. Archivo: `resultados/f02/capacidad.txt`.
-- `LIMITE=global`: 670 respuestas 200 en 3,1 s (= 50 + 200 × 3,1) y el resto 429. Pausa: lentas solo en :40, :50 y :00, en las 3 apps.
-- RAM del lab: 142 MiB (postgres 77 MiB). Windows: 5,74 GB libres al empezar y 3,93 GB con carga; no hizo falta cerrar programas.
+### F02 (30/11/2026, reverificada desde cero)
+- Criterio cumplido (`sh resultados/f02/verificar.sh --desde-cero` → `verificacion-2.txt`): 10/10/10 por `X-Backend`, el pedido id 1 aparece en `pedidos` (BD recién creada: 200 productos, 0 pedidos).
+- **Capacidad de un backend (0,5 CPU, `/api/buscar`): 97,18 / 98,25 / 99,19 / 97,48 / 97,50 pet/s** (CPU ≈ 50 %, p50 116–122 ms, p99 ≈ 390 ms). `/api/productos`: 3565 pet/s. `resultados/f02/capacidad.txt`.
+- Keepalive: 32 120 peticiones dejan 27 TIME_WAIT (el edge recicla cada 1000 por `keepalive_requests`). BD detenida: el pedido da 503 en 2,006 s. `LIMITE=global`: 670 respuestas 200 y el resto 429.
+- Sin demostrar: diferencia least_conn vs round_robin (ambos dan 10/10/10; queda para E9) y `LIMITE=porip` (E8). La pausa no retiene las peticiones que ya estaban en curso al empezar el segundo congelado. RAM del lab: 142 MiB.
