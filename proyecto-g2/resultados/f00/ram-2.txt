@@ -1,0 +1,15 @@
+# Segunda verificación de RAM, 29/11/2026
+# FreePhysicalMemory (páginas totalmente libres)
+RAM_libre_estricta_GB=1.99
+# GlobalMemoryStatusEx ullAvailPhys (lo que el Administrador de tareas llama disponible)
+RAM_disponible_GB=4.74
+Load_percent=69
+RAM_total_GB=15.64
+Umbral_fase_GB=5
+WSLCONFIG=no
+Docker_MemBytes=8129257472
+
+# netem en la misma pasada
+baseline rtt min/avg/max/mdev = 0.055/0.088/0.242/0.051 ms
+delay 100ms rtt min/avg/max/mdev = 100.138/100.284/100.474/0.094 ms
+500 packets transmitted, 457 received, 8.6% packet loss

@@ -1,0 +1,15 @@
+# Tras reiniciar Windows para instalar Wireshark (29/11/2026)
+RAM_libre_GB=3.92
+TShark (Wireshark) 4.6.10
+Docker Server=29.5.3 Kernel=6.18.33.1-microsoft-standard-WSL2
+
+# Congestión justo después del reinicio, sin modprobe:
+net.ipv4.tcp_available_congestion_control = reno cubic
+# Tras modprobe tcp_bbr:
+net.ipv4.tcp_available_congestion_control = reno cubic bbr
+# docker run --sysctl net.ipv4.tcp_congestion_control=bbr
+net.ipv4.tcp_congestion_control = bbr
+
+# netem delay 100ms, 5 pings, contenedores desechables
+rtt min/avg/max/mdev = 0.063/0.074/0.092/0.010 ms
+rtt min/avg/max/mdev = 100.189/100.233/100.281/0.032 ms

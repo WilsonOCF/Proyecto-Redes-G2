@@ -4,7 +4,7 @@
 
 | Fase | Contenido | Estado | Fecha |
 |---|---|---|---|
-| F00 | Entorno y pruebas críticas | pendiente | |
+| F00 | Entorno y pruebas críticas | hecho | 29/11/2026 |
 | F01 | Topología base, DNS, TLS, edge | pendiente | |
 | F02 | App tienda + PostgreSQL + balanceo | pendiente | |
 | F03 | Routers ISP: NAT + emulación | pendiente | |
@@ -21,13 +21,44 @@
 | F14 | Artículo final, tríptico, entregables, demo | pendiente | |
 
 ## Hechos medidos del entorno
-(los llena F00: kernel, qdiscs disponibles, rango de puertos, versión de nginx…)
+
+Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`.
+
+| Prueba | Medición | ¿Sirve? |
+|---|---|---|
+| Kernel | `6.18.33.1-microsoft-standard-WSL2` | sí |
+| RAM Windows | tras cerrar ChatGPT, el Administrador de tareas y Enlace móvil: 6,60 GB disponibles, carga 57 %. Antes: 4,74 GB | sí, pasa de 5 GB |
+| Docker | 29.5.3, Compose 5.1.4, memoria del motor 7,57 GB, sin remoto git | sí, estaba encendido |
+| netem delay 100 ms | esta pasada: 0,088 ms → 100,284 ms. Antes: 100,228 ms, 100,225 ms y 100,233 ms | sí |
+| netem loss 10 % | esta pasada: 8,6 % (457/500). Antes: 8,8 %, 9 % y 9,2 % | sí, cerca de 10 % |
+| htb + pfifo + fq_codel | las tres colas quedaron instaladas en `dummy0` | sí |
+| ifb + mirred | filtro con 5 aciertos y `ifb0` transmitió 5 paquetes | sí |
+| MASQUERADE y `--to-ports` | las dos reglas en nat | sí |
+| conntrack | verificación: `-C` = 6 y `-L` muestra flujos | sí |
+| ethtool | `tso`, `gso` y `gro` en off (salida 0) | sí |
+| `ip_local_port_range` | 32768–60999 | medido |
+| `tcp_tw_reuse` | 2 | medido |
+| `tcp_syn_linear_timeouts` | 4 | medido |
+| `somaxconn` | 4096 | medido |
+| Congestión | en frío, tras reiniciar: `reno cubic`. Con el módulo ya cargado: `reno cubic bbr` | el módulo sí carga; no está listo al encender WSL |
+| Timeouts conntrack (s) | close 10, close_wait 60, established 432000, fin_wait 120, last_ack 30, max_retrans 300, syn_recv 60, syn_sent 120, time_wait 120, unacknowledged 300 | medido |
+| nginx | 1.31.10, `grep -o http_v3` imprime `http_v3` | sí |
+| Wireshark en Windows | TShark 4.6.10, instalado; el reinicio no borró las pruebas | sí |
 
 ## Decisiones tomadas y por qué
 - 29/11: Go se compila en Docker; `lab.py` reemplaza a make.
 - 29/11: ancho de banda (HTB + cola) y retardo/pérdida (netem en IFB) van separados, para poder comparar pfifo con fq_codel.
+- 29/11 F00: no hay plan B de VM, de IFB ni de Caddy. BBR no se omite: el módulo carga con `modprobe tcp_bbr` y el contenedor lo fija con `--sysctl` (un `sysctl -w` posterior choca con un sistema de archivos de solo lectura).
+- 29/11 F00: el laboratorio corre en una sola laptop. Otra máquina es respaldo opcional, no un requisito. La presentación del 11/12 la hace todo el grupo.
 
 ## Problemas abiertos
-(ninguno)
+- `bbr` no aparece al encender WSL. Tras el reinicio el valor fue `reno cubic`; `modprobe tcp_bbr` lo agrega. Hay que repetirlo en cada arranque. No se omite BBR en E5.
 
 ## Notas por fase
+
+### F00 (29/11/2026)
+- Criterio formal cumplido: tabla completa y conclusión «el diseño es viable tal cual». RAM nueva en `resultados/f00/ram-3.txt`.
+- netem esta pasada: 0,088 ms → 100,284 ms. Pérdida pedida 10 %: medida 8,6 % (457/500).
+- nginx 1.31.10 imprime `http_v3`. Git local, sin remoto. TShark 4.6.10.
+- RAM ya pasa el umbral: 6,60 GB disponibles tras cerrar ChatGPT, el Administrador de tareas y Enlace móvil. Docker siguió abierto.
+- El laboratorio queda cerrado en esta laptop. Una segunda máquina es solo respaldo. Presenta todo el grupo.

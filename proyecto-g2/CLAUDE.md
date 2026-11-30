@@ -25,7 +25,7 @@ Hitos: **04/12/2026** avance del artículo + test + mínimo funcional (E0, E2, E
 ## Entorno (verificado el 29/11/2026)
 
 Windows 11, i7-12700H (20 hilos), 16 GB RAM (**suele haber poca libre**), Docker Desktop 29.5 / Compose 5.1 sobre WSL2, Python 3.12, Git, Node.
-**No están instalados:** Go, make, Wireshark, gh. Por eso:
+**No están instalados:** Go, make, gh. Wireshark sí: TShark 4.6.10 (instalado el 29/11, exigió reiniciar Windows). Por eso:
 - Go se compila **dentro de Docker** (multi-stage). No exigir Go en Windows.
 - En vez de `make` se usa **`python lab.py <comando>`** (solo biblioteca estándar).
 - Las capturas se hacen con tshark/tcpdump en contenedor y se abren con Wireshark de Windows.

@@ -1,0 +1,10 @@
+# 29/11/2026
+RAM_total_GB=15.64
+RAM_libre_al_empezar_GB=0.75
+RAM_libre_al_terminar_GB=2.29
+NO_WSLCONFIG
+Docker Server=29.5.3
+Docker Compose=v5.1.4
+Kernel=6.18.33.1-microsoft-standard-WSL2
+MemTotalBytes=8129241088
+Wireshark en Windows=no

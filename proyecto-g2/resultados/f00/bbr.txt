@@ -1,0 +1,11 @@
+# Antes de modprobe (contenedor con NET_ADMIN):
+net.ipv4.tcp_available_congestion_control = reno cubic
+
+# Tras: docker run --privileged -v /lib/modules:/lib/modules ... modprobe tcp_bbr
+net.ipv4.tcp_available_congestion_control = reno cubic bbr
+
+# sysctl -w dentro de un contenedor ya creado:
+# sysctl: error setting key 'net.ipv4.tcp_congestion_control': Read-only file system
+
+# docker run --rm --sysctl net.ipv4.tcp_congestion_control=bbr alpine:3.21 sysctl net.ipv4.tcp_congestion_control
+net.ipv4.tcp_congestion_control = bbr

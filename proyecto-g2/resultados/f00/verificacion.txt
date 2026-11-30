@@ -1,0 +1,78 @@
+# Verificación F00, misma sesión, salida filtrada.
+# Peer 172.30.80.3. Contenedores borrados al terminar.
+
+===== UNAME =====
+6.18.33.1-microsoft-standard-WSL2
+===== HERRAMIENTAS =====
+SI tc
+SI iptables
+SI conntrack
+SI ethtool
+SI iperf3
+SI ping
+iperf 3.17.1 (cJSON 1.7.15)
+===== BASELINE =====
+10 packets transmitted, 10 received, 0% packet loss, time 1836ms
+rtt min/avg/max/mdev = 0.057/0.096/0.308/0.071 ms
+===== NETEM DELAY =====
+DELAY_EXIT:0
+qdisc netem 8002: root refcnt 21 limit 1000 delay 100ms seed 6304606722611014752
+10 packets transmitted, 10 received, 0% packet loss, time 1805ms
+rtt min/avg/max/mdev = 100.121/100.228/100.381/0.086 ms
+===== NETEM LOSS =====
+LOSS_EXIT:0
+500 packets transmitted, 456 received, 8.8% packet loss, time 8023ms
+rtt min/avg/max/mdev = 0.014/0.059/0.285/0.028 ms
+===== HTB PFIFO FQ_CODEL =====
+HTB=si
+HTB_CLASS=si
+PFIFO=si
+FQ_CODEL=si
+qdisc pfifo 10: parent 1:10 limit 100p
+qdisc fq_codel 20: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn
+===== IFB MIRRED (contador) =====
+filter ... (rule hit 5 success 5)
+action mirred (Egress Redirect to device ifb0) stolen
+Sent 420 bytes 5 pkt (dropped 0, overlimits 0 requeues 0)
+ifb0 TX: 490 bytes, 5 packets
+ping durante el redirect: 5 packets transmitted, 5 received
+===== NAT CONNTRACK =====
+MASQUERADE=si
+MASQUERADE_TOPORTS=si
+conntrack -C: 6
+===== ETHTOOL =====
+ETHTOOL_EXIT:0
+tcp-segmentation-offload: off
+generic-segmentation-offload: off
+generic-receive-offload: off
+===== SYSCTL =====
+net.ipv4.ip_local_port_range = 32768	60999
+net.ipv4.tcp_tw_reuse = 2
+net.ipv4.tcp_syn_linear_timeouts = 4
+net.core.somaxconn = 4096
+net.ipv4.tcp_available_congestion_control = reno cubic bbr
+# Este "bbr" es el módulo ya cargado en esta sesión.
+# Tras el reinicio, antes de modprobe, el valor fue: reno cubic
+# (ver post-reinicio.txt).
+===== CONNTRACK TIMEOUTS =====
+net.netfilter.nf_conntrack_tcp_timeout_close = 10
+net.netfilter.nf_conntrack_tcp_timeout_close_wait = 60
+net.netfilter.nf_conntrack_tcp_timeout_established = 432000
+net.netfilter.nf_conntrack_tcp_timeout_fin_wait = 120
+net.netfilter.nf_conntrack_tcp_timeout_last_ack = 30
+net.netfilter.nf_conntrack_tcp_timeout_max_retrans = 300
+net.netfilter.nf_conntrack_tcp_timeout_syn_recv = 60
+net.netfilter.nf_conntrack_tcp_timeout_syn_sent = 120
+net.netfilter.nf_conntrack_tcp_timeout_time_wait = 120
+net.netfilter.nf_conntrack_tcp_timeout_unacknowledged = 300
+
+# nginx
+http_v3
+nginx version: nginx/1.31.10
+
+# Host en esta verificación
+RAM_libre_GB=1.18
+RAM_total_GB=15.64
+WSLCONFIG=no
+git remote: vacío
+TShark (Wireshark) 4.6.10

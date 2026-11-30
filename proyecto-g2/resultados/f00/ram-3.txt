@@ -1,0 +1,11 @@
+# Tras cerrar ChatGPT, Administrador de tareas y Enlace móvil. 29/11/2026
+# No se cerró Docker.
+CERRADO Taskmgr ~192MB
+CERRADO ChatGPT ~690MB
+CERRADO PhoneExperienceHost ~143MB
+Available_GB=6.6
+Load_percent=57
+Free_GB=6.6
+RAM_total_GB=15.64
+Umbral_fase_GB=5
+WSLCONFIG=no
