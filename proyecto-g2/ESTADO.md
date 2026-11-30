@@ -5,7 +5,7 @@
 | Fase | Contenido | Estado | Fecha |
 |---|---|---|---|
 | F00 | Entorno y pruebas críticas | hecho | 29/11/2026 |
-| F01 | Topología base, DNS, TLS, edge | pendiente | |
+| F01 | Topología base, DNS, TLS, edge | hecho | 29/11/2026 |
 | F02 | App tienda + PostgreSQL + balanceo | pendiente | |
 | F03 | Routers ISP: NAT + emulación | pendiente | |
 | F04 | CHASKI núcleo (H1/H2, capas, carga abierta) | pendiente | |
@@ -51,7 +51,11 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - 29/11 F00: no hay plan B de VM, de IFB ni de Caddy. BBR no se omite: el módulo carga con `modprobe tcp_bbr` y el contenedor lo fija con `--sysctl` (un `sysctl -w` posterior choca con un sistema de archivos de solo lectura).
 - 29/11 F00: el laboratorio corre en una sola laptop. Otra máquina es respaldo opcional, no un requisito. La presentación del 11/12 la hace todo el grupo.
 
+- 29/11 F01: curl con HTTP/3 se compila en `bench` con ngtcp2 + GnuTLS (Alpine no trae ninguno). Edge con `ssl_ecdh_curve X25519:prime256v1` para un ServerHello pequeño. Las claves TLS viven en el volumen `certs`, no en el disco de Windows.
+- 29/11 F01: en Git Bash usar `MSYS_NO_PATHCONV=1` para `docker compose exec ... /ruta`.
+
 ## Problemas abiertos
+- RAM de Windows con el lab F01 arriba: 2,18 GB libres (el lab usa 31,7 MiB). Hay que cerrar programas otra vez antes de F02+.
 - `bbr` no aparece al encender WSL. Tras el reinicio el valor fue `reno cubic`; `modprobe tcp_bbr` lo agrega. Hay que repetirlo en cada arranque. No se omite BBR en E5.
 
 ## Notas por fase
@@ -62,3 +66,9 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - nginx 1.31.10 imprime `http_v3`. Git local, sin remoto. TShark 4.6.10.
 - RAM ya pasa el umbral: 6,60 GB disponibles tras cerrar ChatGPT, el Administrador de tareas y Enlace móvil. Docker siguió abierto.
 - El laboratorio queda cerrado en esta laptop. Una segunda máquina es solo respaldo. Presenta todo el grupo.
+
+### F01 (29/11/2026)
+- Criterio cumplido: `dig` → 10.30.0.80 (TTL 60). TLS1.3 + ALPN h2, `--http1.1` y `--http3-only` responden 200. Salidas en `resultados/f01/`.
+- 6 servicios *healthy* (`certs` y `estaticos` salen con 0). RAM del lab: **31,7 MiB** (`resultados/f01/ram.txt`).
+- Certificado ECDSA P-256 de 458 B DER, solo la hoja. El primer datagrama QUIC del servidor mide 1200 B (≤ 3600): 1 RTT.
+- cpuset: servidor 0-5, generadores 6-11, infraestructura 12-19. Interfaces del edge: core0/dc0/mgmt0.

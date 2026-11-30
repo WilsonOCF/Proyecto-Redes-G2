@@ -1,0 +1,37 @@
+### openssl s_client (tipo de clave y cadena)
+Binary file (standard input) matches
+certificados enviados por el servidor: 1
+### 80 -> 443
+HTTP/1.1 301 Moved Permanently
+Location: https://tienda.g2.lab/pagina/
+### 5MB.bin
+200 5242880 bytes 2
+### 31 objetos por H3
+obj-01..30 con 200 y 20480 bytes: 30/30
+### upstream keepalive: reparto entre apps (9 peticiones)
+      3 app provisional app-1
+      3 app provisional app-2
+      3 app provisional app-3
+### 8081 en claro en net-core
+10.30.0.80:8081 -> 200
+### stub_status solo en mgmt (desde bench debe fallar)
+000
+bench no llega a 10.50.0.80:8080 (correcto)
+Active connections: 1 
+server accepts handled requests
+ 60 60 59 
+Reading: 0 Writing: 1 Waiting: 0 
+### interfaces del edge (interface_name)
+core0 dc0 mgmt0 
+chaski_net-core=10.30.0.80 chaski_net-dc=10.40.0.80 chaski_net-mgmt=10.50.0.80 
+### cpuset / límites
+edge cpuset=0-5 cpus=1000000000 mem=268435456
+app-1 cpuset=0-5 cpus=500000000 mem=134217728
+app-2 cpuset=0-5 cpus=500000000 mem=134217728
+app-3 cpuset=0-5 cpus=500000000 mem=134217728
+coredns cpuset=12-19 cpus=0 mem=67108864
+bench cpuset=6-11 cpus=1000000000 mem=268435456
+### puertos publicados
+127.0.0.1:443
+127.0.0.1:443
+127.0.0.1:80

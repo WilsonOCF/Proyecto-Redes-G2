@@ -1,0 +1,6 @@
+* GnuTLS priority: NORMAL:%PROFILE_MEDIUM:-ARCFOUR-128:-CTYPE-ALL:+CTYPE-X509:-VERS-SSL3.0:-VERS-TLS-ALL:+VERS-TLS1.3:+VERS-TLS1.2
+* ALPN: curl offers http/1.1
+* SSL connection using TLS1.3 / ECDHE_RSA_AES_256_GCM_SHA384
+* ALPN: server accepted http/1.1
+< HTTP/1.1 200 OK
+app provisional app-1

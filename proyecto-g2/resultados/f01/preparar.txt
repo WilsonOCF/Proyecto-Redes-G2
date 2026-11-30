@@ -1,0 +1,6 @@
+estaticos-1  | estaticos: listos
+estaticos-1  | -rw-r--r-- 1 root root 5242880 Nov 30 04:51 5MB.bin
+estaticos-1  | index.html = 16553 bytes; objetos = 30
+certs-1      | Certificate request self-signature ok
+certs-1      | subject=CN=tienda.g2.lab
+certs-1      | certs: tamaño DER del certificado de tienda.g2.lab = 458 bytes

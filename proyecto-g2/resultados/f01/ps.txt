@@ -1,0 +1,9 @@
+SERVICE     STATUS
+app-1       Up 3 minutes (healthy)
+app-2       Up 3 minutes (healthy)
+app-3       Up 3 minutes (healthy)
+bench       Up 3 minutes (healthy)
+certs       Exited (0) 3 minutes ago
+coredns     Up 2 minutes (healthy)
+edge        Up 3 minutes (healthy)
+estaticos   Exited (0) 3 minutes ago

@@ -1,0 +1,152 @@
+# Laboratorio CHASKI (G2). F01: redes, DNS, certificados, edge, apps provisionales y bench.
+# Los routers ISP, agentes, PostgreSQL y monitoreo se añaden en fases posteriores.
+#
+# CPU separada (cpuset) para que el generador no robe CPU al servidor:
+#   0-5   servidor bajo prueba (edge, apps, postgres)
+#   6-11  generadores (agentes, bench)
+#   12-19 infraestructura (dns, routers, monitoreo)
+name: chaski
+
+networks:
+  net-fibra: { ipam: { config: [ { subnet: 10.20.1.0/24 } ] } }
+  net-4g:    { ipam: { config: [ { subnet: 10.20.2.0/24 } ] } }
+  net-mala:  { ipam: { config: [ { subnet: 10.20.3.0/24 } ] } }
+  net-core:  { ipam: { config: [ { subnet: 10.30.0.0/24 } ] } }
+  net-dc:    { ipam: { config: [ { subnet: 10.40.0.0/24 } ] } }
+  net-mgmt:  { ipam: { config: [ { subnet: 10.50.0.0/24 } ] } }
+
+volumes:
+  certs: {}   # CA, certificado y clave (nunca salen a Git)
+  www: {}     # estáticos aleatorios
+
+# App provisional (se reemplaza en F02 por la API en Go)
+x-app: &app
+  image: busybox:1.37
+  command:
+    - sh
+    - -c
+    - |
+      mkdir -p /www/api
+      echo "app provisional $$HOSTNAME" > /www/index.html
+      cp /www/index.html /www/api/index.html
+      exec httpd -f -p 8000 -h /www
+  cpuset: "0-5"
+  cpus: 0.5
+  mem_limit: 128m
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/"]
+    interval: 10s
+    timeout: 3s
+    retries: 3
+  restart: unless-stopped
+
+services:
+  # --- Tareas de una sola vez ---
+  certs:
+    image: nginx:mainline          # trae openssl; no hace falta descargar nada
+    entrypoint: ["sh", "/script/generar.sh"]
+    volumes:
+      - ./certs/generar.sh:/script/generar.sh:ro
+      - certs:/certs
+    network_mode: none
+    restart: "no"
+
+  estaticos:
+    image: nginx:mainline
+    entrypoint: ["sh", "/script/estaticos.sh"]
+    volumes:
+      - ./edge/estaticos.sh:/script/estaticos.sh:ro
+      - www:/srv/www
+    network_mode: none
+    restart: "no"
+
+  # --- DNS ---
+  coredns:
+    build: ./dns
+    image: chaski/coredns:f01
+    hostname: coredns
+    networks:
+      net-core: { ipv4_address: 10.30.0.53 }
+    cpuset: "12-19"
+    mem_limit: 64m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+  # --- Servidor bajo prueba ---
+  edge:
+    image: nginx:mainline
+    hostname: edge
+    depends_on:
+      certs:     { condition: service_completed_successfully }
+      estaticos: { condition: service_completed_successfully }
+      app-1:     { condition: service_healthy }
+      app-2:     { condition: service_healthy }
+      app-3:     { condition: service_healthy }
+    networks:
+      # interface_name: el nombre de la interfaz no depende del orden de conexión
+      net-core: { ipv4_address: 10.30.0.80, interface_name: core0, gw_priority: 1 }
+      net-dc:   { ipv4_address: 10.40.0.80, interface_name: dc0 }
+      net-mgmt: { ipv4_address: 10.50.0.80, interface_name: mgmt0 }
+    ports:                          # solo en 127.0.0.1 de Windows
+      - "127.0.0.1:80:80/tcp"
+      - "127.0.0.1:443:443/tcp"
+      - "127.0.0.1:443:443/udp"
+    volumes:
+      - ./edge/nginx.conf:/etc/nginx/nginx.conf:ro
+      - certs:/certs:ro
+      - www:/srv/www:ro
+    cpuset: "0-5"
+    cpus: 1
+    mem_limit: 256m
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://10.50.0.80:8080/estado"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+  app-1:
+    <<: *app
+    hostname: app-1
+    networks:
+      net-dc:   { ipv4_address: 10.40.0.11 }
+      net-mgmt: { ipv4_address: 10.50.0.41 }
+  app-2:
+    <<: *app
+    hostname: app-2
+    networks:
+      net-dc:   { ipv4_address: 10.40.0.12 }
+      net-mgmt: { ipv4_address: 10.50.0.42 }
+  app-3:
+    <<: *app
+    hostname: app-3
+    networks:
+      net-dc:   { ipv4_address: 10.40.0.13 }
+      net-mgmt: { ipv4_address: 10.50.0.43 }
+
+  # --- Cliente de pruebas ---
+  bench:
+    build: ./bench
+    image: chaski/bench:f01
+    hostname: bench
+    networks:
+      net-core: { ipv4_address: 10.30.0.70 }
+    dns: [10.30.0.53]               # resuelve tienda.g2.lab con CoreDNS
+    volumes:
+      - certs:/certs:ro             # para curl --cacert /certs/ca.crt
+    cap_add: [NET_ADMIN, NET_RAW]   # tcpdump
+    cpuset: "6-11"
+    cpus: 1
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "dig +short +time=2 @10.30.0.53 tienda.g2.lab | grep -qx 10.30.0.80"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped

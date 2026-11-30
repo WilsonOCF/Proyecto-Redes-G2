@@ -1,0 +1,7 @@
+* GnuTLS priority: NORMAL:%PROFILE_MEDIUM:-ARCFOUR-128:-CTYPE-ALL:+CTYPE-X509:-VERS-SSL3.0:-VERS-TLS-ALL:+VERS-TLS1.3:+VERS-TLS1.2
+* ALPN: curl offers h2,http/1.1
+* SSL connection using TLS1.3 / ECDHE_RSA_AES_256_GCM_SHA384
+* ALPN: server accepted h2
+< HTTP/2 200 
+< content-length: 16553
+< alt-svc: h3=":443"; ma=86400

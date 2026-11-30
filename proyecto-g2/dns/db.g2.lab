@@ -1,0 +1,12 @@
+; Zona g2.lab. TTL 60 s: corto para poder cambiarlo en los experimentos.
+$ORIGIN g2.lab.
+$TTL 60
+@       IN SOA  ns.g2.lab. admin.g2.lab. (
+                2026112901 ; serial (fecha + número)
+                3600       ; refresh
+                600        ; retry
+                86400      ; expire
+                60 )       ; TTL negativo
+@       IN NS   ns.g2.lab.
+ns      IN A    10.30.0.53
+tienda  IN A    10.30.0.80

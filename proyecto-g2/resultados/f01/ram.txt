@@ -1,0 +1,8 @@
+chaski-coredns-1 11.55MiB / 64MiB
+chaski-bench-1 1.996MiB / 256MiB
+chaski-edge-1 13.99MiB / 256MiB
+chaski-app-3-1 1.207MiB / 128MiB
+chaski-app-1-1 1.488MiB / 128MiB
+chaski-app-2-1 1.426MiB / 128MiB
+TOTAL 31.7 MiB
+2.18 GB disponibles de 15.64 GB

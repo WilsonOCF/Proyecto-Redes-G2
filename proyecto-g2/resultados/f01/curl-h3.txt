@@ -1,0 +1,13 @@
+* GnuTLS priority: NORMAL:%PROFILE_MEDIUM:-VERS-ALL:+VERS-TLS1.3:-CIPHER-ALL:+AES-128-GCM:+AES-256-GCM:+CHACHA20-POLY1305:+AES-128-CCM:-GROUP-ALL:+GROUP-SECP256R1:+GROUP-X25519:+GROUP-SECP384R1:+GROUP-SECP521R1:%DISABLE_TLS13_COMPAT_MODE
+* SSL connection using TLS1.3 / ECDHE_RSA_AES_128_GCM_SHA256
+* using HTTP/3
+* [HTTP/3] [0] OPENED stream for https://tienda.g2.lab/pagina/
+* [HTTP/3] [0] [:method: GET]
+* [HTTP/3] [0] [:scheme: https]
+* [HTTP/3] [0] [:authority: tienda.g2.lab]
+* [HTTP/3] [0] [:path: /pagina/]
+* [HTTP/3] [0] [user-agent: curl/8.23.0]
+* [HTTP/3] [0] [accept: */*]
+> GET /pagina/ HTTP/3
+< HTTP/3 200 
+< alt-svc: h3=":443"; ma=86400

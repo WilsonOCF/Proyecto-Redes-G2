@@ -1,0 +1,14 @@
+# CoreDNS del laboratorio: solo responde la zona g2.lab.
+g2.lab:53 {
+    file /etc/coredns/db.g2.lab
+    health :8080     # HTTP de salud para el healthcheck de Docker
+    errors
+}
+
+# Cualquier otro nombre: NXDOMAIN rápido (el laboratorio no sale a Internet).
+.:53 {
+    template ANY ANY {
+        rcode NXDOMAIN
+    }
+    errors
+}
