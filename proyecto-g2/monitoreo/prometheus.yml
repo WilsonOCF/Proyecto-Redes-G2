@@ -1,0 +1,19 @@
+# Prometheus del laboratorio (F06). Todo se lee por net-mgmt (10.50.0.0/24): no pasa por los routers.
+global:
+  scrape_interval: 2s
+  scrape_timeout: 1500ms
+
+scrape_configs:
+  - job_name: agentes            # chaski agente :9100
+    static_configs:
+      - { targets: ["10.50.0.21:9100"], labels: { agente: fibra } }
+      - { targets: ["10.50.0.22:9100"], labels: { agente: 4g } }
+      - { targets: ["10.50.0.23:9100"], labels: { agente: mala } }
+  - job_name: apps               # app tienda :9100 (/metrics)
+    static_configs:
+      - { targets: ["10.50.0.41:9100"], labels: { backend: app-1 } }
+      - { targets: ["10.50.0.42:9100"], labels: { backend: app-2 } }
+      - { targets: ["10.50.0.43:9100"], labels: { backend: app-3 } }
+  - job_name: edge               # nginx-prometheus-exporter (lee stub_status del edge)
+    static_configs:
+      - targets: ["10.50.0.91:9113"]

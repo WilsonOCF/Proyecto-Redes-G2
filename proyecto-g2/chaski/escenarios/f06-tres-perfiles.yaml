@@ -1,0 +1,17 @@
+# F06: 60 s de carga desde los 3 barrios a la vez (lo reparte chaski-ctl).
+# 20 pet/s por perfil, conexión nueva en cada petición para que se vean DNS, TCP y TLS en el panel.
+nombre: f06-tres-perfiles
+url: https://tienda.g2.lab
+proto: h2
+conexion: nueva
+cierre: cliente
+carga:
+  tipo: constante
+  tasa: 20
+  duracion: 60s
+  semilla: 6
+max_en_vuelo: 1000
+timeout: 10s
+rutas:
+  - { ruta: /api/productos, peso: 1 }
+salida: /resultados/f06/carga-60s

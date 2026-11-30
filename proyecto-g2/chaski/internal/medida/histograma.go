@@ -80,3 +80,12 @@ func (x *Histograma) Resumir() Resumen {
 		Max:   float64(x.h.Max()) / 1000,
 	}
 }
+
+// Exportar devuelve una copia serializable (JSON) del histograma: así un agente
+// manda su histograma al controlador, que lo fusiona con los demás.
+func (x *Histograma) Exportar() *hdrhistogram.Snapshot { return x.h.Export() }
+
+// HistogramaDesde reconstruye un histograma a partir de Exportar().
+func HistogramaDesde(s *hdrhistogram.Snapshot) *Histograma {
+	return &Histograma{h: hdrhistogram.Import(s)}
+}

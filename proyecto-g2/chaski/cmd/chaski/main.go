@@ -23,6 +23,8 @@ func main() {
 		err = pagina(os.Args[2:])
 	case "run":
 		err = run(os.Args[2:])
+	case "agente":
+		err = cmdAgente(os.Args[2:])
 	case "-h", "--help", "ayuda":
 		ayuda(os.Stdout)
 		return
@@ -40,6 +42,7 @@ func ayuda(w io.Writer) {
 	fmt.Fprintln(w, `uso:
   chaski probe --proto h1|h2|h3 --url URL [--repetir N] [--dns IP:53] [--ca archivo] [--keylog archivo]
   chaski run --escenario archivo.yaml [--salida prefijo] [--keylog archivo]
+  chaski agente [--escucha IP]   (control + métricas, solo en net-mgmt)
   chaski pagina --proto h1|h2|h3 [--reps N] [--salida prefijo] [--perfil nombre]`)
 }
 

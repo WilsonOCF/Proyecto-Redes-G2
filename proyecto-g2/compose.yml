@@ -25,6 +25,7 @@ volumes:
   www: {}     # estáticos aleatorios
   pgdata: {}  # datos de PostgreSQL
   logs-edge: {}  # registro de acceso del edge (acceso.log)
+  promdata: {}   # datos de Prometheus
 
 # App tienda en Go (app/). La API escucha solo en net-dc y la gestión solo en net-mgmt.
 x-app: &app
@@ -76,8 +77,8 @@ x-agente: &agente
     context: ./chaski
     target: agente
     additional_contexts: { isp: ./isp }   # agente.sh y comun.sh
-  image: chaski/agente:f04
-  command: ["sh", "/isp/agente.sh"]
+  image: chaski/agente:f06
+  command: ["sh", "/isp/agente.sh"]   # prepara la red y deja chaski agente (F06) en primer plano
   cap_add: [NET_ADMIN, NET_RAW]
   dns: [10.30.0.53]                 # solo para curl/dig; chaski usa su propio resolver (CHASKI_DNS)
   volumes:
@@ -318,4 +319,66 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
+    restart: unless-stopped
+
+  # --- F06: control y monitoreo (todo en net-mgmt, cpuset 12-19) ---
+  chaski-ctl:
+    build: { context: ./chaski, target: ctl }
+    image: chaski/ctl:f06
+    hostname: chaski-ctl
+    networks:
+      net-mgmt: { ipv4_address: 10.50.0.5 }
+    volumes:
+      - ./chaski/escenarios:/escenarios:ro
+      - ./resultados:/resultados
+    cpuset: "12-19"
+    mem_limit: 64m
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    hostname: prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=2d",
+              "--storage.tsdb.path=/prometheus", "--web.listen-address=10.50.0.90:9090"]
+    networks:
+      net-mgmt: { ipv4_address: 10.50.0.90 }
+    volumes:
+      - ./monitoreo/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    cpuset: "12-19"
+    mem_limit: 512m
+    restart: unless-stopped
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.4.2
+    hostname: nginx-exporter
+    command: ["--nginx.scrape-uri=http://10.50.0.80:8080/estado", "--web.listen-address=10.50.0.91:9113"]
+    networks:
+      net-mgmt: { ipv4_address: 10.50.0.91 }
+    depends_on: { edge: { condition: service_healthy } }
+    cpuset: "12-19"
+    mem_limit: 64m
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    hostname: grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer      # solo lectura
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-chaski-lab}"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/paneles/radiografia.json
+    networks:
+      net-mgmt: { ipv4_address: 10.50.0.30 }
+    ports:
+      - "127.0.0.1:3000:3000/tcp"      # solo en 127.0.0.1 de Windows
+    volumes:
+      - ./monitoreo/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoreo/grafana/paneles:/var/lib/grafana/paneles:ro
+    depends_on: [prometheus]
+    cpuset: "12-19"
+    mem_limit: 384m
     restart: unless-stopped

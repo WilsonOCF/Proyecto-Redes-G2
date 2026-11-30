@@ -24,3 +24,12 @@ RUN apk add --no-cache iproute2 iproute2-tc iptables conntrack-tools ethtool \
 COPY --from=isp agente.sh comun.sh /isp/
 COPY --from=compilar /chaski /usr/local/bin/chaski
 CMD ["sh", "/isp/agente.sh"]
+
+# Controlador (F06): solo el binario chaski-ctl.
+FROM base AS compilar-ctl
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /chaski-ctl ./cmd/chaski-ctl
+
+FROM alpine:3.23 AS ctl
+RUN apk add --no-cache curl
+COPY --from=compilar-ctl /chaski-ctl /usr/local/bin/chaski-ctl
+CMD ["sleep", "infinity"]

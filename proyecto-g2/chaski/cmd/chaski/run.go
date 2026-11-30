@@ -4,13 +4,10 @@ import (
 	"bufio"
 	"context"
 	"encoding/csv"
-	"encoding/json"
 	"flag"
 	"fmt"
-	"io"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"sort"
 	"strconv"
 	"time"
@@ -58,87 +55,16 @@ func run(args []string) error {
 		esc.CA = entorno("CHASKI_CA", "/certs/ca.crt")
 	}
 
-	kl, err := abrirKeylog(esc.Keylog)
-	if err != nil {
-		return err
-	}
-	var klw io.Writer
-	if kl != nil {
-		defer kl.Close()
-		klw = kl
-	}
-	op := cliente.Opciones{Proto: esc.Proto, Conexion: esc.Conexion, Cierre: esc.Cierre, Usuarios: esc.Usuarios,
-		DNS: esc.DNS, CA: esc.CA, Keylog: klw, Timeout: esc.Timeout.Duration, TimeoutConexion: esc.TimeoutConexion.Duration}
-
-	// Comprobación previa con un cliente aparte: si el protocolo negociado no es el pedido, no se mide nada.
-	opPrevia := op
-	opPrevia.Conexion, opPrevia.Cierre = "nueva", "cliente"
-	previo, err := cliente.Nuevo(opPrevia)
-	if err != nil {
-		return err
-	}
-	if r := previo.Hacer(context.Background(), esc.URL+esc.Rutas[0].Ruta, 0); r.Error != "" {
-		return fmt.Errorf("comprobación previa falló (%s): %v (estado %d, %s)", r.Error, r.Err, r.Estado, r.Proto)
-	}
-
-	cli, err := cliente.Nuevo(op)
-	if err != nil {
-		return err
-	}
-	defer cli.Cerrar()
-	plan, err := esc.Plan()
-	if err != nil {
-		return err
-	}
-	rutas := esc.ElegirRutas(len(plan))
-
-	if err := os.MkdirAll(filepath.Dir(esc.Salida), 0o755); err != nil {
-		return err
-	}
-	fcsv, err := os.Create(esc.Salida + ".csv")
-	if err != nil {
-		return err
-	}
-	defer fcsv.Close()
-
 	ctx, parar := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer parar()
-
-	fmt.Fprintf(os.Stderr, "chaski run %q: %d peticiones en %v (%s, %s, %s)\n",
-		esc.Nombre, len(plan), esc.Carga.Duracion.Duration, esc.Carga.Tipo, esc.Proto, esc.Conexion)
-
-	filas := make(chan fila, 4096)
-	rec := nuevoRecolector(esc, fcsv)
-	listo := make(chan error)
-	inicio := time.Now().Add(100 * time.Millisecond) // margen para que arranque todo
-	go func() { listo <- rec.consumir(filas, inicio) }()
-
-	usuarios := max(esc.Usuarios, 1)
-	est := carga.Ejecutar(ctx, inicio, plan, esc.MaxEnVuelo, func(i int, tPlan time.Time) {
-		tEnvio := time.Now()
-		r := cli.Hacer(context.Background(), esc.URL+rutas[i], i%usuarios)
-		filas <- fila{tPlan: tPlan, tEnvio: tEnvio, ruta: rutas[i], r: r}
-	})
-	close(filas)
-	if err := <-listo; err != nil {
-		return err
-	}
-	duracion := time.Since(inicio)
-
-	res := rec.resumen(est, duracion)
-	fjson, err := os.Create(esc.Salida + ".json")
+	sal, err := ejecutar(ctx, esc, time.Time{}, nil)
 	if err != nil {
 		return err
 	}
-	defer fjson.Close()
-	enc := json.NewEncoder(fjson)
-	enc.SetIndent("", "  ")
-	if err := enc.Encode(res); err != nil {
-		return err
-	}
+	res, est := sal.Resumen, sal.Despacho
 	g := res.LatenciaPlan
 	fmt.Printf("filas=%d planificadas=%d enviadas=%d ok=%d errores=%v esperas_por_maximo=%d\n",
-		rec.n, est.Planificadas, est.Enviadas, res.Correctas, res.Errores, est.EsperasPorMaximo)
+		res.Filas, est.Planificadas, est.Enviadas, res.Correctas, res.Errores, est.EsperasPorMaximo)
 	fmt.Printf("latencia desde el plan: p50=%.2f p90=%.2f p99=%.2f p99.9=%.2f max=%.2f ms\n", g.P50, g.P90, g.P99, g.P999, g.Max)
 	fmt.Printf("retraso del despachador (envío − plan): p99=%.3f max=%.3f ms\n", res.RetrasoDespacho.P99, res.RetrasoDespacho.Max)
 	fmt.Printf("salida: %s.csv y %s.json\n", esc.Salida, esc.Salida)
@@ -158,6 +84,8 @@ type recolector struct {
 	estados                   map[string]int
 	reutilizadas, correctas   int
 	bytes                     int64
+	metricas                  *Metricas          // nil = sin Prometheus
+	global                    *medida.Histograma // se llena en resumen()
 }
 
 func nuevoRecolector(esc *escenario.Escenario, f *os.File) *recolector {
@@ -191,6 +119,7 @@ func (rc *recolector) consumir(filas <-chan fila, inicio time.Time) error {
 			return err
 		}
 		rc.n++
+		rc.metricas.observar(rc.esc, r, totalPlan)
 		rc.retraso.Registrar(f.tEnvio.Sub(f.tPlan))
 		if r.Estado != 0 {
 			rc.estados[strconv.Itoa(r.Estado)]++
@@ -272,6 +201,7 @@ func (rc *recolector) resumen(est carga.Estadisticas, dur time.Duration) Resumen
 	for k, h := range rc.fases {
 		fases[k] = h.Resumir()
 	}
+	rc.global = plan
 	return Resumen{
 		Escenario: rc.esc.Nombre, Perfil: rc.esc.Perfil, Proto: rc.esc.Proto, Conexion: rc.esc.Conexion,
 		Cierre: rc.esc.Cierre, Carga: rc.esc.ConfigCarga(), Despacho: est, MaxEnVuelo: rc.esc.MaxEnVuelo,
