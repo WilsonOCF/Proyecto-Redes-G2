@@ -9,7 +9,7 @@
 | F02 | App tienda + PostgreSQL + balanceo | hecho | 30/11/2026 |
 | F03 | Routers ISP: NAT + emulación | hecho | 30/11/2026 |
 | F04 | CHASKI núcleo (H1/H2, capas, carga abierta) | hecho | 30/11/2026 |
-| F05 | CHASKI HTTP/3 + página de 31 objetos | pendiente | |
+| F05 | CHASKI HTTP/3 + página de 31 objetos | hecho | 30/11/2026 |
 | F06 | Agentes + control + Prometheus + Grafana | pendiente | |
 | F07 | lab.py + capturas + E0 + E6 | pendiente | |
 | F08 | E5 + E2 | pendiente | |
@@ -60,6 +60,8 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - 30/11 F04: `cierre: servidor` no envía `close_notify` tras la respuesta y espera el FIN; si lo enviara, nginx responde RST y su TIME_WAIT desaparece (medido).
 - 30/11 F04: una fase que empezó y no terminó (p. ej. SYN sin respuesta) se mide hasta el instante del fallo, no como 0. En Git Bash, `PYTHONIOENCODING=utf-8` para que python escriba bien los acentos.
 
+- 30/11 F05: h3 con quic-go v0.59.0 (go.mod/go.sum con `go mod tidy` en `golang:1.25`). `tcp_ms` vacío y `tls_ms` = handshake QUIC. `pagina`: h1 con `MaxConexiones` 6; h2 y h3 sin tope (se verifica que abran 1). El `Dial` de QUIC mide DNS y handshake; `httptrace` da un «TCP» falso en h3 y se ignora.
+
 ## Problemas abiertos
 - RAM de Windows con el lab F01 arriba: entre 0,65 y 2,18 GB libres (el lab solo usa ~30 MiB; el resto son otros programas). Hay que cerrar programas antes de F02+ (umbral F00: 5 GB).
 - La capacidad por backend cambia con la carga total: 94–99 pet/s sola, 110–121 con las 3 a la vez (detrás del edge suman 345). Hipótesis sin verificar: Windows elige núcleos P o E para las CPU de WSL. En E8, medir la saturación en las mismas condiciones.
@@ -100,3 +102,9 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - run 100/s × 30 s: **3000 filas** en las 4 pasadas (3000 `t_plan` distintos cada 10,0 ms, columnas exactas), 0 errores, p50 ≈ 12,1 ms. Extra en el lab: con `max_en_vuelo: 1`, 999 esperas registradas (p50 11,6 ms desde el envío y 3391 ms desde el plan); keylog descifrado con TShark; `timeout_conexion` real (TCP 1990 ms).
 - Predicción fallida: TLS 36/40 bajo los 203 ms predichos (ClientHello de 1474 B + 818 B del servidor caben en el burst de 1600 B de HTB); 16/40 totales bajo 805 ms. Corregidos 2 errores de CHASKI: RST de nginx con `cierre: servidor` (ahora edge +40 TIME_WAIT, 0 RST) y fase interrumpida que marcaba 0 ms.
 - Sin demostrar en el lab (solo pruebas unitarias): `sin_puertos`, `reset`, `timeout_respuesta`, `http_429`, `http_5xx` (E3/E4/E8). Limitaciones: `peso: 0` = 1; los agentes ven `ca.key` (volumen `certs`, solo lectura). HTTP/3 queda para F05.
+
+### F05 (30/11/2026)
+- Criterio cumplido (`resultados/f05/`: `probe-h3.txt`, `udp443.txt`, `conexiones.txt`, `pagina.txt` y `pagina-final.txt` = 2 pasadas de 5 reps; predicción en `esperado.md`, commiteada antes). `probe h3` OK desde los 3 agentes: QUIC 12,3–13,4 / 62,5–67,6 / 202–203,6 ms (1 RTT) en fibra / 4g / mala; en fibra una repetición dio 47,5 ms (retransmisión).
+- `pagina` 31/31 en las 60 repeticiones (2 pasadas × 6 combinaciones × 5). Conexiones: h1 = 6, h2 = 1, h3 = 1 (contador de CHASKI; `ss` mostró 6 TCP en h1 y 1 en h2; conntrack mostró flujos UDP 443 en h3). Fibra mediana: h1 160 ms, h2 129 ms, h3 131 ms.
+- Predicción fallida en mala (esperado 4–8 s): h1 5,1 s (1.ª pasada) y 5,4 s (2.ª), h2 11,1 y 10,8 s, h3 11,7 y 15,1 s. Muy variable (h3: 3,8–19,3 s). Con 3 % de pérdida por sentido, 1 sola conexión sufre más que 6. No se ajustó la predicción.
+- Buffer UDP: `rmem_max` = 4194304 en los agentes; quic-go no emitió aviso. Primer datagrama del cliente: 2 × 1280 B (ClientHello grande). No probado: `sin_puertos`/errores QUIC específicos, ni h3 en 4g con `pagina`.

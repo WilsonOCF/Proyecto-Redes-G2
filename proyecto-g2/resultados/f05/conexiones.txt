@@ -1,0 +1,17 @@
+=== mala h1 (instantánea a los 3 s de una repetición)
+TCP establecidas a :443: 0
+puertos de origen TCP:
+flujos UDP 443 (conntrack): 0
+=== mala h2 (instantánea a los 3 s de una repetición)
+TCP establecidas a :443: 1
+puertos de origen TCP: 50124
+flujos UDP 443 (conntrack): 0
+=== mala h3 (instantánea a los 3 s de una repetición)
+TCP establecidas a :443: 0
+puertos de origen TCP:
+flujos UDP 443 (conntrack): 1
+TCP establecidas a :443: 5
+puertos de origen TCP: 56248 56268 56278 56288 56302
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1    5079.8   1274.0       31/31           6  630953         1555.6         5079.8
+página completa: 1 de 1 repeticiones; total_ms mín 5079.8  mediana 5079.8  máx 5079.8

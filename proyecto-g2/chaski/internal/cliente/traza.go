@@ -17,6 +17,7 @@ type marcas struct {
 	conexion, primerByte time.Time
 	reutilizada          bool
 	alPrimerByte         func() // opcional: se llama al llegar el primer byte
+	sinTCP               bool   // h3: http3 avisa ConnectStart/Done sin abrir TCP; no es una fase real
 }
 
 func (m *marcas) marcar(t *time.Time, soloPrimera bool) {
@@ -51,6 +52,15 @@ func (m *marcas) traza() *httptrace.ClientTrace {
 	}
 }
 
+// siVacio pone la hora solo si todavía no tenía una.
+func (m *marcas) siVacio(t *time.Time, hora time.Time) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if t.IsZero() {
+		*t = hora
+	}
+}
+
 // conectado: ya se tenía conexión (separa timeout de conexión de timeout de respuesta).
 func (m *marcas) conectado() bool {
 	m.mu.Lock()
@@ -63,11 +73,16 @@ func (m *marcas) copiar(r *Resultado, fin time.Time) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	r.DNS = fase(m.dnsIni, m.dnsFin, fin)
-	r.TCP = fase(m.tcpIni, m.tcpFin, fin)
+	if !m.sinTCP {
+		r.TCP = fase(m.tcpIni, m.tcpFin, fin)
+	}
 	r.TLS = fase(m.tlsIni, m.tlsFin, fin)
 	r.PrimerByte = fase(m.conexion, m.primerByte, fin)
 	r.Transf = entre(m.primerByte, fin)
 	r.Reutilizada = m.reutilizada
+	if m.sinTCP { // h3: http3 no avisa GotConn; si no hubo handshake QUIC, la conexión era vieja
+		r.Reutilizada = m.tlsIni.IsZero()
+	}
 }
 
 // fase: duración de una fase. Si empezó y nunca terminó (la petición falló en medio),

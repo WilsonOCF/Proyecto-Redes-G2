@@ -1,0 +1,54 @@
+=== fibra h1
+CHASKI pagina  https://tienda.g2.lab/pagina/  proto=h1  reps=5  (1 HTML + 30 objetos)
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1     161.3     55.2       31/31           6  630953           68.6          161.3
+  2     160.0     54.2       31/31           6  630953           66.7          160.0
+  3     159.5     54.0       31/31           6  630953           66.3          159.5
+  4     164.1     54.3       31/31           6  630953           67.0          164.1
+  5     158.7     53.9       31/31           6  630953           66.2          158.7
+página completa: 5 de 5 repeticiones; total_ms mín 158.7  mediana 160.0  máx 164.1
+=== fibra h2
+CHASKI pagina  https://tienda.g2.lab/pagina/  proto=h2  reps=5  (1 HTML + 30 objetos)
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1     129.7     55.1       31/31           1  630953           67.2          129.7
+  2     128.9     54.8       31/31           1  630953           66.9          128.9
+  3     128.2     54.1       31/31           1  630953           66.3          128.2
+  4     129.3     55.0       31/31           1  630953           67.2          129.3
+  5     128.5     54.5       31/31           1  630953           66.5          128.5
+página completa: 5 de 5 repeticiones; total_ms mín 128.2  mediana 128.9  máx 129.7
+=== fibra h3
+CHASKI pagina  https://tienda.g2.lab/pagina/  proto=h3  reps=5  (1 HTML + 30 objetos)
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1     130.7     45.9       31/31           1  630953           67.0          130.7
+  2     131.9     44.5       31/31           1  630953           67.8          131.9
+  3     132.2     45.1       31/31           1  630953           67.3          132.2
+  4     130.9     44.7       31/31           1  630953           67.0          130.9
+  5     130.2     44.0       31/31           1  630953           66.1          130.2
+página completa: 5 de 5 repeticiones; total_ms mín 130.2  mediana 130.9  máx 132.2
+=== mala h1
+CHASKI pagina  https://tienda.g2.lab/pagina/  proto=h1  reps=5  (1 HTML + 30 objetos)
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1    5137.9   1032.0       31/31           6  630953         1646.6         5137.9
+  2    5344.2   1268.5       31/31           6  630953         1672.1         5344.2
+  3    4743.5   1016.9       31/31           6  630953         1298.6         4743.5
+  4    4579.8   1017.3       31/31           6  630953         1430.6         4579.8
+  5    5137.0   1016.8       31/31           6  630953         1298.4         5137.0
+página completa: 5 de 5 repeticiones; total_ms mín 4579.8  mediana 5137.0  máx 5344.2
+=== mala h2
+CHASKI pagina  https://tienda.g2.lab/pagina/  proto=h2  reps=5  (1 HTML + 30 objetos)
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1    9112.8   1468.1       31/31           1  630953         1870.4         9112.8
+  2   14269.4   1217.8       31/31           1  630953         1495.6        14269.4
+  3    8003.8   1023.9       31/31           1  630953         1473.6         8003.8
+  4   13481.9   1273.5       31/31           1  630953         1711.4        13481.9
+  5   11063.1   1026.3       31/31           1  630953         1451.9        11063.1
+página completa: 5 de 5 repeticiones; total_ms mín 8003.8  mediana 11063.1  máx 14269.4
+=== mala h3
+CHASKI pagina  https://tienda.g2.lab/pagina/  proto=h3  reps=5  (1 HTML + 30 objetos)
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1   13276.6   1364.1       31/31           1  630953         2638.9        13276.6
+  2   11653.9   1225.2       31/31           1  630953         1841.6        11653.9
+  3    7137.2    820.4       31/31           1  630953         1312.6         7137.2
+  4   15887.5   1230.6       31/31           1  630953         1847.1        15887.5
+  5    3779.0    820.5       31/31           1  630953         1224.5         3779.0
+página completa: 5 de 5 repeticiones; total_ms mín 3779.0  mediana 11653.9  máx 15887.5

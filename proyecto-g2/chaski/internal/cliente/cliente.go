@@ -16,17 +16,20 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
+
+	"github.com/quic-go/quic-go/http3"
 
 	"g2.lab/chaski/internal/medida"
 )
 
 // Version se muestra en el User-Agent.
-const Version = "f04"
+const Version = "f05"
 
 // Opciones del cliente (vienen del escenario o de los flags de probe).
 type Opciones struct {
-	Proto           string         // "h1" o "h2"
+	Proto           string         // "h1", "h2" o "h3"
 	Conexion        string         // "nueva", "reutilizar" o "por-usuario"
 	Cierre          string         // con "nueva": "cliente" (CHASKI cierra primero) o "servidor"
 	Usuarios        int            // con "por-usuario": cuántos usuarios, cada uno con sus conexiones
@@ -36,6 +39,7 @@ type Opciones struct {
 	Keylog          io.Writer      // si no es nil, se escriben las claves TLS (Wireshark)
 	Timeout         time.Duration  // tiempo máximo de toda la petición
 	TimeoutConexion time.Duration  // tiempo máximo para TCP y para TLS
+	MaxConexiones   int            // solo h1/h2: tope de conexiones TCP por host (0 = sin tope); la página h1 usa 6
 }
 
 // Resultado de una petición. Las fases que no ocurrieron (conexión reutilizada) valen 0.
@@ -60,12 +64,20 @@ type Cliente struct {
 	resolver *net.Resolver
 	comun    *http.Transport   // modo reutilizar
 	usuarios []*http.Transport // modo por-usuario
+
+	comunH3    *http3.Transport   // h3, modo reutilizar
+	usuariosH3 []*http3.Transport // h3, modo por-usuario
+
+	nConexiones atomic.Int64 // conexiones nuevas abiertas (TCP o QUIC)
 }
+
+// Conexiones dice cuántas conexiones nuevas abrió este cliente (TCP en h1/h2, QUIC en h3).
+func (c *Cliente) Conexiones() int64 { return c.nConexiones.Load() }
 
 // Nuevo prepara el cliente.
 func Nuevo(op Opciones) (*Cliente, error) {
-	if op.Proto != "h1" && op.Proto != "h2" {
-		return nil, fmt.Errorf("proto %q: usa h1 o h2 (h3 llega en F05)", op.Proto)
+	if op.Proto != "h1" && op.Proto != "h2" && op.Proto != "h3" {
+		return nil, fmt.Errorf("proto %q: usa h1, h2 o h3", op.Proto)
 	}
 	raices := op.RaicesCA
 	if raices == nil && op.CA != "" {
@@ -97,13 +109,21 @@ func Nuevo(op Opciones) (*Cliente, error) {
 	}
 	switch op.Conexion {
 	case "reutilizar":
-		c.comun = c.transporte(nil)
+		if op.Proto == "h3" {
+			c.comunH3 = c.transporteH3()
+		} else {
+			c.comun = c.transporte(nil)
+		}
 	case "por-usuario":
 		if op.Usuarios < 1 {
 			return nil, errors.New("por-usuario necesita usuarios >= 1")
 		}
 		for i := 0; i < op.Usuarios; i++ {
-			c.usuarios = append(c.usuarios, c.transporte(nil))
+			if op.Proto == "h3" {
+				c.usuariosH3 = append(c.usuariosH3, c.transporteH3())
+			} else {
+				c.usuarios = append(c.usuarios, c.transporte(nil))
+			}
 		}
 	case "nueva":
 		if op.Cierre != "cliente" && op.Cierre != "servidor" {
@@ -130,6 +150,7 @@ func (c *Cliente) transporte(guarda *socketGuardado) *http.Transport {
 		ForceAttemptHTTP2: c.op.Proto == "h2",
 		TLSClientConfig:   c.tlsConf.Clone(),
 		DialContext: func(ctx context.Context, _, dir string) (net.Conn, error) {
+			c.nConexiones.Add(1)
 			host, puerto, err := net.SplitHostPort(dir)
 			if err != nil {
 				return nil, err
@@ -150,6 +171,7 @@ func (c *Cliente) transporte(guarda *socketGuardado) *http.Transport {
 		TLSHandshakeTimeout: c.op.TimeoutConexion,
 		MaxIdleConnsPerHost: 10000,
 		IdleConnTimeout:     90 * time.Second,
+		MaxConnsPerHost:     c.op.MaxConexiones,
 		DisableCompression:  true, // se mide el tamaño real de lo que viaja
 		// Cierre por el servidor: Go envía "Connection: close" y nginx cierra primero
 		// (el TIME_WAIT queda en el servidor; ver esperaFIN).
@@ -169,17 +191,27 @@ func fqdn(host string) string {
 // Hacer envía un GET y lee el cuerpo completo. usuario solo importa en "por-usuario".
 func (c *Cliente) Hacer(ctx context.Context, url string, usuario int) Resultado {
 	var r Resultado
-	tr, g := c.elegir(usuario)
+	var rt http.RoundTripper
 	var cerrar func()
-	if g != nil {
-		cerrar = func() { g.cerrar(); tr.CloseIdleConnections() }
+	var g *socketGuardado
+	if c.op.Proto == "h3" {
+		rt, cerrar = c.elegirH3(usuario)
+	} else {
+		var tr *http.Transport
+		tr, g = c.elegir(usuario)
+		rt = tr
+		if g != nil {
+			cerrar = func() { g.cerrar(); tr.CloseIdleConnections() }
+		}
+	}
+	if cerrar != nil {
 		defer cerrar()
 	}
-	m := &marcas{}
+	m := &marcas{sinTCP: c.op.Proto == "h3"}
 	if g != nil && c.op.Cierre == "servidor" {
 		m.alPrimerByte = g.silenciar // desde aquí el cliente ya no escribe nada
 	}
-	ctx = httptrace.WithClientTrace(ctx, m.traza())
+	ctx = context.WithValue(httptrace.WithClientTrace(ctx, m.traza()), claveMarcas{}, m)
 	if c.op.Timeout > 0 {
 		var cancelar context.CancelFunc
 		ctx, cancelar = context.WithTimeout(ctx, c.op.Timeout)
@@ -192,7 +224,11 @@ func (c *Cliente) Hacer(ctx context.Context, url string, usuario int) Resultado 
 	}
 	req.Header.Set("User-Agent", "chaski/"+Version)
 
-	resp, err := tr.RoundTrip(req)
+	ini := time.Now()
+	resp, err := rt.RoundTrip(req)
+	if c.op.Proto == "h3" {
+		m.siVacio(&m.conexion, ini) // conexión ya abierta (reutilizada): el primer byte cuenta desde el envío
+	}
 	if err != nil {
 		r.Fin = time.Now()
 		m.copiar(&r, r.Fin)
@@ -223,7 +259,8 @@ func (c *Cliente) Hacer(ctx context.Context, url string, usuario int) Resultado 
 }
 
 func protoCorrecto(pedido string, resp *http.Response) bool {
-	return (pedido == "h1" && resp.ProtoMajor == 1) || (pedido == "h2" && resp.ProtoMajor == 2)
+	return (pedido == "h1" && resp.ProtoMajor == 1) || (pedido == "h2" && resp.ProtoMajor == 2) ||
+		(pedido == "h3" && resp.ProtoMajor == 3)
 }
 
 // elegir devuelve el transporte según el modo y, en "nueva", dónde queda guardado su socket.
@@ -243,6 +280,12 @@ func (c *Cliente) elegir(usuario int) (*http.Transport, *socketGuardado) {
 func (c *Cliente) Cerrar() {
 	if c.comun != nil {
 		c.comun.CloseIdleConnections()
+	}
+	if c.comunH3 != nil {
+		c.comunH3.Close()
+	}
+	for _, t := range c.usuariosH3 {
+		t.Close()
 	}
 	for _, t := range c.usuarios {
 		t.CloseIdleConnections()

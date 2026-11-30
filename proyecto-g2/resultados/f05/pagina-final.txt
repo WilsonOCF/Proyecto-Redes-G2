@@ -1,0 +1,12 @@
+fibra h1 |   5     158.9     53.5       31/31           6  630953           66.0          158.9
+fibra h1 | página completa: 5 de 5 repeticiones; total_ms mín 158.9  mediana 160.4  máx 164.1
+fibra h2 |   5     128.4     53.7       31/31           1  630953           65.7          128.4
+fibra h2 | página completa: 5 de 5 repeticiones; total_ms mín 128.0  mediana 128.8  máx 129.3
+fibra h3 |   5     129.8     44.4       31/31           1  630953           66.0          129.8
+fibra h3 | página completa: 5 de 5 repeticiones; total_ms mín 129.4  mediana 130.6  máx 131.9
+mala h1 |   5    5786.9   1271.0       31/31           6  630953         1552.5         5786.9
+mala h1 | página completa: 5 de 5 repeticiones; total_ms mín 4443.7  mediana 5443.8  máx 9696.2
+mala h2 |   5    9833.7   1023.1       31/31           1  630953         1500.2         9833.7
+mala h2 | página completa: 5 de 5 repeticiones; total_ms mín 4059.8  mediana 10816.0  máx 19745.8
+mala h3 |   5   15664.0   1340.1       31/31           1  630953         1955.6        15664.0
+mala h3 | página completa: 5 de 5 repeticiones; total_ms mín 8330.5  mediana 15077.5  máx 19281.2

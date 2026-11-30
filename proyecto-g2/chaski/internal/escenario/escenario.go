@@ -37,7 +37,7 @@ type Ruta struct {
 type Escenario struct {
 	Nombre   string `yaml:"nombre"`
 	URL      string `yaml:"url"`      // base: https://tienda.g2.lab
-	Proto    string `yaml:"proto"`    // h1 | h2
+	Proto    string `yaml:"proto"`    // h1 | h2 | h3
 	Conexion string `yaml:"conexion"` // nueva | reutilizar | por-usuario
 	Cierre   string `yaml:"cierre"`   // con "nueva": cliente | servidor
 	Usuarios int    `yaml:"usuarios"` // con "por-usuario"
@@ -134,11 +134,9 @@ func (e *Escenario) Validar() error {
 		return fmt.Errorf("url %q: debe ser https://host", e.URL)
 	}
 	switch e.Proto {
-	case "h1", "h2":
-	case "h3":
-		return errors.New("HTTP/3 llega en F05")
+	case "h1", "h2", "h3":
 	default:
-		return fmt.Errorf("proto %q: usa h1 o h2", e.Proto)
+		return fmt.Errorf("proto %q: usa h1, h2 o h3", e.Proto)
 	}
 	switch e.Conexion {
 	case "reutilizar":

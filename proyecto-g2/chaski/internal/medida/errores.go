@@ -90,7 +90,8 @@ func esTLS(err error) bool {
 	}
 	// net/http no exporta estos tipos; se reconocen por el texto.
 	m := err.Error()
-	return strings.Contains(m, "TLS handshake timeout") || strings.Contains(m, "tls: ")
+	return strings.Contains(m, "TLS handshake timeout") || strings.Contains(m, "tls: ") ||
+		strings.Contains(m, "CRYPTO_ERROR") // QUIC: fallo del TLS dentro del handshake
 }
 
 func esTimeout(err error) bool {

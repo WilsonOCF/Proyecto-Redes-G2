@@ -180,8 +180,12 @@ func (rc *recolector) consumir(filas <-chan fila, inicio time.Time) error {
 	for f := range filas {
 		r := f.r
 		totalEnvio, totalPlan := r.Fin.Sub(f.tEnvio), r.Fin.Sub(f.tPlan)
+		tcp := msf(r.TCP)
+		if rc.esc.Proto == "h3" {
+			tcp = "" // QUIC no tiene fase TCP; tls_ms trae el handshake QUIC completo
+		}
 		err := rc.w.Write([]string{seg(f.tPlan), seg(f.tEnvio), rc.esc.Perfil, rc.esc.Proto, rc.esc.Conexion,
-			f.ruta, strconv.Itoa(r.Estado), r.Error, msf(r.DNS), msf(r.TCP), msf(r.TLS), msf(r.PrimerByte),
+			f.ruta, strconv.Itoa(r.Estado), r.Error, msf(r.DNS), tcp, msf(r.TLS), msf(r.PrimerByte),
 			msf(r.Transf), msf(totalEnvio), msf(totalPlan), strconv.FormatInt(r.Bytes, 10), strconv.FormatBool(r.Reutilizada)})
 		if err != nil {
 			return err

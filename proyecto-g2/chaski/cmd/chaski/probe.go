@@ -16,7 +16,7 @@ import (
 // probe hace N peticiones, cada una por una conexión nueva, y muestra el tiempo de cada capa.
 func probe(args []string) error {
 	fs := flag.NewFlagSet("probe", flag.ExitOnError)
-	proto := fs.String("proto", "h1", "h1 | h2")
+	proto := fs.String("proto", "h1", "h1 | h2 | h3")
 	url := fs.String("url", "https://tienda.g2.lab/healthz", "URL a pedir")
 	repetir := fs.Int("repetir", 1, "cuántas peticiones (cada una con conexión nueva)")
 	dns := fs.String("dns", entorno("CHASKI_DNS", "10.30.0.53:53"), "servidor DNS")
@@ -44,8 +44,13 @@ func probe(args []string) error {
 
 	fmt.Printf("CHASKI probe  %s  pedido=%s  dns=%s\n", *url, *proto, *dns)
 	fmt.Println("capa TCP/IP:   aplicación(UDP)  transporte       (TLS)    aplicación(HTTP)")
+	cabTCP, cabTLS := "TCP ms", "TLS ms"
+	if *proto == "h3" {
+		cabTCP, cabTLS = "TCP ms", "QUIC ms" // QUIC = transporte + TLS en un solo handshake
+		fmt.Println("h3: no hay fase TCP (UDP 443); «QUIC ms» = handshake QUIC con TLS 1.3 incluido")
+	}
 	tw := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', tabwriter.AlignRight)
-	fmt.Fprintln(tw, "#\tDNS ms\tTCP ms\tTLS ms\t1er byte ms\ttransf ms\ttotal ms\testado\tnegociado\tbytes\terror\t")
+	fmt.Fprintln(tw, "#\tDNS ms\t"+cabTCP+"\t"+cabTLS+"\t1er byte ms\ttransf ms\ttotal ms\testado\tnegociado\tbytes\terror\t")
 	var fallos error
 	for i := 1; i <= *repetir; i++ {
 		inicio := time.Now()

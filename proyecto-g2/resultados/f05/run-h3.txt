@@ -1,0 +1,4 @@
+chaski run "constante-100": 300 peticiones en 3s (constante, h3, reutilizar)
+    299 h3,200,,true
+      1 proto,estado,tcp_ms,reutilizada
+      1 h3,200,,false

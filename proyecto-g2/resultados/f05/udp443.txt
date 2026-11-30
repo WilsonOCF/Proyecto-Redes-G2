@@ -1,0 +1,10 @@
+udp      17 17 src=10.20.1.10 dst=10.30.0.80 sport=46593 dport=443 src=10.30.0.80 dst=10.30.0.11 sport=443 dport=46593 mark=0 use=1
+udp      17 17 src=10.20.1.10 dst=10.30.0.80 sport=41507 dport=443 src=10.30.0.80 dst=10.30.0.11 sport=443 dport=41507 mark=0 use=1
+udp      17 17 src=10.20.1.10 dst=10.30.0.80 sport=46039 dport=443 src=10.30.0.80 dst=10.30.0.11 sport=443 dport=46039 mark=0 use=1
+iface=isp0
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+07:26:41.402541 IP 10.20.1.10.40447 > 10.30.0.80.443: UDP, length 1280
+07:26:41.402569 IP 10.20.1.10.40447 > 10.30.0.80.443: UDP, length 1280
+07:26:41.413015 IP 10.30.0.80.443 > 10.20.1.10.40447: UDP, length 51
+07:26:41.413315 IP 10.30.0.80.443 > 10.20.1.10.40447: UDP, length 1200
+07:26:41.414029 IP 10.20.1.10.40447 > 10.30.0.80.443: UDP, length 1280

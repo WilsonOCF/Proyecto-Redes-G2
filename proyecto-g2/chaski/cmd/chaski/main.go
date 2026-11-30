@@ -1,6 +1,6 @@
 // chaski: generador de tráfico web del grupo G2.
 //
-//	chaski probe --proto h1|h2 --url https://tienda.g2.lab/healthz [--repetir N] [--keylog archivo]
+//	chaski probe --proto h1|h2|h3 --url https://tienda.g2.lab/healthz [--repetir N] [--keylog archivo]
 //	chaski run --escenario /escenarios/constante-100.yaml [--salida prefijo] [--keylog archivo]
 package main
 
@@ -19,6 +19,8 @@ func main() {
 	switch os.Args[1] {
 	case "probe":
 		err = probe(os.Args[2:])
+	case "pagina":
+		err = pagina(os.Args[2:])
 	case "run":
 		err = run(os.Args[2:])
 	case "-h", "--help", "ayuda":
@@ -36,8 +38,9 @@ func main() {
 
 func ayuda(w io.Writer) {
 	fmt.Fprintln(w, `uso:
-  chaski probe --proto h1|h2 --url URL [--repetir N] [--dns IP:53] [--ca archivo] [--keylog archivo]
-  chaski run --escenario archivo.yaml [--salida prefijo] [--keylog archivo]`)
+  chaski probe --proto h1|h2|h3 --url URL [--repetir N] [--dns IP:53] [--ca archivo] [--keylog archivo]
+  chaski run --escenario archivo.yaml [--salida prefijo] [--keylog archivo]
+  chaski pagina --proto h1|h2|h3 [--reps N] [--salida prefijo] [--perfil nombre]`)
 }
 
 // abrirKeylog abre (o crea) el archivo de claves TLS. "" = sin keylog.

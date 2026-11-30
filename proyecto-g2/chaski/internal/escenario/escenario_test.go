@@ -52,7 +52,7 @@ func TestLeerEjemplo(t *testing.T) {
 func TestEscenariosInvalidos(t *testing.T) {
 	base := "url: https://tienda.g2.lab\ncarga: { tipo: constante, tasa: 1, duracion: 1s }\n"
 	malos := map[string]string{
-		"h3 todavía no":            "proto: h3\n",
+		"cierre servidor con h3":   "proto: h3\nconexion: nueva\ncierre: servidor\n",
 		"protocolo raro":           "proto: spdy\n",
 		"cierre servidor con h2":   "proto: h2\nconexion: nueva\ncierre: servidor\n",
 		"cierre sin nueva":         "conexion: reutilizar\ncierre: cliente\n",
