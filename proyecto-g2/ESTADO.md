@@ -10,7 +10,7 @@
 | F03 | Routers ISP: NAT + emulación | hecho | 30/11/2026 |
 | F04 | CHASKI núcleo (H1/H2, capas, carga abierta) | hecho | 30/11/2026 |
 | F05 | CHASKI HTTP/3 + página de 31 objetos | hecho | 30/11/2026 |
-| F06 | Agentes + control + Prometheus + Grafana | pendiente | |
+| F06 | Agentes + control + Prometheus + Grafana | hecho | 30/11/2026 |
 | F07 | lab.py + capturas + E0 + E6 | pendiente | |
 | F08 | E5 + E2 | pendiente | |
 | F09 | E7 + análisis | pendiente | |
@@ -61,6 +61,7 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - 30/11 F04: una fase que empezó y no terminó (p. ej. SYN sin respuesta) se mide hasta el instante del fallo, no como 0. En Git Bash, `PYTHONIOENCODING=utf-8` para que python escriba bien los acentos.
 
 - 30/11 F05: h3 con quic-go v0.59.0 (go.mod/go.sum con `go mod tidy` en `golang:1.25`). `tcp_ms` vacío y `tls_ms` = handshake QUIC. `pagina`: h1 con `MaxConexiones` 6; h2 y h3 sin tope (se verifica que abran 1). El `Dial` de QUIC mide DNS y handshake; `httptrace` da un «TCP» falso en h3 y se ignora.
+- 30/11 F06: agentes = imagen `chaski/agente:f06` (arrancan `chaski agente`, no `sleep`). `chaski-ctl` es un servicio aparte (imagen `chaski/ctl:f06`); `lab.py` aún no lo envuelve (F07). Cubetas Prometheus: 5 ms hasta 1 s y 100 ms hasta 10 s (290), no 2000. Panel generado con `python monitoreo/generar_panel.py`.
 
 ## Problemas abiertos
 - RAM de Windows con el lab F01 arriba: entre 0,65 y 2,18 GB libres (el lab solo usa ~30 MiB; el resto son otros programas). Hay que cerrar programas antes de F02+ (umbral F00: 5 GB).
@@ -107,3 +108,10 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - Cumplido: `go vet` + `go test -race` ok. `probe --proto h3` ok desde fibra / 4g / mala (QUIC 11,9–13,4 / 62,2–63,8 / 202,4–203,6 ms = 1 RTT). tcpdump en el agente muestra UDP 443 (2 datagramas de 1280 B salen, 1200 B vuelven) y conntrack de `isp-fibra` lista `dport=443` UDP. `pagina` 31/31 con h1, h2 y h3 en fibra y mala (3 reps × 6 combinaciones en la verificación, más 2 pasadas de 5 reps antes). `ss`: máximo 6 TCP en h1, 1 en h2, 0 en h3; el contador de CHASKI da 6 / 1 / 1.
 - Predicción (`esperado.md`, commiteada antes). Fibra 80–250 ms: cumplida (h1 ≈160, h2 ≈128, h3 ≈131 ms). Mala 4–8 s: **falló** para h2 y h3. Medianas de 3 pasadas: h1 5,1 / 5,4 / 10,1 s; h2 11,1 / 10,8 / 10,4 s; h3 11,7 / 15,1 / 16,1 s. El rango por repetición es enorme (h1 4,4–14,1 s; h2 4,0–19,7 s; h3 3,8–19,3 s). Solo es estable que h3 fue el más lento en mala en las 3 pasadas; el orden h1 vs h2 no es fiable. No se ha medido por qué (hipótesis sin verificar: pérdida de 3 % por sentido + cola pfifo a 2 Mbit/s); queda para E5/E6.
 - No cumple / sin demostrar: el criterio no pide `pagina` en 4g y no se corrió. El tcpdump se hizo en el agente y conntrack en el ISP (no hay conntrack en el agente de h3). No se probaron errores propios de QUIC (timeout de handshake, `CRYPTO_ERROR`) ni el aviso de buffer UDP (`rmem_max` = 4 MiB, quic-go no avisó). `probe` muestra 0,0 en TCP para h3 (en el CSV va vacío).
+
+### F06 (30/11/2026, `resultados/f06/`; predicción en `esperado.md`, commiteada antes)
+- Cumplido: `chaski-ctl lanzar` → 60 s × 20 pet/s en fibra, 4g y mala a la vez (1200 filas cada una, mismo `inicio_unix_ms`). Los 12 paneles consultados en Prometheus devuelven series (salvo 429/5xx: no hubo). 7 objetivos *up*. Grafana anónimo: escritura = 403. RAM del lab: 253 MiB (`docker stats`, < 4 GB).
+- p50 / p99 (ms): fibra 45,0 / 47,4; 4g 246,0 / 5152,8; mala 1908,7 / 7172,1. Fusión (n = 3550): p50 245,8, p99 6651,9. Mediana por capa en mala: dns 253, tcp 254, tls 348, ttfb 412 ms.
+- **Predicción fallida:** mala p50 1909 ms (predicho 800–1100); errores en 4g 9 (predicho 0) y en mala 41 = 3,4 % (predicho 0–1 %): dns y timeout_conexion. Hipótesis sin verificar: con 3 % de pérdida por sentido, muchas peticiones pierden algún paquete de DNS/SYN/TLS y esperan una retransmisión (≥ 1 s). Queda para E5/E6.
+- Sin demostrar: el panel no se miró con una captura de pantalla (solo se comprobó con consultas a Prometheus y que Grafana carga el tablero); el inicio sincronizado se comprobó por el mismo `inicio_unix_ms`, no se midió la dispersión real del primer paquete.
+

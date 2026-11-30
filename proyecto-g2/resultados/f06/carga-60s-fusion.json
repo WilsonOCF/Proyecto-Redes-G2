@@ -1,0 +1,92 @@
+{
+  "agentes": [
+    "fibra",
+    "4g",
+    "mala"
+  ],
+  "escenario": "f06-tres-perfiles",
+  "global_desde_plan": {
+    "n": 3550,
+    "media_ms": 1175.5944833802816,
+    "p50_ms": 245.759,
+    "p90_ms": 4067.327,
+    "p99_ms": 6651.903,
+    "p99_9_ms": 7512.063,
+    "max_ms": 8740.863
+  },
+  "nota": "global = fusión de los histogramas de los agentes (no el promedio de percentiles)",
+  "por_agente": {
+    "4g": {
+      "escenario": "f06-tres-perfiles",
+      "perfil": "4g",
+      "proto": "h2",
+      "filas_csv": 1200,
+      "correctas": 1191,
+      "errores": {
+        "dns": 6,
+        "timeout_conexion": 3
+      },
+      "estados_http": {
+        "200": 1191
+      },
+      "duracion_real_s": 60.150907755,
+      "tasa_real_pet_s": 19.94982361509334,
+      "latencia_desde_plan": {
+        "n": 1191,
+        "media_ms": 913.4546431570109,
+        "p50_ms": 246.015,
+        "p90_ms": 3481.599,
+        "p99_ms": 5152.767,
+        "p99_9_ms": 5369.855,
+        "max_ms": 5382.143
+      }
+    },
+    "fibra": {
+      "escenario": "f06-tres-perfiles",
+      "perfil": "fibra",
+      "proto": "h2",
+      "filas_csv": 1200,
+      "correctas": 1200,
+      "errores": {},
+      "estados_http": {
+        "200": 1200
+      },
+      "duracion_real_s": 59.997137198,
+      "tasa_real_pet_s": 20.000954312866813,
+      "latencia_desde_plan": {
+        "n": 1200,
+        "media_ms": 45.040879999999994,
+        "p50_ms": 45.023,
+        "p90_ms": 45.983,
+        "p99_ms": 47.359,
+        "p99_9_ms": 51.039,
+        "max_ms": 51.423
+      }
+    },
+    "mala": {
+      "escenario": "f06-tres-perfiles",
+      "perfil": "mala",
+      "proto": "h2",
+      "filas_csv": 1200,
+      "correctas": 1159,
+      "errores": {
+        "dns": 19,
+        "timeout_conexion": 22
+      },
+      "estados_http": {
+        "200": 1159
+      },
+      "duracion_real_s": 62.321855637,
+      "tasa_real_pet_s": 19.254882380099886,
+      "latencia_desde_plan": {
+        "n": 1159,
+        "media_ms": 2615.5193097497845,
+        "p50_ms": 1908.735,
+        "p90_ms": 5701.631,
+        "p99_ms": 7172.095,
+        "p99_9_ms": 8101.887,
+        "max_ms": 8740.863
+      }
+    }
+  }
+}

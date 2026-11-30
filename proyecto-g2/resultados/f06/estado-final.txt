@@ -1,0 +1,3 @@
+fibra  200 {"estado":"terminado","perfil":"fibra","escenario":"f06-tres-perfiles","inicio_unix_ms":1796025290176,"salida":"/resultados/f06/carga-60s-fibra"}
+4g     200 {"estado":"terminado","perfil":"4g","escenario":"f06-tres-perfiles","inicio_unix_ms":1796025290176,"salida":"/resultados/f06/carga-60s-4g"}
+mala   200 {"estado":"terminado","perfil":"mala","escenario":"f06-tres-perfiles","inicio_unix_ms":1796025290176,"salida":"/resultados/f06/carga-60s-mala"}

@@ -1,0 +1,6 @@
+escenario "f06-tres-perfiles" → fibra, 4g, mala; inicio común en 3s
+perfil  filas     ok   p50 ms   p99 ms   tasa/s  errores
+4g       1200   1191    246.0   5152.8     19.9  map[dns:6 timeout_conexion:3]
+fibra    1200   1200     45.0     47.4     20.0  map[]
+mala     1200   1159   1908.7   7172.1     19.3  map[dns:19 timeout_conexion:22]
+fusión n=3550 p50=245.8 p99=6651.9 ms → /resultados/f06/carga-60s-fusion.json

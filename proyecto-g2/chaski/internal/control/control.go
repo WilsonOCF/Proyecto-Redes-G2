@@ -18,7 +18,6 @@ type Estado struct {
 	InicioMS  int64   `json:"inicio_unix_ms,omitempty"`
 	Salida    string  `json:"salida,omitempty"`
 	Error     string  `json:"error,omitempty"`
-	EnVuelo   float64 `json:"en_vuelo"`
 }
 
 // ResumenMin son los campos del JSON de `chaski run` que el controlador necesita.
