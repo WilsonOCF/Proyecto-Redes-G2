@@ -35,14 +35,30 @@ Valores en ms (rango ±20 %):
 - **Anexo, mala con 3 % de pérdida por sentido:** la **mediana** se mantiene en ≈ 800–850 ms, porque ≈ 78 % de las repeticiones (0,97^8, ≈ 8 paquetes) no pierden ninguno. Espero un ~20 % de repeticiones > 1 s (SYN retransmitido a 1 s; consulta DNS perdida: espera de 5 s del resolver de Go). Por eso se reporta la mediana y el p90, no el promedio.
 - En el pcap: ClientHello → ServerHello ≈ 1 RTT (200 ms en mala); Initial del cliente → Handshake del servidor ≈ 1 RTT; el servidor no manda más de 3×1200 B antes de validar al cliente.
 
-## Resultado medido
-pendiente
+## Resultado medido (`resultados/e6/2026-11-30_03-55-43/resumen.md`, 30 repeticiones, pérdida 0 %, medianas en ms)
+
+| Perfil | H1 frío | H2 frío | H3 frío | H2 reutilizada | H3 reutilizada |
+|---|---|---|---|---|---|
+| fibra (10) | 44,0 (4,40 RTT) | 44,2 | 34,3 (3,43 RTT) | 10,8 | 10,8 |
+| 4g (60) | 244,6 (4,08 RTT) | 244,6 | 185,0 (3,08 RTT) | 61,1 | 60,8 |
+| mala (200) | 804,5 (4,02 RTT) | 804,8 | 622,4 (3,11 RTT) | 201,0 | 200,9 |
+
+Por componente en mala: DNS 200,9 · TCP 200,7 · TLS 201,8 · 1.er byte 200,7 (H1/H2); H3: DNS 201,0 · QUIC 202,5 · 1.er byte 218,6.
+Pcap (red mala): ClientHello → ServerHello = 200,9 / 200,6 / 200,7 ms; QUIC Initial → Handshake del servidor = 200,7 ms (`evidencia-handshake.txt`).
+Anexo con 3 % de pérdida: H2 frío mediana 805, p90 1206, máx. 2030, 23 % de reps > 1 s; H3 frío mediana 622, p90 1033, máx. 6502, 13 % > 1 s.
 
 ## ¿Se cumplió?
-pendiente
+Sí: los 15 totales caen dentro de ±20 %. De los componentes, 1 queda fuera: **QUIC en fibra = 12,4 ms** (predicho 10, rango 8–12; +24 %). En el anexo la mediana se mantuvo (805 y 622 ms). Falló parcialmente el ~20 % de reps > 1 s: H2 23 % (cumple), H3 13 % (menos de lo predicho).
 
 ## Explicación de la diferencia
-pendiente
+- El exceso son pocos ms fijos, no RTT adicionales: en fibra 44 ms = 40 + ≈4 ms de CPU (4 fases con ≈1 ms cada una: firma ECDSA, X25519, cifrado). Por eso la «regla de los RTT» se cumple mejor cuanto mayor es el RTT (4,40 → 4,08 → 4,02).
+- QUIC en fibra tarda 12,4 ms y el 1.er byte de H3 en mala 218,6 ms (+18 ms sobre 200): H3 hace más trabajo en el cliente (quic-go cifra cada paquete en espacio de usuario). **Esta explicación es una hipótesis; no se midió** (no hay perfil de CPU).
+- H3 tuvo menos reps lentas que lo predicho (13 % frente a ~20 %): con 30 muestras la diferencia no es concluyente; no se investigó.
+- Ahorro medido: H3 frente a H1/H2 = 1 RTT (la fase TCP desaparece); reutilizar ahorra 3 RTT (H2) o 2 RTT (H3).
 
 ## Limitaciones
-pendiente
+- DNS sin caché en el cliente (Go no cachea): la «mitigación de caché DNS» se deduce (el reutilizado no tiene fase DNS), no se midió por separado.
+- Cada petición H3 en frío va directo a UDP 443; un navegador real primero usa H2, ve Alt-Svc y recién entonces cambia a H3 (no medido).
+- Petición de 3 bytes: no mide transferencia ni ventana de congestión (eso es E5).
+- 4g con pérdida 0 % para aislar el RTT (el perfil real tiene 0,5 %); solo el anexo usa la pérdida de la red mala.
+- El pcap tiene solo 3 conexiones H2 y 3 H3 (capturas, no las 30). Pendiente del humano: abrirlo en Wireshark con el keylog y tomar 2 capturas de pantalla.

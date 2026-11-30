@@ -1,0 +1,263 @@
+##### agente-fibra: ss -tan | head -40; echo; nstat -a | head -60
+State     Recv-Q Send-Q Local Address:Port  Peer Address:Port 
+LISTEN    0      4096      127.0.0.11:42949      0.0.0.0:*    
+LISTEN    0      4096      10.50.0.21:7000       0.0.0.0:*    
+LISTEN    0      4096      10.50.0.21:9100       0.0.0.0:*    
+TIME-WAIT 0      0         10.20.1.10:49610   10.30.0.80:443  
+ESTAB     0      0         10.50.0.21:9100    10.50.0.90:34146
+
+#kernel
+IpInReceives                    1692               0.0
+IpInDelivers                    1692               0.0
+IpOutRequests                   1357               0.0
+IpOutTransmits                  1357               0.0
+IcmpInMsgs                      21                 0.0
+IcmpInErrors                    6                  0.0
+IcmpInDestUnreachs              3                  0.0
+IcmpInTimeExcds                 3                  0.0
+IcmpInEchoReps                  15                 0.0
+IcmpOutMsgs                     22                 0.0
+IcmpOutRateLimitHost            24                 0.0
+IcmpOutDestUnreachs             7                  0.0
+IcmpOutEchos                    15                 0.0
+IcmpMsgInType0                  15                 0.0
+IcmpMsgInType3                  3                  0.0
+IcmpMsgInType11                 3                  0.0
+IcmpMsgOutType3                 7                  0.0
+IcmpMsgOutType8                 15                 0.0
+TcpActiveOpens                  65                 0.0
+TcpPassiveOpens                 1                  0.0
+TcpInSegs                       1344               0.0
+TcpOutSegs                      1262               0.0
+UdpInDatagrams                  296                0.0
+UdpNoPorts                      31                 0.0
+UdpOutDatagrams                 387                0.0
+Ip6InReceives                   14                 0.0
+Ip6InDiscards                   14                 0.0
+Ip6InOctets                     1296               0.0
+TcpExtTW                        65                 0.0
+TcpExtTCPHPHits                 222                0.0
+TcpExtTCPPureAcks               75                 0.0
+TcpExtTCPHPAcks                 381                0.0
+TcpExtTCPBacklogCoalesce        243                0.0
+TcpExtTCPRcvCoalesce            163                0.0
+TcpExtTCPOrigDataSent           933                0.0
+TcpExtTCPDelivered              998                0.0
+IpExtInOctets                   359469             0.0
+IpExtOutOctets                  854248             0.0
+IpExtInNoECTPkts                1692               0.0
+
+##### isp-fibra: tc -s qdisc | head -60; echo; conntrack -L 2>/dev/null | head -40; conntrack -C
+qdisc noqueue 0: dev lo root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc htb 1: dev usr0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000
+ Sent 3407 bytes 22 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 10: dev usr0 parent 1:10 limit 1000p
+ Sent 3407 bytes 22 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc ingress ffff: dev usr0 parent ffff:fff1 ---------------- 
+ Sent 3394 bytes 25 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc htb 1: dev core0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000
+ Sent 3768 bytes 26 pkt (dropped 0, overlimits 1 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 10: dev core0 parent 1:10 limit 1000p
+ Sent 3768 bytes 26 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc ingress ffff: dev core0 parent ffff:fff1 ---------------- 
+ Sent 3081 bytes 23 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 80f6: dev ifb0 root refcnt 2 limit 20000 delay 5ms seed 14130380419717127016
+ Sent 3375 bytes 21 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 80f7: dev ifb1 root refcnt 2 limit 20000 delay 5ms seed 3993727391029746496
+ Sent 3800 bytes 25 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+
+tcp      6 113 TIME_WAIT src=10.20.1.10 dst=10.30.0.80 sport=49610 dport=443 src=10.30.0.80 dst=10.30.0.11 sport=443 dport=49610 [ASSURED] mark=0 use=1
+udp      17 23 src=10.20.1.10 dst=10.30.0.53 sport=33577 dport=53 src=10.30.0.53 dst=10.30.0.11 sport=53 dport=33577 mark=0 use=1
+icmp     1 26 src=10.20.1.10 dst=10.30.0.80 type=8 code=0 id=29631 src=10.30.0.80 dst=10.30.0.11 type=0 code=0 id=29631 mark=0 use=1
+udp      17 23 src=10.20.1.10 dst=10.30.0.53 sport=55337 dport=53 src=10.30.0.53 dst=10.30.0.11 sport=53 dport=55337 mark=0 use=1
+udp      17 23 src=10.20.1.10 dst=10.30.0.80 sport=45036 dport=33436 [UNREPLIED] src=10.30.0.80 dst=10.30.0.11 sport=33436 dport=45036 mark=0 use=1
+5
+
+##### agente-4g: ss -tan | head -40; echo; nstat -a | head -60
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port 
+LISTEN 0      4096      127.0.0.11:32871      0.0.0.0:*    
+LISTEN 0      4096      10.50.0.22:7000       0.0.0.0:*    
+LISTEN 0      4096      10.50.0.22:9100       0.0.0.0:*    
+ESTAB  0      0         10.50.0.22:9100    10.50.0.90:46640
+
+#kernel
+IpInReceives                    1647               0.0
+IpInDelivers                    1647               0.0
+IpOutRequests                   1294               0.0
+IpOutTransmits                  1294               0.0
+IcmpInMsgs                      21                 0.0
+IcmpInErrors                    6                  0.0
+IcmpInDestUnreachs              3                  0.0
+IcmpInTimeExcds                 3                  0.0
+IcmpInEchoReps                  15                 0.0
+IcmpOutMsgs                     27                 0.0
+IcmpOutRateLimitHost            38                 0.0
+IcmpOutDestUnreachs             12                 0.0
+IcmpOutEchos                    15                 0.0
+IcmpMsgInType0                  15                 0.0
+IcmpMsgInType3                  3                  0.0
+IcmpMsgInType11                 3                  0.0
+IcmpMsgOutType3                 12                 0.0
+IcmpMsgOutType8                 15                 0.0
+TcpActiveOpens                  61                 0.0
+TcpPassiveOpens                 1                  0.0
+TcpInSegs                       1299               0.0
+TcpOutSegs                      1203               0.0
+UdpInDatagrams                  277                0.0
+UdpNoPorts                      50                 0.0
+UdpOutDatagrams                 374                0.0
+Ip6InReceives                   14                 0.0
+Ip6InDiscards                   14                 0.0
+Ip6InOctets                     1296               0.0
+TcpExtTW                        61                 0.0
+TcpExtTCPHPHits                 212                0.0
+TcpExtTCPPureAcks               65                 0.0
+TcpExtTCPHPAcks                 378                0.0
+TcpExtTCPBacklogCoalesce        239                0.0
+TcpExtTCPRcvCoalesce            153                0.0
+TcpExtTCPOrigDataSent           896                0.0
+TcpExtTCPDelivered              957                0.0
+IpExtInOctets                   349229             0.0
+IpExtOutOctets                  843568             0.0
+IpExtInNoECTPkts                1647               0.0
+
+##### isp-4g: tc -s qdisc | head -60; echo; conntrack -L 2>/dev/null | head -40; conntrack -C
+qdisc noqueue 0: dev lo root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc htb 1: dev usr0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000
+ Sent 750 bytes 9 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 10: dev usr0 parent 1:10 limit 1000p
+ Sent 750 bytes 9 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc ingress ffff: dev usr0 parent ffff:fff1 ---------------- 
+ Sent 568 bytes 9 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc htb 1: dev core0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000
+ Sent 634 bytes 8 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 10: dev core0 parent 1:10 limit 1000p
+ Sent 634 bytes 8 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc ingress ffff: dev core0 parent ffff:fff1 ---------------- 
+ Sent 550 bytes 8 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 80f8: dev ifb0 root refcnt 2 limit 20000 delay 30ms loss 0.5% seed 15151389793076978346
+ Sent 718 bytes 8 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 80f9: dev ifb1 root refcnt 2 limit 20000 delay 30ms loss 0.5% seed 17559783822793511215
+ Sent 750 bytes 9 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+
+icmp     1 26 src=10.20.2.10 dst=10.30.0.80 type=8 code=0 id=36445 src=10.30.0.80 dst=10.30.0.12 type=0 code=0 id=36445 mark=0 use=1
+udp      17 23 src=10.20.2.10 dst=10.30.0.80 sport=46255 dport=33436 [UNREPLIED] src=10.30.0.80 dst=10.30.0.12 sport=33436 dport=46255 mark=0 use=1
+2
+
+##### agente-mala: ss -tan | head -40; echo; nstat -a | head -60
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port 
+LISTEN 0      4096      10.50.0.23:7000       0.0.0.0:*    
+LISTEN 0      4096      127.0.0.11:33425      0.0.0.0:*    
+LISTEN 0      4096      10.50.0.23:9100       0.0.0.0:*    
+ESTAB  0      0         10.50.0.23:9100    10.50.0.90:43504
+
+#kernel
+IpInReceives                    2423               0.0
+IpInDelivers                    2423               0.0
+IpOutRequests                   2309               0.0
+IpOutTransmits                  2309               0.0
+IcmpInMsgs                      21                 0.0
+IcmpInErrors                    5                  0.0
+IcmpInDestUnreachs              2                  0.0
+IcmpInTimeExcds                 3                  0.0
+IcmpInEchoReps                  16                 0.0
+IcmpOutMsgs                     88                 0.0
+IcmpOutRateLimitHost            133                0.0
+IcmpOutDestUnreachs             72                 0.0
+IcmpOutEchos                    16                 0.0
+IcmpMsgInType0                  16                 0.0
+IcmpMsgInType3                  2                  0.0
+IcmpMsgInType11                 3                  0.0
+IcmpMsgOutType3                 72                 0.0
+IcmpMsgOutType8                 16                 0.0
+TcpActiveOpens                  94                 0.0
+TcpPassiveOpens                 1                  0.0
+TcpInSegs                       1609               0.0
+TcpOutSegs                      1602               0.0
+TcpRetransSegs                  10                 0.0
+UdpInDatagrams                  588                0.0
+UdpNoPorts                      205                0.0
+UdpOutDatagrams                 952                0.0
+Ip6InReceives                   14                 0.0
+Ip6InDiscards                   14                 0.0
+Ip6InOctets                     1296               0.0
+TcpExtTW                        94                 0.0
+TcpExtTCPHPHits                 306                0.0
+TcpExtTCPPureAcks               109                0.0
+TcpExtTCPHPAcks                 417                0.0
+TcpExtTCPSackRecovery           6                  0.0
+TcpExtTCPFastRetrans            6                  0.0
+TcpExtTCPTimeouts               1                  0.0
+TcpExtTCPLossProbes             3                  0.0
+TcpExtTCPLossProbeRecovery      1                  0.0
+TcpExtTCPBacklogCoalesce        237                0.0
+TcpExtTCPDSACKRecv              2                  0.0
+TcpExtTCPDSACKIgnoredNoUndo     2                  0.0
+TcpExtTCPSackShiftFallback      8                  0.0
+TcpExtTCPRcvCoalesce            244                0.0
+TcpExtTCPOFOQueue               1                  0.0
+TcpExtTCPSynRetrans             1                  0.0
+TcpExtTCPOrigDataSent           1127               0.0
+TcpExtTCPDelivered              1223               0.0
+TcpExtTcpTimeoutRehash          1                  0.0
+TcpExtTCPDSACKRecvSegs          2                  0.0
+IpExtInOctets                   765039             0.0
+IpExtOutOctets                  1251119            0.0
+IpExtInNoECTPkts                2423               0.0
+
+##### isp-mala: tc -s qdisc | head -60; echo; conntrack -L 2>/dev/null | head -40; conntrack -C
+qdisc noqueue 0: dev lo root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc htb 1: dev core0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000
+ Sent 634 bytes 8 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 10: dev core0 parent 1:10 limit 1000p
+ Sent 634 bytes 8 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc ingress ffff: dev core0 parent ffff:fff1 ---------------- 
+ Sent 550 bytes 8 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc htb 1: dev usr0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000
+ Sent 750 bytes 9 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 10: dev usr0 parent 1:10 limit 1000p
+ Sent 750 bytes 9 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc ingress ffff: dev usr0 parent ffff:fff1 ---------------- 
+ Sent 568 bytes 9 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 80fa: dev ifb0 root refcnt 2 limit 20000 delay 100ms loss 3% seed 1420584173651502158
+ Sent 718 bytes 8 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 80fb: dev ifb1 root refcnt 2 limit 20000 delay 100ms loss 3% seed 8482408702409654159
+ Sent 750 bytes 9 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+
+icmp     1 27 src=10.20.3.10 dst=10.30.0.80 type=8 code=0 id=7359 src=10.30.0.80 dst=10.30.0.13 type=0 code=0 id=7359 mark=0 use=1
+udp      17 24 src=10.20.3.10 dst=10.30.0.80 sport=42958 dport=33436 [UNREPLIED] src=10.30.0.80 dst=10.30.0.13 sport=33436 dport=42958 mark=0 use=1
+2
+
+##### edge: ss -s
+sh: 1: ss: not found
+

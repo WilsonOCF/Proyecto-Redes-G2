@@ -1,0 +1,7 @@
+CHASKI probe  https://tienda.g2.lab/healthz  pedido=h3  dns=10.30.0.53:53
+capa TCP/IP:   aplicación(UDP)  transporte       (TLS)    aplicación(HTTP)
+h3: no hay fase TCP (UDP 443); «QUIC ms» = handshake QUIC con TLS 1.3 incluido
+  #  DNS ms  TCP ms  QUIC ms  1er byte ms  transf ms  total ms  estado  negociado  bytes  error
+  1   201.4     0.0    209.1        213.3        0.1     624.0     200   HTTP/3.0      3       
+  2   200.8     0.0    230.8        201.4        0.1     633.2     200   HTTP/3.0      3       
+  3   201.0     0.0    208.7        212.3        0.2     622.3     200   HTTP/3.0      3
