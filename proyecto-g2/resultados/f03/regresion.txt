@@ -1,0 +1,10 @@
+H3 /pagina/: 200
+H2 /api/productos: 200 2
+     10 x-backend: app-1
+     10 x-backend: app-2
+     10 x-backend: app-3
+curl: option --http3-only: the installed libcurl version does not support this
+curl: try 'curl --help' or 'curl --manual' for more information
+agente: curl sin HTTP/3 (esperado: se valida en F05)
+RAM lab: 68.0 MiB
+Windows: 4.82 GB libres

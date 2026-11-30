@@ -1,5 +1,5 @@
 # Laboratorio CHASKI (G2). F01: redes, DNS, certificados, edge y bench. F02: apps en Go + PostgreSQL.
-# Los routers ISP, agentes y monitoreo se añaden en fases posteriores.
+# F03: routers ISP (NAT + netem/HTB) y agentes provisionales. El monitoreo llega en F06.
 #
 # Variables (se eligen al levantar, p. ej. UPSTREAM=round_robin docker compose up -d edge):
 #   UPSTREAM     least_conn (defecto) | round_robin       -> edge/upstream/*.conf
@@ -47,6 +47,44 @@ x-app-env: &app-env
   DB_URL: postgres://tienda:tienda_lab@10.40.0.20:5432/tienda
   BUSCAR_ITER: ${BUSCAR_ITER:-44000}   # calibrado en F02: ~100 pet/s con 0,5 CPU
 
+# Router ISP: perfil por defecto en las variables PERFIL_*; se cambia con `python lab.py perfil`.
+x-isp: &isp
+  build: ./isp
+  image: chaski/isp:f03
+  command: ["sh", "/isp/router.sh"]
+  cap_add: [NET_ADMIN, NET_RAW]
+  sysctls:
+    net.ipv4.ip_forward: 1
+  cpuset: "12-19"
+  cpus: 0.5
+  mem_limit: 64m
+  healthcheck:
+    test: ["CMD", "test", "-f", "/tmp/listo"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+  restart: unless-stopped
+x-isp-env: &isp-env
+  PERFIL_COLA: pfifo
+  PERFIL_PUERTOS: ""          # vacío = rango normal; p. ej. 40000-40099 para E3
+
+# Agente provisional: misma imagen; la ruta por defecto apunta a su router.
+x-agente: &agente
+  build: ./isp
+  image: chaski/isp:f03
+  command: ["sh", "/isp/agente.sh"]
+  cap_add: [NET_ADMIN, NET_RAW]
+  dns: [10.30.0.53]
+  cpuset: "6-11"
+  cpus: 1
+  mem_limit: 256m
+  healthcheck:
+    test: ["CMD", "test", "-f", "/tmp/listo"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+  restart: unless-stopped
+
 services:
   # --- Tareas de una sola vez ---
   certs:
@@ -85,8 +123,10 @@ services:
 
   # --- Servidor bajo prueba ---
   edge:
-    image: nginx:mainline
+    build: ./edge                   # nginx:mainline + ethtool (apaga offloads al arrancar)
+    image: chaski/edge:f03
     hostname: edge
+    cap_add: [NET_ADMIN]            # para ethtool
     depends_on:
       certs:     { condition: service_completed_successfully }
       estaticos: { condition: service_completed_successfully }
@@ -154,6 +194,73 @@ services:
     networks:
       net-dc:   { ipv4_address: 10.40.0.13 }
       net-mgmt: { ipv4_address: 10.50.0.43 }
+
+  # --- Routers ISP (router + NAT + emulación de enlace) ---
+  isp-fibra:
+    <<: *isp
+    hostname: isp-fibra
+    environment:
+      <<: *isp-env
+      USR_PREFIJO: "10.20.1."
+      PERFIL_RTT: 10
+      PERFIL_PERDIDA: 0
+      PERFIL_BAJADA: 100
+      PERFIL_SUBIDA: 50
+    networks:
+      net-fibra: { ipv4_address: 10.20.1.254, interface_name: usr0 }
+      net-core:  { ipv4_address: 10.30.0.11, interface_name: core0, gw_priority: 1 }
+  isp-4g:
+    <<: *isp
+    hostname: isp-4g
+    environment:
+      <<: *isp-env
+      USR_PREFIJO: "10.20.2."
+      PERFIL_RTT: 60
+      PERFIL_PERDIDA: 0.5
+      PERFIL_BAJADA: 20
+      PERFIL_SUBIDA: 5
+    networks:
+      net-4g:   { ipv4_address: 10.20.2.254, interface_name: usr0 }
+      net-core: { ipv4_address: 10.30.0.12, interface_name: core0, gw_priority: 1 }
+  isp-mala:
+    <<: *isp
+    hostname: isp-mala
+    environment:
+      <<: *isp-env
+      USR_PREFIJO: "10.20.3."
+      PERFIL_RTT: 200
+      PERFIL_PERDIDA: 3
+      PERFIL_BAJADA: 2
+      PERFIL_SUBIDA: 1
+    networks:
+      net-mala: { ipv4_address: 10.20.3.254, interface_name: usr0 }
+      net-core: { ipv4_address: 10.30.0.13, interface_name: core0, gw_priority: 1 }
+
+  # --- Agentes provisionales (CHASKI los reemplaza en F04) ---
+  agente-fibra:
+    <<: *agente
+    hostname: agente-fibra
+    environment: { GW: 10.20.1.254 }
+    depends_on: { isp-fibra: { condition: service_healthy } }
+    networks:
+      net-fibra: { ipv4_address: 10.20.1.10, interface_name: isp0 }
+      net-mgmt:  { ipv4_address: 10.50.0.21, interface_name: mgmt0 }
+  agente-4g:
+    <<: *agente
+    hostname: agente-4g
+    environment: { GW: 10.20.2.254 }
+    depends_on: { isp-4g: { condition: service_healthy } }
+    networks:
+      net-4g:   { ipv4_address: 10.20.2.10, interface_name: isp0 }
+      net-mgmt: { ipv4_address: 10.50.0.22, interface_name: mgmt0 }
+  agente-mala:
+    <<: *agente
+    hostname: agente-mala
+    environment: { GW: 10.20.3.254 }
+    depends_on: { isp-mala: { condition: service_healthy } }
+    networks:
+      net-mala: { ipv4_address: 10.20.3.10, interface_name: isp0 }
+      net-mgmt: { ipv4_address: 10.50.0.23, interface_name: mgmt0 }
 
   # --- Base de datos ---
   postgres:

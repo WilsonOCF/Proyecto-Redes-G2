@@ -16,7 +16,8 @@ RUN ./configure --prefix=/opt/curl --with-gnutls --with-ngtcp2 \
 
 FROM alpine:3.23
 RUN apk add --no-cache openssl gnutls nghttp2-libs nghttp3 ngtcp2 ngtcp2-gnutls zlib ca-certificates \
-        bind-tools wrk tcpdump iproute2
+        bind-tools wrk tcpdump iproute2 iperf3 ethtool
 COPY --from=compilar /opt/curl /opt/curl
 ENV PATH=/opt/curl/bin:$PATH
-CMD ["sleep", "infinity"]
+# Apaga offloads (bench también envía: es el servidor iperf3 de F03) y espera.
+CMD ["sh", "-c", "for i in $(ls /sys/class/net); do [ $i = lo ] || ethtool -K $i tso off gso off gro off; done; exec sleep infinity"]

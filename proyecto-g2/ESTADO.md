@@ -7,7 +7,7 @@
 | F00 | Entorno y pruebas críticas | hecho | 29/11/2026 |
 | F01 | Topología base, DNS, TLS, edge | hecho | 29/11/2026 |
 | F02 | App tienda + PostgreSQL + balanceo | hecho | 30/11/2026 |
-| F03 | Routers ISP: NAT + emulación | pendiente | |
+| F03 | Routers ISP: NAT + emulación | hecho | 30/11/2026 |
 | F04 | CHASKI núcleo (H1/H2, capas, carga abierta) | pendiente | |
 | F05 | CHASKI HTTP/3 + página de 31 objetos | pendiente | |
 | F06 | Agentes + control + Prometheus + Grafana | pendiente | |
@@ -54,11 +54,13 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - 29/11 F01: curl con HTTP/3 se compila en `bench` con ngtcp2 + GnuTLS (Alpine no trae ninguno). Edge con `ssl_ecdh_curve X25519:prime256v1` para un ServerHello pequeño. Las claves TLS viven en el volumen `certs`, no en el disco de Windows.
 - 29/11 F01: en Git Bash usar `MSYS_NO_PATHCONV=1` para `docker compose exec ... /ruta`.
 - 30/11 F02: `/api/buscar` = SHA-256 repetido, `BUSCAR_ITER=44000` (≈ 98 pet/s por backend). API en net-dc:8000; `/metrics` y `/admin/pausa` solo en net-mgmt:9100. Balanceo con `UPSTREAM`, límite con `LIMITE` (por defecto `off`; clave global `$server_name`, 429).
+- 30/11 F03: routers con netem en IFB (RTT/2 + pérdida por sentido) y HTB + pfifo|fq_codel en la salida. Offloads apagados en agentes, routers, IFB, edge (imagen propia + `NET_ADMIN`) y bench. `lab.py` solo tiene `perfil`. Imagen `isp` en Alpine 3.23 (iperf3 3.17.1 daba segfault).
+- 30/11 F03: iperf3 se mide con `-w` = 2×BDP (mín. 64 KB): sin eso, la cola pfifo de 1000 paquetes a 1 Mbit/s acumula ~12 s y iperf3 no recibe sus resultados.
 
 ## Problemas abiertos
 - RAM de Windows con el lab F01 arriba: entre 0,65 y 2,18 GB libres (el lab solo usa ~30 MiB; el resto son otros programas). Hay que cerrar programas antes de F02+ (umbral F00: 5 GB).
 - La capacidad por backend cambia con la carga total: 94–99 pet/s sola, 110–121 con las 3 a la vez (detrás del edge suman 345). Hipótesis sin verificar: Windows elige núcleos P o E para las CPU de WSL. En E8, medir la saturación en las mismas condiciones.
-- net-fibra/4g/mala no existen en Docker hasta F03: ningún servicio las usa todavía.
+- Router: `docker stats` marca 0–2,6 % de CPU a 100 Mbit/s. Hipótesis: el reenvío (softirq) no se cobra al contenedor y `cpus: 0.5` no lo limita. Revisarlo si E2/E5 muestran al router como cuello de botella.
 - `bbr` no aparece al encender WSL. Tras el reinicio el valor fue `reno cubic`; `modprobe tcp_bbr` lo agrega. Hay que repetirlo en cada arranque. No se omite BBR en E5.
 
 ## Notas por fase
@@ -81,3 +83,9 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - **Capacidad de un backend (0,5 CPU, `/api/buscar`): 97,18 / 98,25 / 99,19 / 97,48 / 97,50 pet/s** (CPU ≈ 50 %, p50 116–122 ms, p99 ≈ 390 ms). `/api/productos`: 3565 pet/s. `resultados/f02/capacidad.txt`.
 - Keepalive: 32 120 peticiones dejan 27 TIME_WAIT (el edge recicla cada 1000 por `keepalive_requests`). BD detenida: el pedido da 503 en 2,006 s. `LIMITE=global`: 670 respuestas 200 y el resto 429.
 - Sin demostrar: diferencia least_conn vs round_robin (ambos dan 10/10/10; queda para E9) y `LIMITE=porip` (E8). La pausa no retiene las peticiones que ya estaban en curso al empezar el segundo congelado. RAM del lab: 142 MiB.
+
+### F03 (30/11/2026)
+- Criterio cumplido (`resultados/f03/tabla.md`, esperado commiteado antes en `esperado.md`). RTT 10,54 / 60,57 / 200,31 ms. Pérdida en ping 0 / 0,70 / 6,10 % (1000 pings; esperado 0 / 1,00 / 5,91).
+- iperf3 con pérdida 0: bajada 95,14 / 18,94 / 1,89 y subida 47,46 / 4,78 / 0,94 Mbit/s (94,0–95,6 % de la tasa; predicho 95–96 %: 4 de 6 algo por debajo, dentro de ±10 %).
+- traceroute: salto 1 = router a ≈ RTT/2 y salto 2 = edge; TTL 63. conntrack: `src=10.20.x.10 → dst=10.30.0.1N`; el edge ve la IP del router. `--puertos 40000-40099` → puerto 40053.
+- Las 6 redes ya existen (problema de F01 cerrado). RAM del lab: 68 MiB; Windows: 4,82 GB libres.
