@@ -1,0 +1,102 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Experimentos por capa" id="capas">
+    <mxGraphModel dx="1100" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="t" value="&lt;b&gt;Radiografía por capas: qué rompemos y qué demostramos&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="900" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Encabezados -->
+        <mxCell id="h1" value="Capa (TCP/IP ↔ OSI)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#333333;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="50" width="220" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="h2" value="Protocolos (RFC)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#333333;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="50" width="250" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="h3" value="Qué rompemos" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#333333;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="490" y="50" width="280" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="h4" value="Evidencia / predicción" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#333333;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="770" y="50" width="310" height="35" as="geometry"/>
+        </mxCell>
+
+        <!-- Aplicacion -->
+        <mxCell id="c1" value="&lt;b&gt;Aplicación&lt;/b&gt; (L7)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="20" y="85" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1" value="HTTP/1.1 (9112) · HTTP/2 (9113)&lt;br&gt;HTTP/3 (9114) · DNS (1034/1035)&lt;br&gt;429 (6585)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="240" y="85" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="x1" value="&lt;b&gt;E7&lt;/b&gt; HTTP/1.1 vs 2 vs 3 con pérdida&lt;br&gt;&lt;b&gt;E8&lt;/b&gt; pico de visitas + balanceo" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="490" y="85" width="280" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="v1" value="HTTP/2 se bloquea entero por 1 paquete perdido; HTTP/3 no. Con límite de tasa: 429 en vez de caída" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="770" y="85" width="310" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Presentacion -->
+        <mxCell id="c2" value="&lt;b&gt;Presentación / seguridad&lt;/b&gt; (L6)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="165" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2" value="TLS 1.3 (8446) · ALPN (7301)&lt;br&gt;QUIC-TLS (9001)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="240" y="165" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="x2" value="&lt;b&gt;E6&lt;/b&gt; conexión nueva vs reutilizada en red mala (RTT 200 ms)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="490" y="165" width="280" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="v2" value="DNS + TCP + TLS + HTTP ≈ 4 RTT (≈ 800 ms) frente a QUIC ≈ 3 RTT (≈ 600 ms)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="770" y="165" width="310" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Transporte -->
+        <mxCell id="c3" value="&lt;b&gt;Transporte&lt;/b&gt; (L4)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="20" y="245" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3" value="TCP (9293) · RTO (6298)&lt;br&gt;CUBIC (9438) · UDP (768)&lt;br&gt;QUIC (9000)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="240" y="245" width="250" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="x3" value="&lt;b&gt;E4&lt;/b&gt; miles de conexiones nuevas; cola de aceptación pequeña&lt;br&gt;&lt;b&gt;E5&lt;/b&gt; red mala con 3 % de pérdida" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="490" y="245" width="280" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="v3" value="Tope ≈ 470 conexiones/s (TIME_WAIT); escalones en 1 s y 3 s por SYN retransmitidos; CUBIC reduce la ventana" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="770" y="245" width="310" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- Red -->
+        <mxCell id="c4" value="&lt;b&gt;Red&lt;/b&gt; (L3)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="20" y="345" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="p4" value="IPv4 (791) · ICMP (792)&lt;br&gt;NAT (3022, 5382) · CGN (6888)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="240" y="345" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="x4" value="&lt;b&gt;E3&lt;/b&gt; muchos usuarios detrás de un NAT&lt;br&gt;&lt;b&gt;E1&lt;/b&gt; calibración con VPS real" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="490" y="345" width="280" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="v4" value="El NAT se queda sin puertos: SYN sin respuesta. traceroute real ≈ perfil emulado" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="770" y="345" width="310" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Enlace -->
+        <mxCell id="c5" value="&lt;b&gt;Enlace / colas&lt;/b&gt; (L2)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="20" y="425" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="p5" value="Ethernet (IEEE 802.3)&lt;br&gt;CoDel (8289) · FQ-CoDel (8290)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="240" y="425" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="x5" value="&lt;b&gt;E2&lt;/b&gt; saturar el enlace 4G (20 Mbit/s)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="490" y="425" width="280" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="v5" value="La cola del router dispara la latencia (bufferbloat); con fq_codel baja" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="770" y="425" width="310" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pie" value="Método en cada capa: &lt;b&gt;predicción teórica → provocar → medir (CHASKI + Grafana) → evidencia en Wireshark → RFC → mitigación&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="20" y="515" width="1060" height="30" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
