@@ -1,0 +1,75 @@
+## 0. go vet + go test -race
+OK
+## 1. probe --proto h3 desde los tres agentes (5 repeticiones)
+-- fibra
+  1    11.1     0.0     13.4         10.9        0.2      35.7     200   HTTP/3.0      3       
+  2    10.8     0.0     11.9         11.0        0.0      33.9     200   HTTP/3.0      3       
+  3    10.9     0.0     12.5         11.2        0.1      34.7     200   HTTP/3.0      3       
+  4    11.0     0.0     12.5         11.0        0.1      34.7     200   HTTP/3.0      3       
+  5    10.9     0.0     12.4         11.0        0.0      34.4     200   HTTP/3.0      3       
+exit=0
+-- 4g
+  1    61.5     0.0     63.8         61.2        0.2     186.8     200   HTTP/3.0      3       
+  2    60.9     0.0     62.4         61.1        0.0     184.5     200   HTTP/3.0      3       
+  3    60.7     0.0     62.3         61.6        0.0     184.7     200   HTTP/3.0      3       
+  4    60.9     0.0     63.6         61.2        0.1     185.8     200   HTTP/3.0      3       
+  5    60.7     0.0     62.2         61.3        0.1     184.4     200   HTTP/3.0      3       
+exit=0
+-- mala
+  1   202.1     0.0    203.6        208.2        0.1     614.1     200   HTTP/3.0      3       
+  2   200.9     0.0    202.4        201.1        0.1     604.5     200   HTTP/3.0      3       
+  3   200.8     0.0    203.2        207.3        0.1     611.4     200   HTTP/3.0      3       
+  4   201.0     0.0    202.9        218.1        0.1     622.2     200   HTTP/3.0      3       
+  5   201.2     0.0    203.2        218.4        0.0     622.9     200   HTTP/3.0      3       
+exit=0
+## 2. UDP 443 visto con tcpdump (agente-fibra) y conntrack (isp-fibra)
+07:36:24.239678 IP 10.20.1.10.39380 > 10.30.0.80.443: UDP, length 1280
+07:36:24.239717 IP 10.20.1.10.39380 > 10.30.0.80.443: UDP, length 1280
+07:36:24.250372 IP 10.30.0.80.443 > 10.20.1.10.39380: UDP, length 51
+07:36:24.250713 IP 10.30.0.80.443 > 10.20.1.10.39380: UDP, length 1200
+udp      17 22 src=10.20.1.10 dst=10.30.0.80 sport=43020 dport=443 src=10.30.0.80 dst=10.30.0.11 sport=443 dport=43020 mark=0 use=1
+udp      17 22 src=10.20.1.10 dst=10.30.0.80 sport=42969 dport=443 src=10.30.0.80 dst=10.30.0.11 sport=443 dport=42969 mark=0 use=1
+## 3. pagina 31/31 con h1, h2 y h3 en fibra y en mala (3 reps)
+-- fibra h1
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1     160.4     55.2       31/31           6  630953           67.5          160.4
+  2     157.6     53.4       31/31           6  630953           65.8          157.6
+  3     160.1     53.6       31/31           6  630953           65.8          160.1
+página completa: 3 de 3 repeticiones; total_ms mín 157.6  mediana 160.1  máx 160.4
+-- fibra h2
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1     128.6     54.4       31/31           1  630953           66.6          128.6
+  2     128.3     53.8       31/31           1  630953           65.9          128.3
+  3     128.0     54.0       31/31           1  630953           66.1          128.0
+página completa: 3 de 3 repeticiones; total_ms mín 128.0  mediana 128.3  máx 128.6
+-- fibra h3
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1     134.0     45.9       31/31           1  630953           68.7          134.0
+  2     131.8     44.4       31/31           1  630953           67.2          131.8
+  3     130.8     44.5       31/31           1  630953           66.6          130.8
+página completa: 3 de 3 repeticiones; total_ms mín 130.8  mediana 131.8  máx 134.0
+-- mala h1
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1    4962.3   1017.5       31/31           6  630953         1473.1         4962.3
+  2   10061.3   1805.2       31/31           6  630953         2671.8        10061.3
+  3   14099.3   6290.4       31/31           6  630953         6717.3        14099.3
+página completa: 3 de 3 repeticiones; total_ms mín 4962.3  mediana 10061.3  máx 14099.3
+-- mala h2
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1   12170.9   1277.0       31/31           1  630953         1927.3        12170.9
+  2    4298.9   1029.6       31/31           1  630953         1307.1         4298.9
+  3   10407.5   1024.3       31/31           1  630953         1724.4        10407.5
+página completa: 3 de 3 repeticiones; total_ms mín 4298.9  mediana 10407.5  máx 12170.9
+-- mala h3
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1   16077.2   2047.2       31/31           1  630953         3329.6        16077.2
+  2   18128.7   1225.3       31/31           1  630953         1840.3        18128.7
+  3   15823.0   1226.4       31/31           1  630953         2552.1        15823.0
+página completa: 3 de 3 repeticiones; total_ms mín 15823.0  mediana 16077.2  máx 18128.7
+## 4. conexiones TCP vistas con ss durante una página en mala (muestras cada 0,5 s; se toma el máximo)
+-- h1
+maximo_TCP_establecidas=6
+-- h2
+maximo_TCP_establecidas=1
+-- h3
+maximo_TCP_establecidas=0
