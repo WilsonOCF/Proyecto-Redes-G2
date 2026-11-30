@@ -1,0 +1,16 @@
+=== 0) arranque desde cero (down -v) 30/11/2026 01:15
+todos healthy (certs y estaticos: Exited 0)
+redes: chaski_net-4g chaski_net-core chaski_net-dc chaski_net-fibra chaski_net-mala chaski_net-mgmt 
+
+=== 1) offloads (tso gso gro) en TODAS las interfaces de agentes, routers, edge y bench
+  interfaces revisadas: 22, con offload activo: 0
+
+=== 2) ruta por defecto de cada agente (no debe saltarse el router)
+agente-fibra: default via 10.20.1.254 dev isp0 
+agente-fibra: 10.30.0.80 via 10.20.1.254 dev isp0 src 10.20.1.10 uid 0 
+agente-4g: default via 10.20.2.254 dev isp0 
+agente-4g: 10.30.0.80 via 10.20.2.254 dev isp0 src 10.20.2.10 uid 0 
+agente-mala: default via 10.20.3.254 dev isp0 
+agente-mala: 10.30.0.80 via 10.20.3.254 dev isp0 src 10.20.3.10 uid 0 
+
+=== 3) esperado vs medido (python resultados/f03/medir.py)

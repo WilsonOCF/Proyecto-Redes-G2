@@ -84,8 +84,8 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - Keepalive: 32 120 peticiones dejan 27 TIME_WAIT (el edge recicla cada 1000 por `keepalive_requests`). BD detenida: el pedido da 503 en 2,006 s. `LIMITE=global`: 670 respuestas 200 y el resto 429.
 - Sin demostrar: diferencia least_conn vs round_robin (ambos dan 10/10/10; queda para E9) y `LIMITE=porip` (E8). La pausa no retiene las peticiones que ya estaban en curso al empezar el segundo congelado. RAM del lab: 142 MiB.
 
-### F03 (30/11/2026)
-- Criterio cumplido (`resultados/f03/tabla.md`, esperado commiteado antes en `esperado.md`). RTT 10,54 / 60,57 / 200,31 ms. Pérdida en ping 0 / 0,70 / 6,10 % (1000 pings; esperado 0 / 1,00 / 5,91).
-- iperf3 con pérdida 0: bajada 95,14 / 18,94 / 1,89 y subida 47,46 / 4,78 / 0,94 Mbit/s (94,0–95,6 % de la tasa; predicho 95–96 %: 4 de 6 algo por debajo, dentro de ±10 %).
-- traceroute: salto 1 = router a ≈ RTT/2 y salto 2 = edge; TTL 63. conntrack: `src=10.20.x.10 → dst=10.30.0.1N`; el edge ve la IP del router. `--puertos 40000-40099` → puerto 40053.
-- Las 6 redes ya existen (problema de F01 cerrado). RAM del lab: 68 MiB; Windows: 4,82 GB libres.
+### F03 (30/11/2026, reverificada con una 2.ª pasada)
+- Criterio cumplido (`resultados/f03/tabla.md`; 1.ª pasada en `tabla-1.md`; esperado commiteado antes en `esperado.md`). RTT 10,47 / 60,46 / 200,49 ms (1.ª: 10,54 / 60,57 / 200,31). Pérdida en ping 0 / 0,90 / 5,90 % con 1000 pings (1.ª: 0 / 0,70 / 6,10; esperado 0 / 1,00 / 5,91).
+- iperf3 con pérdida 0 (ventana 2×BDP): bajada 95,21 / 19,08 / 1,89 y subida 47,54 / 4,71 / 0,94 Mbit/s (94,0–95,6 % de la tasa; predicho 95–96 %: algunos algo por debajo, dentro de ±10 %).
+- traceroute: salto 1 = router a ≈ RTT/2 y salto 2 = edge; TTL 63; 22 interfaces con offloads apagados; conntrack `src=10.20.x.10 → dst=10.30.0.1N`; el edge ve la IP del router. `--puertos 40000-40099` → puerto 40053.
+- No demostrado: comportamiento de fq_codel vs pfifo bajo carga (E2) y si el límite de CPU del router frena el reenvío. RAM del lab: 68 MiB; Windows: 4,82 GB libres.

@@ -1,5 +1,5 @@
 PING 10.30.0.80 (10.30.0.80) 56(84) bytes of data.
 
 --- 10.30.0.80 ping statistics ---
-1000 packets transmitted, 993 received, 0.7% packet loss, time 14250ms
-rtt min/avg/max/mdev = 60.074/60.571/73.921/0.945 ms, pipe 6
+1000 packets transmitted, 991 received, 0.9% packet loss, time 14172ms
+rtt min/avg/max/mdev = 60.088/60.457/66.643/0.580 ms, pipe 5
