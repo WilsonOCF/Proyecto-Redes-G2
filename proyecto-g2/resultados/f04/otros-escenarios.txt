@@ -1,0 +1,9 @@
+keylog:       1 CLIENT_HANDSHAKE_TRAFFIC_SECRET       1 CLIENT_TRAFFIC_SECRET_0       1 SERVER_HANDSHAKE_TRAFFIC_SECRET       1 SERVER_TRAFFIC_SECRET_0 
+chaski run "poisson-ejemplo": 995 peticiones en 20s (poisson, h2, por-usuario)
+filas=995 planificadas=995 enviadas=995 ok=995 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=12.22 p90=13.09 p99=44.77 p99.9=46.94 max=47.42 ms
+chaski run "pico-ejemplo": 1500 peticiones en 30s (pico, h1, nueva)
+filas=1500 planificadas=1500 enviadas=1500 ok=1500 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=43.42 p90=45.25 p99=47.07 p99.9=50.94 max=52.99 ms
+poisson-ejemplo filas 995 reutilizadas 975 errores {} por_ruta {'/api/productos': 763, '/healthz': 232}
+pico-ejemplo filas 1500 reutilizadas 0 errores {} por_ruta {'/healthz': 1500}

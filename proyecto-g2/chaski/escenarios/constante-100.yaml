@@ -1,0 +1,14 @@
+# F04, criterio de aceptación: 100 pet/s constante durante 30 s → 3000 filas.
+nombre: constante-100
+url: https://tienda.g2.lab
+proto: h1                 # h1 | h2   (h3 llega en F05)
+conexion: reutilizar      # nueva | reutilizar | por-usuario
+carga:
+  tipo: constante         # constante | poisson | pico
+  tasa: 100               # pet/s
+  duracion: 30s
+max_en_vuelo: 1000        # si se llega aquí, la petición espera y se cuenta en el JSON
+timeout: 10s
+rutas:
+  - { ruta: /api/productos, peso: 1 }
+salida: /resultados/f04/run-constante-100

@@ -1,5 +1,5 @@
 # Laboratorio CHASKI (G2). F01: redes, DNS, certificados, edge y bench. F02: apps en Go + PostgreSQL.
-# F03: routers ISP (NAT + netem/HTB) y agentes provisionales. El monitoreo llega en F06.
+# F03: routers ISP (NAT + netem/HTB). F04: agentes con CHASKI. El monitoreo llega en F06.
 #
 # Variables (se eligen al levantar, p. ej. UPSTREAM=round_robin docker compose up -d edge):
 #   UPSTREAM     least_conn (defecto) | round_robin       -> edge/upstream/*.conf
@@ -68,13 +68,22 @@ x-isp-env: &isp-env
   PERFIL_COLA: pfifo
   PERFIL_PUERTOS: ""          # vacío = rango normal; p. ej. 40000-40099 para E3
 
-# Agente provisional: misma imagen; la ruta por defecto apunta a su router.
+# Agente CHASKI (F04): herramientas de F03 + binario chaski. La ruta por defecto apunta a su router.
+#   docker compose exec agente-mala chaski probe --proto h1 --url https://tienda.g2.lab/healthz
+#   docker compose exec agente-fibra chaski run --escenario /escenarios/constante-100.yaml
 x-agente: &agente
-  build: ./isp
-  image: chaski/isp:f03
+  build:
+    context: ./chaski
+    target: agente
+    additional_contexts: { isp: ./isp }   # agente.sh y comun.sh
+  image: chaski/agente:f04
   command: ["sh", "/isp/agente.sh"]
   cap_add: [NET_ADMIN, NET_RAW]
-  dns: [10.30.0.53]
+  dns: [10.30.0.53]                 # solo para curl/dig; chaski usa su propio resolver (CHASKI_DNS)
+  volumes:
+    - certs:/certs:ro               # CA del laboratorio
+    - ./chaski/escenarios:/escenarios:ro
+    - ./resultados:/resultados      # CSV y JSON de salida
   cpuset: "6-11"
   cpus: 1
   mem_limit: 256m
@@ -236,11 +245,11 @@ services:
       net-mala: { ipv4_address: 10.20.3.254, interface_name: usr0 }
       net-core: { ipv4_address: 10.30.0.13, interface_name: core0, gw_priority: 1 }
 
-  # --- Agentes provisionales (CHASKI los reemplaza en F04) ---
+  # --- Agentes CHASKI ---
   agente-fibra:
     <<: *agente
     hostname: agente-fibra
-    environment: { GW: 10.20.1.254 }
+    environment: { GW: 10.20.1.254, CHASKI_PERFIL: fibra, CHASKI_DNS: "10.30.0.53:53", CHASKI_CA: /certs/ca.crt }
     depends_on: { isp-fibra: { condition: service_healthy } }
     networks:
       net-fibra: { ipv4_address: 10.20.1.10, interface_name: isp0 }
@@ -248,7 +257,7 @@ services:
   agente-4g:
     <<: *agente
     hostname: agente-4g
-    environment: { GW: 10.20.2.254 }
+    environment: { GW: 10.20.2.254, CHASKI_PERFIL: 4g, CHASKI_DNS: "10.30.0.53:53", CHASKI_CA: /certs/ca.crt }
     depends_on: { isp-4g: { condition: service_healthy } }
     networks:
       net-4g:   { ipv4_address: 10.20.2.10, interface_name: isp0 }
@@ -256,7 +265,7 @@ services:
   agente-mala:
     <<: *agente
     hostname: agente-mala
-    environment: { GW: 10.20.3.254 }
+    environment: { GW: 10.20.3.254, CHASKI_PERFIL: mala, CHASKI_DNS: "10.30.0.53:53", CHASKI_CA: /certs/ca.crt }
     depends_on: { isp-mala: { condition: service_healthy } }
     networks:
       net-mala: { ipv4_address: 10.20.3.10, interface_name: isp0 }

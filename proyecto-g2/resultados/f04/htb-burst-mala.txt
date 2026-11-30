@@ -1,0 +1,1 @@
+rate 2Mbit ceil 2Mbit burst 1600b

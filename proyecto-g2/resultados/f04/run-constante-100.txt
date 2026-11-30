@@ -1,0 +1,5 @@
+chaski run "constante-100": 3000 peticiones en 30s (constante, h1, reutilizar)
+filas=3000 planificadas=3000 enviadas=3000 ok=3000 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=12.13 p90=12.66 p99=13.56 p99.9=34.17 max=55.36 ms
+retraso del despachador (envío − plan): p99=1.194 max=2.845 ms
+salida: /resultados/f04/run-constante-100.csv y /resultados/f04/run-constante-100.json

@@ -1,0 +1,33 @@
+== 1. go vet + go test -race (dentro de Docker)
+ok  	g2.lab/chaski/internal/carga	1.293s
+ok  	g2.lab/chaski/internal/cliente	1.117s
+ok  	g2.lab/chaski/internal/escenario	1.019s
+ok  	g2.lab/chaski/internal/medida	1.034s
+== 2. probe desde agente-mala con pérdida 0 (RTT 200 ms)
+perfil isp-mala: rtt=200ms (100+100) perdida=0.0%/sentido bajada=2Mbit subida=1Mbit cola=pfifo puertos=todos USR=usr0 CORE=core0
+CHASKI probe  https://tienda.g2.lab/healthz  pedido=h1  dns=10.30.0.53:53
+capa TCP/IP:   aplicación(UDP)  transporte       (TLS)    aplicación(HTTP)
+  #  DNS ms  TCP ms  TLS ms  1er byte ms  transf ms  total ms  estado  negociado  bytes  error
+  1   202.0   201.0   205.5        200.9        0.1     810.0     200   HTTP/1.1      3       
+  2   201.3   200.6   201.8        200.7        0.1     804.7     200   HTTP/1.1      3       
+  3   200.8   200.8   201.7        201.0        0.1     804.5     200   HTTP/1.1      3       
+  4   200.8   200.7   201.6        200.9        0.1     804.3     200   HTTP/1.1      3       
+  5   200.9   200.8   201.7        200.9        0.1     804.5     200   HTTP/1.1      3       
+salida de probe h1: 0
+CHASKI probe  https://tienda.g2.lab/healthz  pedido=h2  dns=10.30.0.53:53
+capa TCP/IP:   aplicación(UDP)  transporte       (TLS)    aplicación(HTTP)
+  #  DNS ms  TCP ms  TLS ms  1er byte ms  transf ms  total ms  estado  negociado  bytes  error
+  1   201.5   201.0   202.3        201.4        0.2     806.8     200   HTTP/2.0      3       
+  2   201.0   201.4   202.1        201.0        0.1     805.8     200   HTTP/2.0      3       
+  3   200.9   201.0   202.0        200.6        0.1     804.7     200   HTTP/2.0      3       
+  4   200.7   200.8   202.2        200.7        0.1     804.7     200   HTTP/2.0      3       
+  5   200.8   200.6   201.7        200.9        0.1     804.3     200   HTTP/2.0      3       
+salida de probe h2: 0
+perfil isp-mala: rtt=200ms (100+100) perdida=3%/sentido bajada=2Mbit subida=1Mbit cola=pfifo puertos=todos USR=usr0 CORE=core0
+== 3. run a 100 pet/s constante durante 30 s (agente-fibra)
+chaski run "constante-100": 3000 peticiones en 30s (constante, h1, reutilizar)
+filas=3000 planificadas=3000 enviadas=3000 ok=3000 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=12.07 p90=12.60 p99=13.38 p99.9=30.50 max=48.86 ms
+retraso del despachador (envío − plan): p99=1.195 max=3.081 ms
+salida: /resultados/f04/run-constante-100.csv y /resultados/f04/run-constante-100.json
+filas del CSV sin cabecera: 3000

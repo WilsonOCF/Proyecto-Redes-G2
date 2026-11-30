@@ -1,0 +1,11 @@
+# Pico: 20 pet/s, y de 10 s a 15 s sube a 200 pet/s. Una conexión TCP+TLS nueva por petición,
+# cerrada por CHASKI (el TIME_WAIT queda en el cliente; ver E4).
+nombre: pico-ejemplo
+url: https://tienda.g2.lab
+proto: h1
+conexion: nueva
+cierre: cliente           # cliente | servidor (servidor = Connection: close, cierra nginx)
+carga: { tipo: pico, base: 20, max: 200, inicio: 10s, duracion_pico: 5s, duracion: 30s }
+rutas:
+  - { ruta: /healthz }
+salida: /resultados/f04/run-pico-ejemplo

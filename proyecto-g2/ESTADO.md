@@ -8,7 +8,7 @@
 | F01 | Topología base, DNS, TLS, edge | hecho | 29/11/2026 |
 | F02 | App tienda + PostgreSQL + balanceo | hecho | 30/11/2026 |
 | F03 | Routers ISP: NAT + emulación | hecho | 30/11/2026 |
-| F04 | CHASKI núcleo (H1/H2, capas, carga abierta) | pendiente | |
+| F04 | CHASKI núcleo (H1/H2, capas, carga abierta) | hecho | 30/11/2026 |
 | F05 | CHASKI HTTP/3 + página de 31 objetos | pendiente | |
 | F06 | Agentes + control + Prometheus + Grafana | pendiente | |
 | F07 | lab.py + capturas + E0 + E6 | pendiente | |
@@ -56,11 +56,15 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - 30/11 F02: `/api/buscar` = SHA-256 repetido, `BUSCAR_ITER=44000` (≈ 98 pet/s por backend). API en net-dc:8000; `/metrics` y `/admin/pausa` solo en net-mgmt:9100. Balanceo con `UPSTREAM`, límite con `LIMITE` (por defecto `off`; clave global `$server_name`, 429).
 - 30/11 F03: routers con netem en IFB (RTT/2 + pérdida por sentido) y HTB + pfifo|fq_codel en la salida. Offloads apagados en agentes, routers, IFB, edge (imagen propia + `NET_ADMIN`) y bench. `lab.py` solo tiene `perfil`. Imagen `isp` en Alpine 3.23 (iperf3 3.17.1 daba segfault).
 - 30/11 F03: iperf3 se mide con `-w` = 2×BDP (mín. 64 KB): sin eso, la cola pfifo de 1000 paquetes a 1 Mbit/s acumula ~12 s y iperf3 no recibe sus resultados.
+- 30/11 F04: agentes = imagen `chaski/agente:f04` (herramientas de F03 + `chaski`), montan `/certs`, `/escenarios` (`chaski/escenarios`) y `/resultados`. Pruebas: `docker build --target pruebas chaski` (golang Debian por `-race`). En el límite `max_en_vuelo` la petición espera y se cuenta (`esperas_por_maximo`); su espera entra en `total_plan_ms`.
+- 30/11 F04: `cierre: servidor` no envía `close_notify` tras la respuesta y espera el FIN; si lo enviara, nginx responde RST y su TIME_WAIT desaparece (medido).
 
 ## Problemas abiertos
 - RAM de Windows con el lab F01 arriba: entre 0,65 y 2,18 GB libres (el lab solo usa ~30 MiB; el resto son otros programas). Hay que cerrar programas antes de F02+ (umbral F00: 5 GB).
 - La capacidad por backend cambia con la carga total: 94–99 pet/s sola, 110–121 con las 3 a la vez (detrás del edge suman 345). Hipótesis sin verificar: Windows elige núcleos P o E para las CPU de WSL. En E8, medir la saturación en las mismas condiciones.
 - Router: `docker stats` marca 0–2,6 % de CPU a 100 Mbit/s. Hipótesis: el reenvío (softirq) no se cobra al contenedor y `cpus: 0.5` no lo limita. Revisarlo si E2/E5 muestran al router como cuello de botella.
+- RAM de Windows en F04: 2,98 GB libres (lab: 98 MiB). Sigue bajo el umbral de 5 GB: cerrar programas antes de E2/E5.
+- El texto de los errores DNS de Go dice `on 127.0.0.11:53` aunque la consulta va a 10.30.0.53 (comprobado con tcpdump). Solo es el texto; no afecta a la medida.
 - `bbr` no aparece al encender WSL. Tras el reinicio el valor fue `reno cubic`; `modprobe tcp_bbr` lo agrega. Hay que repetirlo en cada arranque. No se omite BBR en E5.
 
 ## Notas por fase
@@ -89,3 +93,10 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - iperf3 con pérdida 0 (ventana 2×BDP): bajada 95,21 / 19,08 / 1,89 y subida 47,54 / 4,71 / 0,94 Mbit/s (94,0–95,6 % de la tasa; predicho 95–96 %: algunos algo por debajo, dentro de ±10 %).
 - traceroute: salto 1 = router a ≈ RTT/2 y salto 2 = edge; TTL 63; 22 interfaces con offloads apagados; conntrack `src=10.20.x.10 → dst=10.30.0.1N`; el edge ve la IP del router. `--puertos 40000-40099` → puerto 40053.
 - No demostrado: comportamiento de fq_codel vs pfifo bajo carga (E2) y si el límite de CPU del router frena el reenvío. RAM del lab: 68 MiB; Windows: 4,82 GB libres.
+
+### F04 (30/11/2026, verificada con una 2.ª pasada)
+- Criterio cumplido (`sh resultados/f04/verificar.sh` → `verificacion.txt`; esperado commiteado antes en `esperado.md`): `go vet` + `go test -race` en verde (4 paquetes). probe en mala sin pérdida, 20 peticiones: DNS 200,7–207,4, TCP 200,6–208,4 y TLS 201,5–210,2 ms; negocia HTTP/1.1 y HTTP/2.0.
+- run 100/s × 30 s: **3000 filas** las dos veces, 0 errores, p50 12,13 / 12,07 ms y retraso del despachador con p99 de 1,19 / 1,20 ms. La consulta DNS cruza el router (`dns-por-router.txt`).
+- Predicción fallida: TLS 1–2 ms más rápido. El ClientHello de Go 1.25 pesa 1474 B (X25519MLKEM768) y el vuelo del servidor, 818 B: los dos caben en el burst de 1600 B de HTB. Algunos totales quedaron en 804 ms (predicho ≥ 805).
+- TIME_WAIT (`cierre-time-wait.txt`): con cierre cliente, el agente suma +41 y el edge +0; con cierre servidor, el edge suma +40 y hay 0 RST (antes del arreglo: edge +0 por RST).
+- Otros (`otros-escenarios.txt`): Poisson 995 filas (20 usuarios h2, 975 reutilizadas); pico 1500 = 20×25 + 200×5, todas nuevas; keylog con 4 secretos TLS 1.3. No demostrado: abrir el keylog en Wireshark y el comportamiento con carga que sature el servidor (E5/E8). HTTP/3 queda para F05.

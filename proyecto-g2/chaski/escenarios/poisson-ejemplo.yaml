@@ -1,0 +1,11 @@
+# Llegadas de Poisson (como usuarios independientes). Misma semilla ⇒ mismos instantes y rutas.
+nombre: poisson-ejemplo
+url: https://tienda.g2.lab
+proto: h2
+conexion: por-usuario     # cada usuario tiene sus propias conexiones
+usuarios: 20
+carga: { tipo: poisson, tasa: 50, duracion: 20s, semilla: 7 }
+rutas:
+  - { ruta: /api/productos, peso: 3 }
+  - { ruta: /healthz, peso: 1 }
+salida: /resultados/f04/run-poisson-ejemplo

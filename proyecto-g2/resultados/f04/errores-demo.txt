@@ -1,0 +1,6 @@
+  #  DNS ms  TCP ms  TLS ms  1er byte ms  transf ms  total ms  estado  negociado  bytes  error
+  1    11.3    11.0    11.2          0.0        0.0      33.6       0                 0    tls
+  #  DNS ms  TCP ms  TLS ms  1er byte ms  transf ms  total ms  estado  negociado  bytes      error
+  1    11.0    10.7     0.0          0.0        0.0      21.8       0                 0  rechazada
+  1    11.0     0.0     0.0          0.0        0.0      11.1       0                 0    dns
+chaski: petición 1: dns (estado 0): dial tcp4: lookup noexiste.g2.lab. on 127.0.0.11:53: no such host

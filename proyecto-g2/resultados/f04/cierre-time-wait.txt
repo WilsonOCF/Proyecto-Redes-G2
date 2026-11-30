@@ -1,0 +1,4 @@
+cierre=cliente  filas=40 planificadas=40 enviadas=40 ok=40 errores=map[] esperas_por_maximo=0
+   TIME_WAIT antes→después: agente-fibra 0→41   edge 6→6   paquetes RST: 0
+cierre=servidor  filas=40 planificadas=40 enviadas=40 ok=40 errores=map[] esperas_por_maximo=0
+   TIME_WAIT antes→después: agente-fibra 41→42   edge 6→46   paquetes RST: 0
