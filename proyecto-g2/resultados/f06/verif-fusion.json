@@ -1,0 +1,94 @@
+{
+  "agentes": [
+    "fibra",
+    "4g",
+    "mala"
+  ],
+  "escenario": "f06-tres-perfiles",
+  "global_desde_plan": {
+    "n": 3510,
+    "media_ms": 1283.323076923077,
+    "p50_ms": 245.503,
+    "p90_ms": 4562.943,
+    "p99_ms": 6795.263,
+    "p99_9_ms": 7733.247,
+    "max_ms": 9396.223
+  },
+  "nota": "global = fusión de los histogramas de los agentes (no el promedio de percentiles)",
+  "por_agente": {
+    "4g": {
+      "escenario": "f06-tres-perfiles",
+      "perfil": "4g",
+      "proto": "h2",
+      "filas_csv": 1200,
+      "correctas": 1194,
+      "errores": {
+        "dns": 4,
+        "timeout_conexion": 2
+      },
+      "estados_http": {
+        "200": 1194
+      },
+      "duracion_real_s": 60.23173957,
+      "tasa_real_pet_s": 19.92305068003866,
+      "latencia_desde_plan": {
+        "n": 1194,
+        "media_ms": 684.689688442211,
+        "p50_ms": 245.887,
+        "p90_ms": 2369.535,
+        "p99_ms": 5033.983,
+        "p99_9_ms": 5308.415,
+        "max_ms": 5361.663
+      }
+    },
+    "fibra": {
+      "escenario": "f06-tres-perfiles",
+      "perfil": "fibra",
+      "proto": "h2",
+      "filas_csv": 1200,
+      "correctas": 1200,
+      "errores": {},
+      "estados_http": {
+        "200": 1200
+      },
+      "duracion_real_s": 59.997236362,
+      "tasa_real_pet_s": 20.00092125510026,
+      "latencia_desde_plan": {
+        "n": 1200,
+        "media_ms": 45.44661333333333,
+        "p50_ms": 45.407,
+        "p90_ms": 46.687,
+        "p99_ms": 47.679,
+        "p99_9_ms": 49.567,
+        "max_ms": 50.303
+      }
+    },
+    "mala": {
+      "escenario": "f06-tres-perfiles",
+      "perfil": "mala",
+      "proto": "h2",
+      "filas_csv": 1200,
+      "correctas": 1116,
+      "errores": {
+        "dns": 34,
+        "timeout_conexion": 47,
+        "timeout_respuesta": 1,
+        "tls": 2
+      },
+      "estados_http": {
+        "200": 1116
+      },
+      "duracion_real_s": 64.954412134,
+      "tasa_real_pet_s": 18.47449558198476,
+      "latencia_desde_plan": {
+        "n": 1116,
+        "media_ms": 3254.846394265233,
+        "p50_ms": 2924.543,
+        "p90_ms": 6045.695,
+        "p99_ms": 7405.567,
+        "p99_9_ms": 8806.399,
+        "max_ms": 9396.223
+      }
+    }
+  }
+}
