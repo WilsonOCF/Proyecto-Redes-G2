@@ -132,6 +132,29 @@ def grafica(datos, carpeta):
     fig.savefig(destino, dpi=140)
     fig.savefig(Path(__file__).parent / "e6-barras.png", dpi=140)
     print(f"gráfica: {destino}")
+    plt.close(fig)
+
+    # Versión para el artículo (F09): ancho de dos columnas, rellenos para blanco y negro, PNG + PDF
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from comun import RELLENOS, guardar
+    fig, ejes = plt.subplots(1, 3, figsize=(7.0, 2.3))
+    for ax, (perfil, rtt) in zip(ejes, RTT.items()):
+        fondo = [0.0] * len(casos)
+        for k, (capa, color) in enumerate(zip(CAPAS, COLORES)):
+            alturas = [datos.get((perfil, c), [0] * 5)[k] if k != 1 or c != "h3-frio" else 0 for c in casos]
+            alturas = [0 if a != a else a for a in alturas]
+            ax.bar(range(len(casos)), alturas, bottom=fondo, color=color, hatch=RELLENOS[k], edgecolor="black",
+                   linewidth=0.4, label=capa, width=0.6)
+            fondo = [f + a for f, a in zip(fondo, alturas)]
+        for i, c in enumerate(casos):
+            ax.hlines(PRED[c][4] * rtt, i - 0.35, i + 0.35, colors="black", linestyles="--", linewidth=1,
+                      label="predicción (n·RTT)" if i == 0 else None)
+        ax.set_xticks(range(len(casos)), [c.replace("-reutilizada", "\nreut.").replace("-frio", "\nfrío") for c in casos])
+        ax.set_title(f"{perfil} (RTT {rtt} ms)")
+    ejes[0].set_ylabel("ms (suma de medianas)")
+    h, l = ejes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=3, fontsize=7, frameon=False, bbox_to_anchor=(0.5, 0.0))
+    guardar(fig, carpeta, "e6-capas")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,458 @@
+t=62487.43
+Recv-Q Send-Q Local Address:Port Peer Address:Port
+t=62487.63
+Recv-Q Send-Q Local Address:Port Peer Address:Port
+t=62487.83
+Recv-Q Send-Q Local Address:Port Peer Address:Port
+t=62488.04
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      848       10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:10944 rtt:200.457/100.228 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:10 bytes_sent:848 bytes_received:1561 segs_out:3 segs_in:4 data_segs_out:1 data_segs_in:2 bbr:(bw:0bps,mrtt:200.457) send 577880bps lastsnd:108 lastrcv:108 lastack:108 pacing_rate 1649616bps delivered:1 app_limited busy:108ms unacked:1 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 minrtt:200.457 snd_wnd:64512 rcv_wnd:68608
+t=62488.24
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      139614    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:604 rtt:200.471/75.2 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:11 bytes_sent:14486 bytes_acked:848 bytes_received:1756 segs_out:14 segs_in:7 data_segs_out:12 data_segs_in:4 bbr:(bw:57304bps,mrtt:200.457,pacing_gain:2.88672,cwnd_gain:2.88672) send 635623bps lastsnd:96 lastrcv:112 lastack:112 pacing_rate 1649616bps delivery_rate 57752bps delivered:2 app_limited busy:312ms unacked:11 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:125976 minrtt:200.457 snd_wnd:64512 rcv_wnd:68608
+t=62488.45
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      244712    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:572 rtt:212.388/36.431 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:22 bytes_sent:40550 bytes_acked:14486 bytes_received:1756 segs_out:32 segs_in:12 data_segs_out:30 data_segs_in:4 bbr:(bw:518528bps,mrtt:200.457,pacing_gain:2.88672,cwnd_gain:2.88672) send 1199917bps lastsnd:12 lastrcv:320 lastack:72 pacing_rate 1649616bps delivery_rate 519000bps delivered:13 app_limited busy:520ms unacked:18 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:218648 minrtt:200.457 snd_wnd:77824 rcv_wnd:68608
+t=62488.65
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      369240    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:524 rtt:204.016/7.331 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:41 bytes_sent:78198 bytes_acked:40550 bytes_received:1756 segs_out:58 segs_in:22 data_segs_out:56 data_segs_in:4 bbr:(bw:720144bps,mrtt:200.328,pacing_gain:2.88672,cwnd_gain:2.88672) send 2327974bps lastsnd:4 lastrcv:524 lastack:4 pacing_rate 2058080bps delivery_rate 720264bps delivered:32 busy:724ms unacked:26 sacked:1 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:331592 minrtt:200.328 snd_wnd:77824 rcv_wnd:68608
+t=62488.86
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      369240    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:524 rtt:203.325/1.618 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:35 bytes_sent:120190 bytes_retrans:2896 bytes_acked:40550 bytes_received:1756 segs_out:87 segs_in:40 data_segs_out:85 data_segs_in:4 bbr:(bw:1278040bps,mrtt:200.278,pacing_gain:2.88672,cwnd_gain:2.88672) send 1994049bps lastsnd:40 lastrcv:728 lastack:4 pacing_rate 3652448bps delivery_rate 1278480bps delivered:55 busy:928ms rwnd_limited:28ms(3.0%) unacked:53 retrans:2/2 lost:2 sacked:24 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:292496 minrtt:200.278 snd_wnd:77824 rcv_wnd:68608
+t=62489.06
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      529968    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:492 rtt:202.873/1.967 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:49 bytes_sent:190174 bytes_retrans:5792 bytes_acked:85438 bytes_received:1756 segs_out:136 segs_in:64 data_segs_out:134 data_segs_in:4 bbr:(bw:1895312bps,mrtt:200,pacing_gain:2.88672,cwnd_gain:2.88672) send 2797888bps lastsnd:32 lastrcv:932 lastack:40 pacing_rate 5416520bps delivery_rate 1855480bps delivered:82 busy:1132ms rwnd_limited:104ms(9.2%) unacked:69 retrans:2/4 lost:2 sacked:20 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:431024 minrtt:200 snd_wnd:124928 rcv_wnd:68608
+t=62489.27
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      749584    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:512 rtt:245.34/38.773 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:75 bytes_sent:262574 bytes_retrans:5792 bytes_acked:151078 bytes_received:1756 segs_out:186 segs_in:78 data_segs_out:184 data_segs_in:4 bbr:(bw:1895312bps,mrtt:200,pacing_gain:2.88672,cwnd_gain:2.88672) send 3541208bps lastsnd:4 lastrcv:1140 lastack:4 pacing_rate 5416520bps delivery_rate 1350280bps delivered:108 busy:1340ms rwnd_limited:104ms(7.8%) unacked:73 retrans:0/4 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:643880 minrtt:200 snd_wnd:154624 rcv_wnd:68608
+t=62489.47
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1159368    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:584 rtt:323.242/25.352 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:107 bytes_sent:358142 bytes_retrans:5792 bytes_acked:197414 bytes_received:1756 segs_out:252 segs_in:94 data_segs_out:250 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:2.88672,cwnd_gain:2.88672) send 3834551bps lastsnd:12 lastrcv:1344 lastack:12 pacing_rate 5655280bps delivery_rate 1914584bps delivered:140 busy:1544ms rwnd_limited:104ms(6.7%) unacked:107 retrans:0/4 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1004432 minrtt:200 snd_wnd:172032 rcv_wnd:68608
+t=62489.67
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1110136    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:648 rtt:387.674/39.79 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:107 bytes_sent:407374 bytes_retrans:5792 bytes_acked:246646 bytes_received:1756 segs_out:286 segs_in:111 data_segs_out:284 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:2.88672,cwnd_gain:2.88672) send 3197243bps lastsnd:12 lastrcv:1548 lastack:12 pacing_rate 5655280bps delivery_rate 1912328bps delivered:174 busy:1748ms rwnd_limited:104ms(5.9%) unacked:107 retrans:0/4 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:955200 minrtt:200 snd_wnd:270336 rcv_wnd:68608
+t=62489.88
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1107240    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:756 rtt:498.301/20.664 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:103 bytes_sent:458054 bytes_retrans:11584 bytes_acked:249542 bytes_received:1756 segs_out:321 segs_in:145 data_segs_out:319 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:2.88672,cwnd_gain:2.88672) send 2394440bps lastsnd:4 lastrcv:1752 lastack:4 pacing_rate 5655280bps delivery_rate 1907824bps delivered:209 busy:1952ms rwnd_limited:104ms(5.3%) unacked:136 retrans:4/8 lost:4 sacked:33 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:910312 minrtt:200 snd_wnd:371712 rcv_wnd:68608
+t=62490.09
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1107240    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:856 rtt:595.545/22.946 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:102 bytes_sent:507286 bytes_retrans:13032 bytes_acked:249542 bytes_received:1756 segs_out:355 segs_in:179 data_segs_out:353 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:2.88672,cwnd_gain:2.88672) send 1984011bps lastsnd:4 lastrcv:1960 lastack:4 pacing_rate 5655280bps delivery_rate 1909776bps delivered:243 busy:2160ms rwnd_limited:104ms(4.8%) unacked:169 retrans:5/9 lost:5 sacked:67 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:862528 minrtt:200 snd_wnd:471040 rcv_wnd:68608
+t=62490.29
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1107240    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:876 rtt:615.849/3.343 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:102 bytes_sent:556518 bytes_retrans:13032 bytes_acked:249542 bytes_received:1756 segs_out:389 segs_in:212 data_segs_out:387 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:2.88672,cwnd_gain:2.88672) send 1918600bps lastsnd:4 lastrcv:2164 lastack:4 pacing_rate 5655280bps delivery_rate 1910312bps delivered:277 busy:2364ms rwnd_limited:104ms(4.4%) unacked:203 retrans:5/9 lost:5 sacked:101 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:813296 minrtt:200 snd_wnd:545792 rcv_wnd:68608
+t=62490.50
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1026152    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:876 rtt:617.222/1.004 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:114 ssthresh:42 bytes_sent:576790 bytes_retrans:13032 bytes_acked:330630 bytes_received:1756 segs_out:403 segs_in:246 data_segs_out:401 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:0.34375,cwnd_gain:2.88672) send 2139548bps lastsnd:16 lastrcv:2368 lastack:4 pacing_rate 673424bps delivery_rate 1917224bps delivered:311 busy:2568ms rwnd_limited:104ms(4.0%) unacked:161 retrans:1/9 lost:1 sacked:79 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:793024 minrtt:200 snd_wnd:557056 rcv_wnd:68608
+t=62490.70
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1467792    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:856 rtt:612.8/1.071 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:67 ssthresh:42 bytes_sent:594166 bytes_retrans:14480 bytes_acked:475430 bytes_received:1756 segs_out:415 segs_in:277 data_segs_out:413 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:0.34375,cwnd_gain:2.88672) send 1266527bps lastsnd:12 lastrcv:2572 lastack:4 pacing_rate 673424bps delivery_rate 1909768bps delivered:344 busy:2772ms rwnd_limited:104ms(3.8%) unacked:72 retrans:1/10 lost:1 sacked:12 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1363536 minrtt:200 snd_wnd:596992 rcv_wnd:68608
+t=62490.90
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1467792    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:856 rtt:611.088/0.63 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:67 ssthresh:42 bytes_sent:611542 bytes_retrans:14480 bytes_acked:475430 bytes_received:1756 segs_out:427 segs_in:310 data_segs_out:425 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1270076bps lastsnd:12 lastrcv:2776 lastack:4 pacing_rate 1959064bps delivery_rate 1910296bps delivered:378 busy:2976ms rwnd_limited:104ms(3.5%) unacked:84 retrans:1/10 lost:1 sacked:46 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1346160 minrtt:200 snd_wnd:614400 rcv_wnd:68608
+t=62491.11
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1351952    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:636 rtt:402.97/40.073 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:86 ssthresh:42 bytes_sent:660774 bytes_retrans:14480 bytes_acked:591270 bytes_received:1756 segs_out:461 segs_in:339 data_segs_out:459 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2472204bps lastsnd:8 lastrcv:2980 lastack:4 pacing_rate 1959064bps delivery_rate 886360bps delivered:412 busy:3180ms rwnd_limited:104ms(3.3%) unacked:38 retrans:0/10 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1296928 minrtt:200 snd_wnd:629760 rcv_wnd:68608
+t=62491.31
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1351952    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:464 rtt:228.827/4.244 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:39 ssthresh:42 bytes_sent:712902 bytes_retrans:15928 bytes_acked:591270 bytes_received:1756 segs_out:497 segs_in:372 data_segs_out:495 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1974312bps lastsnd:4 lastrcv:3188 lastack:4 pacing_rate 1959064bps delivery_rate 1324728bps delivered:446 busy:3388ms rwnd_limited:104ms(3.1%) unacked:73 retrans:1/11 lost:1 sacked:34 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1246248 minrtt:200 snd_wnd:629760 rcv_wnd:68608
+t=62491.52
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1253488    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:464 rtt:232.106/2.323 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:82 ssthresh:42 bytes_sent:760686 bytes_retrans:15928 bytes_acked:689734 bytes_received:1756 segs_out:530 segs_in:393 data_segs_out:528 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 4092475bps lastsnd:12 lastrcv:3392 lastack:4 pacing_rate 2448832bps delivery_rate 1927352bps delivered:480 busy:3592ms rwnd_limited:104ms(2.9%) unacked:38 retrans:0/11 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1198464 minrtt:200 snd_wnd:629760 rcv_wnd:68608
+t=62491.72
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1220184    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:456 rtt:232.013/2.101 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:46 ssthresh:42 bytes_sent:822950 bytes_retrans:18824 bytes_acked:723038 bytes_received:1756 segs_out:573 segs_in:412 data_segs_out:571 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:0.75,cwnd_gain:2) send 2296699bps lastsnd:4 lastrcv:3596 lastack:4 pacing_rate 1469296bps delivery_rate 1815112bps delivered:513 busy:3796ms rwnd_limited:104ms(2.7%) unacked:56 retrans:2/13 lost:2 sacked:10 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1139096 minrtt:200 snd_wnd:629760 rcv_wnd:68608
+t=62491.93
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1220184    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:480 rtt:255.939/9.73 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:46 ssthresh:42 bytes_sent:866390 bytes_retrans:18824 bytes_acked:723038 bytes_received:1756 segs_out:603 segs_in:445 data_segs_out:601 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2081996bps lastsnd:8 lastrcv:3800 lastack:4 pacing_rate 1959064bps delivery_rate 1902768bps delivered:547 busy:4000ms rwnd_limited:104ms(2.6%) unacked:86 retrans:2/13 lost:2 sacked:44 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1095656 minrtt:200 snd_wnd:629760 rcv_wnd:68608
+t=62492.13
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1205704    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:476 rtt:252.155/4.66 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:76 ssthresh:42 bytes_sent:917070 bytes_retrans:20272 bytes_acked:737518 bytes_received:1756 segs_out:638 segs_in:477 data_segs_out:636 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3491440bps lastsnd:8 lastrcv:4008 lastack:4 pacing_rate 1959064bps delivery_rate 1825168bps delivered:581 busy:4208ms rwnd_limited:104ms(2.5%) unacked:110 retrans:1/14 lost:1 sacked:68 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1046424 minrtt:200 snd_wnd:615424 rcv_wnd:68608
+t=62492.34
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1058008    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:472 rtt:253.383/2.856 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:966302 bytes_retrans:20272 bytes_acked:885214 bytes_received:1756 segs_out:672 segs_in:504 data_segs_out:670 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3657388bps lastsnd:12 lastrcv:4212 lastack:4 pacing_rate 1959064bps delivery_rate 1920616bps delivered:615 busy:4412ms rwnd_limited:104ms(2.4%) unacked:42 retrans:0/14 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:997192 minrtt:200 snd_wnd:629760 rcv_wnd:68608
+t=62492.54
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1018912    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:476 rtt:256.113/2.491 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:45 ssthresh:42 bytes_sent:1016982 bytes_retrans:21720 bytes_acked:924310 bytes_received:1756 segs_out:707 segs_in:523 data_segs_out:705 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2035352bps lastsnd:8 lastrcv:4416 lastack:4 pacing_rate 1959064bps delivery_rate 1868784bps delivered:649 busy:4616ms rwnd_limited:104ms(2.3%) unacked:49 retrans:1/15 lost:1 sacked:7 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:947960 minrtt:200 snd_wnd:629760 rcv_wnd:68608
+t=62492.75
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1018912    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:472 rtt:250.765/3.088 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:44 ssthresh:42 bytes_sent:1069110 bytes_retrans:23168 bytes_acked:924310 bytes_received:1756 segs_out:743 segs_in:555 data_segs_out:741 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2032564bps lastrcv:4620 lastack:4 pacing_rate 1959064bps delivery_rate 1812416bps delivered:682 busy:4820ms rwnd_limited:104ms(2.2%) unacked:84 retrans:2/16 lost:2 sacked:40 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:897280 minrtt:200 snd_wnd:629760 rcv_wnd:68608
+t=62492.95
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1438832    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:472 rtt:256.123/6.237 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:43 ssthresh:42 bytes_sent:1116894 bytes_retrans:24616 bytes_acked:1025670 bytes_received:1756 segs_out:776 segs_in:577 data_segs_out:774 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1944816bps lastsnd:4 lastrcv:4824 lastack:4 pacing_rate 1959064bps delivery_rate 1867024bps delivered:716 busy:5024ms rwnd_limited:104ms(2.1%) unacked:46 retrans:1/17 lost:1 sacked:4 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1372224 minrtt:200 snd_wnd:712704 rcv_wnd:68608
+t=62493.16
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1438832    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:468 rtt:254.683/2.856 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:42 ssthresh:42 bytes_sent:1167574 bytes_retrans:26064 bytes_acked:1025670 bytes_received:1756 segs_out:811 segs_in:609 data_segs_out:809 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 1910328bps lastrcv:5028 pacing_rate 2448832bps delivery_rate 1899096bps delivered:750 busy:5228ms rwnd_limited:104ms(2.0%) unacked:80 retrans:2/18 lost:2 sacked:38 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1322992 minrtt:200 snd_wnd:811008 rcv_wnd:68608
+t=62493.36
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1383808    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:460 rtt:247.624/2.542 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:70 ssthresh:42 bytes_sent:1229838 bytes_retrans:27512 bytes_acked:1080694 bytes_received:1756 segs_out:854 segs_in:642 data_segs_out:852 data_segs_in:4 bbr:(bw:1978856bps,mrtt:200,pacing_gain:0.75,cwnd_gain:2) send 3274642bps lastrcv:5236 lastack:4 pacing_rate 1469296bps delivery_rate 1844864bps delivered:784 busy:5436ms rwnd_limited:104ms(1.9%) unacked:84 retrans:2/19 lost:2 sacked:34 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1262176 minrtt:200 snd_wnd:909312 rcv_wnd:68608
+t=62493.57
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1315752    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:476 rtt:268.676/10.174 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:44 ssthresh:42 bytes_sent:1267486 bytes_retrans:28960 bytes_acked:1148750 bytes_received:1756 segs_out:880 segs_in:674 data_segs_out:878 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1897066bps lastrcv:5440 pacing_rate 1922152bps delivery_rate 1906016bps delivered:818 busy:5640ms rwnd_limited:104ms(1.8%) unacked:62 retrans:1/20 lost:1 sacked:21 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1225976 minrtt:200 snd_wnd:983040 rcv_wnd:68608
+t=62493.78
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1278104    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:460 rtt:248.808/8.666 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:53 ssthresh:42 bytes_sent:1316718 bytes_retrans:31856 bytes_acked:1186398 bytes_received:1756 segs_out:914 segs_in:708 data_segs_out:912 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2467573bps lastsnd:4 lastrcv:5648 lastack:4 pacing_rate 1922152bps delivery_rate 1673168bps delivered:852 busy:5848ms rwnd_limited:104ms(1.8%) unacked:68 retrans:2/22 lost:2 sacked:29 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1179640 minrtt:200 snd_wnd:975872 rcv_wnd:68608
+t=62493.98
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1188328    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:440 rtt:233.708/0.958 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:1365950 bytes_retrans:31856 bytes_acked:1276174 bytes_received:1756 segs_out:948 segs_in:733 data_segs_out:946 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3866158bps lastsnd:4 lastrcv:5852 lastack:8 pacing_rate 1922152bps delivery_rate 1782104bps delivered:885 busy:6052ms rwnd_limited:104ms(1.7%) unacked:40 retrans:0/22 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1130408 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62494.19
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1139096    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:440 rtt:235.114/0.421 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:1415182 bytes_retrans:31856 bytes_acked:1325406 bytes_received:1756 segs_out:982 segs_in:749 data_segs_out:980 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3843038bps lastsnd:4 lastrcv:6056 lastack:8 pacing_rate 1922152bps delivery_rate 1912096bps delivered:919 busy:6256ms rwnd_limited:104ms(1.7%) unacked:40 retrans:0/22 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1081176 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62494.39
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1089864    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:440 rtt:236.107/0.482 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:1464414 bytes_retrans:31856 bytes_acked:1374638 bytes_received:1756 segs_out:1016 segs_in:766 data_segs_out:1014 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3826875bps lastrcv:6260 lastack:8 pacing_rate 1922152bps delivery_rate 1911504bps delivered:953 busy:6460ms rwnd_limited:104ms(1.6%) unacked:40 retrans:0/22 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1031944 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62494.59
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1073936    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:436 rtt:229.913/2.207 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:38 ssthresh:42 bytes_sent:1512198 bytes_retrans:33304 bytes_acked:1390566 bytes_received:1756 segs_out:1049 segs_in:793 data_segs_out:1047 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1914602bps lastsnd:4 lastrcv:6468 lastack:8 pacing_rate 1922152bps delivery_rate 1827176bps delivered:987 busy:6668ms rwnd_limited:104ms(1.6%) unacked:61 retrans:1/23 lost:1 sacked:23 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:985608 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62494.80
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      991400    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:436 rtt:230.527/1.01 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:1562878 bytes_retrans:33304 bytes_acked:1473102 bytes_received:1756 segs_out:1084 segs_in:818 data_segs_out:1082 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 4020006bps lastsnd:4 lastrcv:6672 lastack:8 pacing_rate 2402696bps delivery_rate 1910896bps delivered:1021 busy:6872ms rwnd_limited:104ms(1.5%) unacked:39 retrans:0/23 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:934928 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62495.00
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      991400    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:424 rtt:219.541/2.01 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:39 ssthresh:42 bytes_sent:1615006 bytes_retrans:36200 bytes_acked:1473102 bytes_received:1756 segs_out:1120 segs_in:851 data_segs_out:1118 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 2057821bps lastsnd:4 lastrcv:6876 lastack:4 pacing_rate 2402696bps delivery_rate 1821072bps delivered:1055 busy:7076ms rwnd_limited:104ms(1.5%) unacked:73 retrans:2/25 lost:2 sacked:34 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:885696 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62495.21
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      950856    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:440 rtt:235.525/1.781 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:64 ssthresh:42 bytes_sent:1674374 bytes_retrans:36200 bytes_acked:1513646 bytes_received:1756 segs_out:1161 segs_in:883 data_segs_out:1159 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 3147759bps lastsnd:8 lastrcv:7080 lastack:12 pacing_rate 2402696bps delivery_rate 1910160bps delivered:1087 busy:7280ms rwnd_limited:104ms(1.4%) unacked:86 retrans:1/25 lost:1 sacked:38 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:826328 minrtt:200 snd_wnd:980992 rcv_wnd:68608
+t=62495.41
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1460552    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:460 rtt:255.818/10.975 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:44 ssthresh:42 bytes_sent:1716366 bytes_retrans:37648 bytes_acked:1590390 bytes_received:1756 segs_out:1190 segs_in:910 data_segs_out:1188 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1992416bps lastsnd:4 lastrcv:7284 pacing_rate 1922152bps delivery_rate 1910336bps delivered:1123 busy:7484ms rwnd_limited:104ms(1.4%) unacked:61 retrans:1/26 lost:1 sacked:21 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1372224 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62495.62
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1380912    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:464 rtt:260.742/6.171 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:1765598 bytes_retrans:37648 bytes_acked:1670030 bytes_received:1756 segs_out:1224 segs_in:938 data_segs_out:1222 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3465311bps lastsnd:12 lastrcv:7496 lastack:4 pacing_rate 1922152bps delivery_rate 1834256bps delivered:1157 busy:7696ms rwnd_limited:104ms(1.4%) unacked:40 retrans:0/26 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1322992 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62495.83
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1369328    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:436 rtt:234.002/2.198 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:38 ssthresh:42 bytes_sent:1814830 bytes_retrans:40544 bytes_acked:1681614 bytes_received:1756 segs_out:1258 segs_in:968 data_segs_out:1256 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1881146bps lastrcv:7700 lastack:4 pacing_rate 1922152bps delivery_rate 1746112bps delivered:1191 busy:7900ms rwnd_limited:104ms(1.3%) unacked:64 retrans:2/28 lost:2 sacked:26 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1276656 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62496.03
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1285344    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:230.773/2.784 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:1864062 bytes_retrans:40544 bytes_acked:1765598 bytes_received:1756 segs_out:1292 segs_in:996 data_segs_out:1290 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3915328bps lastsnd:12 lastrcv:7908 lastack:20 pacing_rate 1922152bps delivery_rate 1851336bps delivered:1223 busy:8108ms rwnd_limited:104ms(1.3%) unacked:40 retrans:0/28 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1227424 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62496.24
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1282448    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:428 rtt:225.692/3.169 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:37 ssthresh:42 bytes_sent:1913294 bytes_retrans:41992 bytes_acked:1768494 bytes_received:1756 segs_out:1326 segs_in:1028 data_segs_out:1324 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1899084bps lastsnd:4 lastrcv:8112 lastack:4 pacing_rate 1922152bps delivery_rate 1872936bps delivered:1259 busy:8312ms rwnd_limited:104ms(1.3%) unacked:71 retrans:1/29 lost:1 sacked:34 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1179640 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62496.44
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1208600    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:420 rtt:217.347/1.885 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:36 ssthresh:42 bytes_sent:1962526 bytes_retrans:43440 bytes_acked:1842342 bytes_received:1756 segs_out:1360 segs_in:1056 data_segs_out:1358 data_segs_in:4 bbr:(bw:1941568bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1918701bps lastrcv:8316 lastack:4 pacing_rate 1922152bps delivery_rate 1856936bps delivered:1293 busy:8516ms rwnd_limited:104ms(1.2%) unacked:53 retrans:1/30 lost:1 sacked:17 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1131856 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62496.65
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1172400    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:212.107/1.594 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:49 ssthresh:42 bytes_sent:2014654 bytes_retrans:44888 bytes_acked:1878542 bytes_received:1756 segs_out:1396 segs_in:1088 data_segs_out:1394 data_segs_in:4 bbr:(bw:1925000bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 2676083bps lastsnd:4 lastrcv:8520 pacing_rate 2382184bps delivery_rate 1868488bps delivered:1327 busy:8720ms rwnd_limited:104ms(1.2%) unacked:63 retrans:1/31 lost:1 sacked:26 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1081176 minrtt:200 snd_wnd:982016 rcv_wnd:68608
+t=62496.86
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1098552    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:215.31/4.202 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:43 ssthresh:42 bytes_sent:2071126 bytes_retrans:46336 bytes_acked:1952390 bytes_received:1756 segs_out:1435 segs_in:1113 data_segs_out:1433 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:0.75,cwnd_gain:2) send 2313464bps lastsnd:12 lastrcv:8728 lastack:4 pacing_rate 1429824bps delivery_rate 1916424bps delivered:1361 busy:8928ms rwnd_limited:104ms(1.2%) unacked:50 retrans:1/32 lost:1 sacked:9 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1026152 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62497.06
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1098552    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:452 rtt:250.847/9.749 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:43 ssthresh:42 bytes_sent:2117462 bytes_retrans:46336 bytes_acked:1952390 bytes_received:1756 segs_out:1467 segs_in:1145 data_segs_out:1465 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1985720bps lastsnd:12 lastrcv:8932 pacing_rate 1906432bps delivery_rate 1910008bps delivered:1395 busy:9132ms rwnd_limited:104ms(1.1%) unacked:82 retrans:1/32 lost:1 sacked:43 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:979816 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62497.26
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      988504    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:452 rtt:248.197/3.556 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:2166694 bytes_retrans:46336 bytes_acked:2062438 bytes_received:1756 segs_out:1501 segs_in:1163 data_segs_out:1499 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3640463bps lastsnd:8 lastrcv:9136 lastack:4 pacing_rate 1906432bps delivery_rate 1878264bps delivered:1428 busy:9336ms rwnd_limited:104ms(1.1%) unacked:40 retrans:0/32 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:930584 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62497.47
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      963888    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:440 rtt:238.689/1.634 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:40 ssthresh:42 bytes_sent:2215926 bytes_retrans:47784 bytes_acked:2087054 bytes_received:1756 segs_out:1535 segs_in:1187 data_segs_out:1533 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1941271bps lastsnd:8 lastrcv:9340 lastack:4 pacing_rate 1906432bps delivery_rate 1816808bps delivered:1462 busy:9540ms rwnd_limited:104ms(1.1%) unacked:56 retrans:1/33 lost:1 sacked:17 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:882800 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62497.67
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1501096    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:231.229/2.489 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:49 ssthresh:42 bytes_sent:2263710 bytes_retrans:49232 bytes_acked:2136286 bytes_received:1756 segs_out:1568 segs_in:1221 data_segs_out:1566 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2454779bps lastsnd:8 lastrcv:9544 pacing_rate 1906432bps delivery_rate 1857696bps delivered:1496 busy:9744ms rwnd_limited:104ms(1.1%) unacked:54 retrans:1/34 lost:1 sacked:17 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1422904 minrtt:200 snd_wnd:986112 rcv_wnd:68608
+t=62497.88
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1428696    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:231.086/1.615 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:2312942 bytes_retrans:49232 bytes_acked:2208686 bytes_received:1756 segs_out:1602 segs_in:1248 data_segs_out:1600 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3910025bps lastsnd:8 lastrcv:9748 lastack:8 pacing_rate 1906432bps delivery_rate 1922944bps delivered:1529 busy:9948ms rwnd_limited:104ms(1.0%) unacked:38 retrans:0/34 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1373672 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62498.08
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1409872    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:428 rtt:223.915/2.066 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:38 ssthresh:42 bytes_sent:2360726 bytes_retrans:50680 bytes_acked:2227510 bytes_received:1756 segs_out:1635 segs_in:1275 data_segs_out:1633 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1965889bps lastsnd:12 lastrcv:9952 lastack:4 pacing_rate 1906432bps delivery_rate 1811696bps delivered:1563 busy:10152ms rwnd_limited:104ms(1.0%) unacked:57 retrans:1/35 lost:1 sacked:21 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1327336 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62498.28
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1330232    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:428 rtt:223.949/1.307 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:2420094 bytes_retrans:50680 bytes_acked:2307150 bytes_received:1756 segs_out:1676 segs_in:1300 data_segs_out:1674 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 4138085bps lastrcv:10156 lastack:4 pacing_rate 2383040bps delivery_rate 1925312bps delivered:1597 busy:10356ms rwnd_limited:104ms(1.0%) unacked:43 retrans:0/35 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1267968 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62498.49
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1283896    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:440 rtt:238.02/12.408 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:2469326 bytes_retrans:50680 bytes_acked:2353486 bytes_received:1756 segs_out:1710 segs_in:1314 data_segs_out:1708 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:0.75,cwnd_gain:2) send 3796118bps lastsnd:8 lastrcv:10360 lastack:12 pacing_rate 1429824bps delivery_rate 1909480bps delivered:1629 busy:10560ms rwnd_limited:104ms(1.0%) unacked:45 retrans:0/35 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1218736 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62498.69
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1267968    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:472 rtt:271.112/5.597 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:38 ssthresh:42 bytes_sent:2512766 bytes_retrans:53576 bytes_acked:2369414 bytes_received:1756 segs_out:1740 segs_in:1343 data_segs_out:1738 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1623654bps lastsnd:4 lastrcv:10564 lastack:4 pacing_rate 1906432bps delivery_rate 1902208bps delivered:1664 busy:10764ms rwnd_limited:104ms(1.0%) unacked:62 retrans:2/37 lost:2 sacked:24 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1178192 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62498.90
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1230320    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:428 rtt:226.081/3.783 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:57 ssthresh:42 bytes_sent:2563446 bytes_retrans:55024 bytes_acked:2407062 bytes_received:1756 segs_out:1775 segs_in:1377 data_segs_out:1773 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2920582bps lastsnd:4 lastrcv:10772 pacing_rate 1906432bps delivery_rate 1541840bps delivered:1699 busy:10972ms rwnd_limited:104ms(0.9%) unacked:70 retrans:1/38 lost:1 sacked:33 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1128960 minrtt:200 snd_wnd:968704 rcv_wnd:68608
+t=62499.10
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1134752    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:228.131/0.935 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:4 ssthresh:42 bytes_sent:2572134 bytes_retrans:55024 bytes_acked:2502630 bytes_received:1756 segs_out:1781 segs_in:1395 data_segs_out:1779 data_segs_in:4 bbr:(bw:1925688bps,mrtt:222.377,pacing_gain:1,cwnd_gain:1) send 203111bps lastsnd:172 lastrcv:10976 lastack:4 pacing_rate 1906432bps delivery_rate 1922952bps delivered:1732 busy:11176ms rwnd_limited:104ms(0.9%) unacked:10 retrans:0/38 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1120272 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62499.31
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1120272    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:228.625/0.87 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:4 ssthresh:42 bytes_sent:2577926 bytes_retrans:55024 bytes_acked:2517110 bytes_received:1756 segs_out:1785 segs_in:1400 data_segs_out:1783 data_segs_in:4 bbr:(bw:1925688bps,mrtt:222.377,pacing_gain:1,cwnd_gain:1) send 202672bps lastsnd:148 lastrcv:11180 lastack:148 pacing_rate 1906432bps delivery_rate 1910888bps delivered:1742 busy:11380ms rwnd_limited:104ms(0.9%) unacked:4 retrans:0/38 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1114480 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62499.51
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1114480    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:424 rtt:222.251/2.383 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:2630054 bytes_retrans:55024 bytes_acked:2522902 bytes_received:1756 segs_out:1821 segs_in:1402 data_segs_out:1819 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200.371,pacing_gain:1.25,cwnd_gain:2) send 4169700bps lastrcv:11384 lastack:148 pacing_rate 2383040bps delivery_rate 1910888bps delivered:1746 busy:11584ms rwnd_limited:104ms(0.9%) unacked:36 retrans:0/38 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1062352 minrtt:200 snd_wnd:994304 rcv_wnd:68608
+t=62499.72
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1073936    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:428 rtt:224.813/9.615 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:2685078 bytes_retrans:55024 bytes_acked:2563446 bytes_received:1756 segs_out:1859 segs_in:1416 data_segs_out:1857 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200.371,pacing_gain:0.75,cwnd_gain:2) send 4019127bps lastsnd:12 lastrcv:11592 lastack:12 pacing_rate 1429824bps delivery_rate 1910888bps delivered:1774 busy:11792ms rwnd_limited:104ms(0.9%) unacked:46 retrans:0/38 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1007328 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62499.92
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1040632    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:464 rtt:263.098/10.798 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:38 ssthresh:42 bytes_sent:2725622 bytes_retrans:56472 bytes_acked:2596750 bytes_received:1756 segs_out:1887 segs_in:1439 data_segs_out:1885 data_segs_in:4 bbr:(bw:1925688bps,mrtt:200.371,pacing_gain:1,cwnd_gain:2) send 1673110bps lastsnd:4 lastrcv:11796 lastack:4 pacing_rate 1906432bps delivery_rate 1904328bps delivered:1809 busy:11996ms rwnd_limited:104ms(0.9%) unacked:50 retrans:1/39 lost:1 sacked:12 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:968232 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62500.13
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      988504    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:231.711/9.156 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:44 ssthresh:42 bytes_sent:2776302 bytes_retrans:57920 bytes_acked:2648878 bytes_received:1756 segs_out:1922 segs_in:1473 data_segs_out:1920 data_segs_in:4 bbr:(bw:1925000bps,mrtt:200.371,pacing_gain:1,cwnd_gain:2) send 2199706bps lastrcv:12000 pacing_rate 1905752bps delivery_rate 1613048bps delivered:1843 busy:12200ms rwnd_limited:104ms(0.9%) unacked:48 retrans:1/40 lost:1 sacked:10 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:919000 minrtt:200 snd_wnd:990208 rcv_wnd:68608
+t=62500.33
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1480824    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:214.467/2.755 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:76 ssthresh:42 bytes_sent:2822638 bytes_retrans:60816 bytes_acked:2677838 bytes_received:1756 segs_out:1954 segs_in:1506 data_segs_out:1952 data_segs_in:4 bbr:(bw:1925000bps,mrtt:200.371,pacing_gain:1,cwnd_gain:2) send 4104986bps lastsnd:8 lastrcv:12204 pacing_rate 1905752bps delivery_rate 1854752bps delivered:1877 busy:12404ms rwnd_limited:104ms(0.8%) unacked:58 retrans:2/42 lost:2 sacked:24 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1396840 minrtt:200 snd_wnd:979968 rcv_wnd:68608
+t=62500.54
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1399736    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:214.179/2.571 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:2871870 bytes_retrans:60816 bytes_acked:2758926 bytes_received:1756 segs_out:1988 segs_in:1533 data_segs_out:1986 data_segs_in:4 bbr:(bw:1925000bps,mrtt:200.371,pacing_gain:1,cwnd_gain:2) send 4218677bps lastsnd:12 lastrcv:12412 lastack:8 pacing_rate 1905752bps delivery_rate 1852488bps delivered:1910 busy:12612ms rwnd_limited:104ms(0.8%) unacked:36 retrans:0/42 sacked:1 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1347608 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62500.74
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1399736    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:404 rtt:203.358/1.125 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:34 ssthresh:42 bytes_sent:2921102 bytes_retrans:63712 bytes_acked:2758926 bytes_received:1756 segs_out:2022 segs_in:1567 data_segs_out:2020 data_segs_in:4 bbr:(bw:1925000bps,mrtt:200.371,pacing_gain:1,cwnd_gain:2) send 1936762bps lastsnd:8 lastrcv:12616 pacing_rate 1905752bps delivery_rate 1849568bps delivered:1944 busy:12816ms rwnd_limited:104ms(0.8%) unacked:68 retrans:2/44 lost:2 sacked:35 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1301272 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62500.95
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1302720    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:412 rtt:208.548/7.537 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:2967438 bytes_retrans:63712 bytes_acked:2855942 bytes_received:1756 segs_out:2054 segs_in:1592 data_segs_out:2052 data_segs_in:4 bbr:(bw:1925000bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 4443677bps lastsnd:12 lastrcv:12820 lastack:12 pacing_rate 1905752bps delivery_rate 1850376bps delivered:1976 busy:13020ms rwnd_limited:104ms(0.8%) unacked:33 retrans:0/44 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1254936 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62501.15
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1283896    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:408 rtt:204.316/2.97 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:33 ssthresh:42 bytes_sent:3016670 bytes_retrans:65160 bytes_acked:2874766 bytes_received:1756 segs_out:2088 segs_in:1617 data_segs_out:2086 data_segs_in:4 bbr:(bw:1924312bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 1870984bps lastrcv:13024 pacing_rate 2381336bps delivery_rate 1773848bps delivered:2009 busy:13224ms rwnd_limited:104ms(0.8%) unacked:53 retrans:1/45 lost:1 sacked:20 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1207152 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62501.36
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1205704    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:408 rtt:205.741/1.967 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:82 ssthresh:42 bytes_sent:3073142 bytes_retrans:65160 bytes_acked:2952958 bytes_received:1756 segs_out:2127 segs_in:1641 data_segs_out:2125 data_segs_in:4 bbr:(bw:1924312bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 4616912bps lastsnd:8 lastrcv:13232 lastack:4 pacing_rate 2381336bps delivery_rate 1840072bps delivered:2043 busy:13432ms rwnd_limited:104ms(0.8%) unacked:38 retrans:0/45 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1150680 minrtt:200 snd_wnd:994304 rcv_wnd:68608
+t=62501.56
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1156472    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:420 rtt:218.795/12.245 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:3133958 bytes_retrans:65160 bytes_acked:3002190 bytes_received:1756 segs_out:2169 segs_in:1658 data_segs_out:2167 data_segs_in:4 bbr:(bw:1924312bps,mrtt:200,pacing_gain:0.75,cwnd_gain:2) send 4235563bps lastsnd:8 lastrcv:13436 pacing_rate 1428800bps delivery_rate 1914208bps delivered:2077 busy:13636ms rwnd_limited:104ms(0.8%) unacked:46 retrans:0/45 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1089864 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62501.77
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1110136    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:456 rtt:253.689/18.165 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:3171606 bytes_retrans:65160 bytes_acked:3048526 bytes_received:1756 segs_out:2195 segs_in:1674 data_segs_out:2193 data_segs_in:4 bbr:(bw:1923616bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3652977bps lastsnd:12 lastrcv:13640 lastack:12 pacing_rate 1904384bps delivery_rate 1913000bps delivered:2109 busy:13840ms rwnd_limited:104ms(0.8%) unacked:40 retrans:0/45 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1052216 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62501.97
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1060904    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:464 rtt:262.435/9.42 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:3220838 bytes_retrans:65160 bytes_acked:3097758 bytes_received:1756 segs_out:2229 segs_in:1691 data_segs_out:2227 data_segs_in:4 bbr:(bw:1923616bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3531236bps lastsnd:8 lastrcv:13844 lastack:8 pacing_rate 1904384bps delivery_rate 1808456bps delivered:2143 busy:14044ms rwnd_limited:104ms(0.7%) unacked:40 retrans:0/45 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1002984 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62502.18
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1011672    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:448 rtt:244.888/6.082 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:3270070 bytes_retrans:65160 bytes_acked:3146990 bytes_received:1756 segs_out:2263 segs_in:1707 data_segs_out:2261 data_segs_in:4 bbr:(bw:1923616bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3784261bps lastsnd:4 lastrcv:14048 lastack:8 pacing_rate 1904384bps delivery_rate 1786184bps delivered:2177 busy:14248ms rwnd_limited:104ms(0.7%) unacked:40 retrans:0/45 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:953752 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62502.38
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      962440    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:444 rtt:243.295/5.05 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:3319302 bytes_retrans:65160 bytes_acked:3196222 bytes_received:1756 segs_out:2297 segs_in:1722 data_segs_out:2295 data_segs_in:4 bbr:(bw:1923616bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3809038bps lastsnd:4 lastrcv:14256 lastack:8 pacing_rate 1904384bps delivery_rate 1903312bps delivered:2211 busy:14456ms rwnd_limited:104ms(0.7%) unacked:40 retrans:0/45 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:904520 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62502.59
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1473584    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:428 rtt:226.971/1.606 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:37 ssthresh:42 bytes_sent:3367086 bytes_retrans:68056 bytes_acked:3206358 bytes_received:1756 segs_out:2330 segs_in:1753 data_segs_out:2328 data_segs_in:4 bbr:(bw:1923616bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1888382bps lastsnd:8 lastrcv:14460 pacing_rate 1904384bps delivery_rate 1767136bps delivered:2246 busy:14660ms rwnd_limited:104ms(0.7%) unacked:64 retrans:2/47 lost:2 sacked:28 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1380912 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62502.79
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1398288    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:215.13/2.712 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:58 ssthresh:42 bytes_sent:3416318 bytes_retrans:69504 bytes_acked:3281654 bytes_received:1756 segs_out:2364 segs_in:1785 data_segs_out:2362 data_segs_in:4 bbr:(bw:1923616bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3123098bps lastsnd:4 lastrcv:14664 lastack:4 pacing_rate 1904384bps delivery_rate 1781720bps delivered:2279 busy:14864ms rwnd_limited:104ms(0.7%) unacked:45 retrans:1/48 lost:1 sacked:9 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1333128 minrtt:200 snd_wnd:990208 rcv_wnd:68608
+t=62503.00
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1336024    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:215.592/2.388 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:82 ssthresh:42 bytes_sent:3468446 bytes_retrans:69504 bytes_acked:3343918 bytes_received:1756 segs_out:2400 segs_in:1815 data_segs_out:2398 data_segs_in:4 bbr:(bw:1927760bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 4405952bps lastsnd:4 lastrcv:14872 lastack:8 pacing_rate 2385608bps delivery_rate 1909800bps delivered:2313 busy:15072ms rwnd_limited:104ms(0.7%) unacked:38 retrans:0/48 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1281000 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62503.20
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1294032    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:420 rtt:217.543/4.346 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:44 ssthresh:42 bytes_sent:3527814 bytes_retrans:70952 bytes_acked:3385910 bytes_received:1756 segs_out:2441 segs_in:1831 data_segs_out:2439 data_segs_in:4 bbr:(bw:1927760bps,mrtt:200,pacing_gain:0.75,cwnd_gain:2) send 2342967bps lastrcv:15076 lastack:4 pacing_rate 1431360bps delivery_rate 1883816bps delivered:2347 busy:15276ms rwnd_limited:104ms(0.7%) unacked:49 retrans:1/49 lost:1 sacked:5 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1223080 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62503.41
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1294032    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:448 rtt:245.678/8.9 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:43 ssthresh:42 bytes_sent:3572702 bytes_retrans:72400 bytes_acked:3385910 bytes_received:1756 segs_out:2472 segs_in:1864 data_segs_out:2470 data_segs_in:4 bbr:(bw:1927760bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2027499bps lastrcv:15280 pacing_rate 1908480bps delivery_rate 1903528bps delivered:2381 busy:15480ms rwnd_limited:104ms(0.7%) unacked:79 retrans:2/50 lost:2 sacked:39 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1179640 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62503.62
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1218736    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:231.645/4.036 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:69 ssthresh:42 bytes_sent:3621934 bytes_retrans:75296 bytes_acked:3461206 bytes_received:1756 segs_out:2506 segs_in:1896 data_segs_out:2504 data_segs_in:4 bbr:(bw:1927760bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3450521bps lastrcv:15488 lastack:4 pacing_rate 1908480bps delivery_rate 1739496bps delivered:2415 busy:15688ms rwnd_limited:104ms(0.7%) unacked:59 retrans:2/52 lost:2 sacked:21 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1133304 minrtt:200 snd_wnd:985088 rcv_wnd:68608
+t=62503.82
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1191224    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:412 rtt:209.429/2.744 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:3669718 bytes_retrans:79640 bytes_acked:3488718 bytes_received:1756 segs_out:2539 segs_in:1927 data_segs_out:2537 data_segs_in:4 bbr:(bw:1927760bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 4424984bps lastsnd:4 lastrcv:15692 pacing_rate 1908480bps delivery_rate 1707408bps delivered:2449 busy:15892ms rwnd_limited:104ms(0.7%) unacked:70 retrans:3/55 lost:4 sacked:36 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1089864 minrtt:200 snd_wnd:977920 rcv_wnd:68608
+t=62504.03
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1179640    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:404 rtt:202.22/1.57 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:3720398 bytes_retrans:83984 bytes_acked:3500302 bytes_received:1756 segs_out:2574 segs_in:1947 data_segs_out:2572 data_segs_in:4 bbr:(bw:1927760bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 4582732bps lastrcv:15900 pacing_rate 1908480bps delivery_rate 1745528bps delivered:2481 busy:16100ms rwnd_limited:104ms(0.6%) unacked:94 retrans:2/58 lost:2 sacked:60 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1043528 minrtt:200 snd_wnd:966656 rcv_wnd:68608
+t=62504.23
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1089864    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:404 rtt:201.79/0.492 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:3768182 bytes_retrans:88328 bytes_acked:3590078 bytes_received:1756 segs_out:2607 segs_in:1971 data_segs_out:2605 data_segs_in:4 bbr:(bw:1927760bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 4592497bps lastsnd:8 lastrcv:16108 lastack:8 pacing_rate 1908480bps delivery_rate 1743464bps delivered:2512 busy:16308ms rwnd_limited:104ms(0.6%) unacked:62 retrans:3/61 lost:3 sacked:29 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1000088 minrtt:200 snd_wnd:975872 rcv_wnd:68608
+t=62504.44
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1017464    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:404 rtt:201.848/0.848 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:3817414 bytes_retrans:91224 bytes_acked:3662478 bytes_received:1756 segs_out:2641 segs_in:1992 data_segs_out:2639 data_segs_in:4 bbr:(bw:1927760bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 4591178bps lastsnd:4 lastrcv:16312 lastack:8 pacing_rate 1908480bps delivery_rate 1790880bps delivered:2543 busy:16512ms rwnd_limited:104ms(0.6%) unacked:44 retrans:2/63 lost:2 sacked:10 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:953752 minrtt:200 snd_wnd:989184 rcv_wnd:68608
+t=62504.65
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      984160    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:404 rtt:201.344/0.59 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:82 ssthresh:42 bytes_sent:3875334 bytes_retrans:94120 bytes_acked:3695782 bytes_received:1756 segs_out:2681 segs_in:2016 data_segs_out:2679 data_segs_in:4 bbr:(bw:1927760bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 4717737bps lastsnd:8 lastrcv:16520 lastack:12 pacing_rate 2385608bps delivery_rate 1796176bps delivered:2575 busy:16720ms rwnd_limited:104ms(0.6%) unacked:59 retrans:2/65 lost:2 sacked:19 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:898728 minrtt:200 snd_wnd:983040 rcv_wnd:68608
+t=62504.85
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1486393    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:424 rtt:221.327/7.948 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:46 ssthresh:42 bytes_sent:3934702 bytes_retrans:95568 bytes_acked:3765286 bytes_received:1756 segs_out:2722 segs_in:2046 data_segs_out:2720 data_segs_in:4 bbr:(bw:1936048bps,mrtt:200,pacing_gain:0.75,cwnd_gain:2) send 2407587bps lastsnd:8 lastrcv:16728 lastack:4 pacing_rate 1437512bps delivery_rate 1882376bps delivered:2610 busy:16928ms rwnd_limited:104ms(0.6%) unacked:51 retrans:1/66 lost:1 sacked:6 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1412545 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62505.06
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1486393    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:456 rtt:255.926/8.645 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:45 ssthresh:42 bytes_sent:3976694 bytes_retrans:97016 bytes_acked:3765286 bytes_received:1756 segs_out:2751 segs_in:2079 data_segs_out:2749 data_segs_in:4 bbr:(bw:1936048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2036839bps lastsnd:8 lastrcv:16932 lastack:4 pacing_rate 1916688bps delivery_rate 1911088bps delivered:2644 busy:17132ms rwnd_limited:104ms(0.6%) unacked:79 retrans:2/67 lost:2 sacked:40 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1372001 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62505.26
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1380689    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:448 rtt:244.876/5.854 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:4025926 bytes_retrans:97016 bytes_acked:3870990 bytes_received:1756 segs_out:2785 segs_in:2107 data_segs_out:2783 data_segs_in:4 bbr:(bw:1936048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3784446bps lastsnd:4 lastrcv:17136 lastack:8 pacing_rate 1916688bps delivery_rate 1788208bps delivered:2677 busy:17336ms rwnd_limited:104ms(0.6%) unacked:40 retrans:0/67 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1322769 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62505.47
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1328561    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:444 rtt:240.566/0.79 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:4075158 bytes_retrans:97016 bytes_acked:3923118 bytes_received:1756 segs_out:2819 segs_in:2125 data_segs_out:2817 data_segs_in:4 bbr:(bw:1936048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3852248bps lastsnd:12 lastrcv:17348 pacing_rate 1916688bps delivery_rate 1912096bps delivered:2713 busy:17548ms rwnd_limited:104ms(0.6%) unacked:38 retrans:0/67 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1273537 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62505.68
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1282225    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:444 rtt:240.418/0.184 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:4124390 bytes_retrans:97016 bytes_acked:3969454 bytes_received:1756 segs_out:2853 segs_in:2141 data_segs_out:2851 data_segs_in:4 bbr:(bw:1936048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3854620bps lastsnd:12 lastrcv:17552 lastack:12 pacing_rate 1916688bps delivery_rate 1911032bps delivered:2745 busy:17752ms rwnd_limited:104ms(0.6%) unacked:40 retrans:0/67 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1224305 minrtt:200 snd_wnd:994304 rcv_wnd:68608
+t=62505.89
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1251817    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:436 rtt:234.427/1.295 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:38 ssthresh:42 bytes_sent:4173622 bytes_retrans:98464 bytes_acked:3999862 bytes_received:1756 segs_out:2887 segs_in:2165 data_segs_out:2885 data_segs_in:4 bbr:(bw:1936048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1877736bps lastsnd:4 lastrcv:17756 lastack:4 pacing_rate 1916688bps delivery_rate 1870768bps delivered:2780 busy:17956ms rwnd_limited:104ms(0.6%) unacked:52 retrans:1/68 lost:1 sacked:14 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1176521 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62506.09
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1218513    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:428 rtt:225.169/1.527 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:46 ssthresh:42 bytes_sent:4224302 bytes_retrans:99912 bytes_acked:4033166 bytes_received:1756 segs_out:2922 segs_in:2199 data_segs_out:2920 data_segs_in:4 bbr:(bw:1936048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2366507bps lastsnd:4 lastrcv:17964 lastack:4 pacing_rate 1916688bps delivery_rate 1862200bps delivered:2814 busy:18164ms rwnd_limited:104ms(0.6%) unacked:63 retrans:1/69 lost:1 sacked:25 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1127289 minrtt:200 snd_wnd:977920 rcv_wnd:68608
+t=62506.30
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1163489    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:214.138/2.796 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:34 ssthresh:42 bytes_sent:4270638 bytes_retrans:104256 bytes_acked:4088190 bytes_received:1756 segs_out:2954 segs_in:2231 data_segs_out:2952 data_segs_in:4 bbr:(bw:1936048bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 1839263bps lastsnd:8 lastrcv:18168 lastack:8 pacing_rate 2395856bps delivery_rate 1819016bps delivered:2847 busy:18368ms rwnd_limited:104ms(0.6%) unacked:54 retrans:3/72 lost:3 sacked:20 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1085297 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62506.50
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1092537    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:404 rtt:203.77/2.109 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:50 ssthresh:42 bytes_sent:4327110 bytes_retrans:105704 bytes_acked:4159142 bytes_received:1756 segs_out:2993 segs_in:2262 data_segs_out:2991 data_segs_in:4 bbr:(bw:1936048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2842420bps lastsnd:4 lastrcv:18372 lastack:12 pacing_rate 1916688bps delivery_rate 1799008bps delivered:2880 busy:18572ms rwnd_limited:104ms(0.6%) unacked:43 retrans:1/73 lost:1 sacked:4 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:1030273 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62506.70
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1082401    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:420 rtt:219.158/8.015 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:76 ssthresh:42 bytes_sent:4374894 bytes_retrans:107152 bytes_acked:4169278 bytes_received:1756 segs_out:3026 segs_in:2294 data_segs_out:3024 data_segs_in:4 bbr:(bw:1936048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 4017120bps lastsnd:8 lastrcv:18576 lastack:4 pacing_rate 1916688bps delivery_rate 1878560bps delivered:2914 busy:18776ms rwnd_limited:104ms(0.6%) unacked:68 retrans:1/74 lost:1 sacked:31 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:983937 minrtt:200 snd_wnd:984064 rcv_wnd:68608
+t=62506.91
+Recv-Q Send-Q  Local Address:Port Peer Address:Port 
+0      1012897    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:424 rtt:221.084/2.512 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:37 ssthresh:42 bytes_sent:4424126 bytes_retrans:108600 bytes_acked:4238782 bytes_received:1756 segs_out:3060 segs_in:2323 data_segs_out:3058 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1938666bps lastsnd:4 lastrcv:18780 pacing_rate 1945392bps delivery_rate 1887616bps delivered:2948 busy:18980ms rwnd_limited:104ms(0.5%) unacked:53 retrans:1/75 lost:1 sacked:17 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:936153 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62507.11
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      959321    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:213.935/1.602 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:49 ssthresh:42 bytes_sent:4473358 bytes_retrans:110048 bytes_acked:4292358 bytes_received:1756 segs_out:3094 segs_in:2355 data_segs_out:3092 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2653217bps lastsnd:12 lastrcv:18984 pacing_rate 1945392bps delivery_rate 1827968bps delivered:2982 busy:19184ms rwnd_limited:104ms(0.5%) unacked:49 retrans:1/76 lost:1 sacked:14 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:888369 minrtt:200 snd_wnd:991232 rcv_wnd:68608
+t=62507.32
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      894161    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:420 rtt:219.705/7.082 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:38 ssthresh:42 bytes_sent:4525486 bytes_retrans:110048 bytes_acked:4357518 bytes_received:1756 segs_out:3130 segs_in:2382 data_segs_out:3128 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2003559bps lastrcv:19188 pacing_rate 1945392bps delivery_rate 1924520bps delivered:3016 busy:19388ms rwnd_limited:104ms(0.5%) unacked:40 retrans:0/76 lost:1 sacked:3 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:836241 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62507.52
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      894161    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:215.099/2.776 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:37 ssthresh:42 bytes_sent:4574718 bytes_retrans:112944 bytes_acked:4357518 bytes_received:1756 segs_out:3164 segs_in:2413 data_segs_out:3162 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1992608bps lastrcv:19392 pacing_rate 1945392bps delivery_rate 1893712bps delivered:3049 busy:19592ms rwnd_limited:104ms(0.5%) unacked:72 retrans:2/78 lost:2 sacked:36 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:789905 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62507.73
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      792801    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:213.587/3.308 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:79 ssthresh:42 bytes_sent:4626846 bytes_retrans:112944 bytes_acked:4458878 bytes_received:1756 segs_out:3200 segs_in:2446 data_segs_out:3198 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 4284605bps lastrcv:19596 pacing_rate 2431744bps delivery_rate 1923128bps delivered:3083 busy:19796ms rwnd_limited:104ms(0.5%) unacked:38 retrans:0/78 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:737777 minrtt:200 snd_wnd:962560 rcv_wnd:68608
+t=62507.93
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      743569    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:420 rtt:219.07/3.456 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:80 ssthresh:42 bytes_sent:4687662 bytes_retrans:112944 bytes_acked:4508110 bytes_received:1756 segs_out:3242 segs_in:2463 data_segs_out:3240 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 4230246bps lastsnd:4 lastrcv:19800 pacing_rate 2431744bps delivery_rate 1922976bps delivered:3117 busy:20000ms rwnd_limited:104ms(0.5%) unacked:46 retrans:0/78 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:676961 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62508.13
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      743569    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:456 rtt:252.73/10.481 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:47 ssthresh:42 bytes_sent:4728206 bytes_retrans:114392 bytes_acked:4508110 bytes_received:1756 segs_out:3270 segs_in:2496 data_segs_out:3268 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 2154267bps lastsnd:8 lastrcv:20008 lastack:8 pacing_rate 1945392bps delivery_rate 1902280bps delivered:3150 busy:20208ms rwnd_limited:104ms(0.5%) unacked:73 retrans:1/79 lost:1 sacked:33 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:637865 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62508.34
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      661033    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:460 rtt:258.408/10.242 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:39 ssthresh:42 bytes_sent:4777438 bytes_retrans:115840 bytes_acked:4590646 bytes_received:1756 segs_out:3304 segs_in:2526 data_segs_out:3302 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1748305bps lastsnd:4 lastrcv:20212 lastack:4 pacing_rate 1945392bps delivery_rate 1800000bps delivered:3184 busy:20412ms rwnd_limited:104ms(0.5%) unacked:49 retrans:1/80 lost:1 sacked:10 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:590081 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62508.54
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      597321    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:440 rtt:238.994/3.154 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:4828118 bytes_retrans:115840 bytes_acked:4654358 bytes_received:1756 segs_out:3339 segs_in:2559 data_segs_out:3337 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3780647bps lastsnd:4 lastrcv:20416 lastack:4 pacing_rate 1945392bps delivery_rate 1750664bps delivered:3218 busy:20616ms rwnd_limited:104ms(0.5%) unacked:40 retrans:0/80 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:539401 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62508.75
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      585737    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:230.648/1.385 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:39 ssthresh:42 bytes_sent:4877350 bytes_retrans:117288 bytes_acked:4665942 bytes_received:1756 segs_out:3373 segs_in:2588 data_segs_out:3371 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1958725bps lastrcv:20620 pacing_rate 1945392bps delivery_rate 1863616bps delivered:3252 busy:20820ms rwnd_limited:104ms(0.5%) unacked:65 retrans:1/81 lost:1 sacked:26 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:491617 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62508.95
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      498857    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:440 rtt:238.133/2.897 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:4928030 bytes_retrans:117288 bytes_acked:4752822 bytes_received:1756 segs_out:3408 segs_in:2613 data_segs_out:3406 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3794317bps lastsnd:8 lastrcv:20828 lastack:4 pacing_rate 1945392bps delivery_rate 1922376bps delivered:3286 busy:21028ms rwnd_limited:104ms(0.5%) unacked:40 retrans:0/81 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:440937 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62509.16
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      449625    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:444 rtt:242.397/2.216 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:78 ssthresh:42 bytes_sent:4977262 bytes_retrans:117288 bytes_acked:4802054 bytes_received:1756 segs_out:3442 segs_in:2630 data_segs_out:3440 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3727571bps lastsnd:8 lastrcv:21032 pacing_rate 1945392bps delivery_rate 1913384bps delivered:3320 busy:21232ms rwnd_limited:104ms(0.5%) unacked:40 retrans:0/81 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:391705 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62509.37
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      413425    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:444 rtt:240.777/2.167 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:39 ssthresh:42 bytes_sent:5027942 bytes_retrans:120184 bytes_acked:4838254 bytes_received:1756 segs_out:3477 segs_in:2650 data_segs_out:3475 data_segs_in:4 bbr:(bw:1965048bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 1876325bps lastrcv:21236 pacing_rate 2431744bps delivery_rate 1851360bps delivered:3354 busy:21436ms rwnd_limited:104ms(0.5%) unacked:48 retrans:2/83 lost:2 sacked:9 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:343921 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62509.57
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      367089    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:230.498/2.18 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:41 ssthresh:42 bytes_sent:5078622 bytes_retrans:121632 bytes_acked:4884590 bytes_received:1756 segs_out:3512 segs_in:2684 data_segs_out:3510 data_segs_in:4 bbr:(bw:1927072bps,mrtt:200,pacing_gain:1.25,cwnd_gain:2) send 2060512bps lastsnd:8 lastrcv:21444 lastack:4 pacing_rate 2384752bps delivery_rate 1849744bps delivered:3388 busy:21644ms rwnd_limited:104ms(0.5%) unacked:50 retrans:1/84 lost:1 sacked:11 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:294689 minrtt:200 snd_wnd:959488 rcv_wnd:68608
+t=62509.77
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      336681    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:214.022/2.393 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:71 ssthresh:42 bytes_sent:5129302 bytes_retrans:125976 bytes_acked:4914998 bytes_received:1756 segs_out:3547 segs_in:2715 data_segs_out:3545 data_segs_in:4 bbr:(bw:1927072bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3842895bps lastsnd:8 lastrcv:21644 pacing_rate 1907800bps delivery_rate 1784368bps delivered:3421 busy:21844ms rwnd_limited:104ms(0.5%) unacked:61 retrans:3/87 lost:3 sacked:23 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:248353 minrtt:200 snd_wnd:980992 rcv_wnd:68608
+t=62509.98
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      286001    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:428 rtt:226.519/3.348 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:76 ssthresh:42 bytes_sent:5179982 bytes_retrans:127424 bytes_acked:4965678 bytes_received:1756 segs_out:3582 segs_in:2747 data_segs_out:3580 data_segs_in:4 bbr:(bw:1927072bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3886579bps lastrcv:21848 pacing_rate 1907800bps delivery_rate 1914800bps delivered:3455 busy:22048ms rwnd_limited:104ms(0.5%) unacked:60 retrans:1/88 lost:1 sacked:22 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:199121 minrtt:200 snd_wnd:985088 rcv_wnd:68608
+t=62510.18
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      204913    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:228.522/1.124 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:76 ssthresh:42 bytes_sent:5226318 bytes_retrans:127424 bytes_acked:5046766 bytes_received:1756 segs_out:3614 segs_in:2771 data_segs_out:3612 data_segs_in:4 bbr:(bw:1927072bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3852513bps lastsnd:12 lastrcv:22056 pacing_rate 1907800bps delivery_rate 1908592bps delivered:3489 busy:22256ms rwnd_limited:104ms(0.5%) unacked:36 retrans:0/88 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:152785 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62510.39
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      158577    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:432 rtt:228.812/0.575 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:76 ssthresh:42 bytes_sent:5275550 bytes_retrans:127424 bytes_acked:5093102 bytes_received:1756 segs_out:3648 segs_in:2787 data_segs_out:3646 data_segs_in:4 bbr:(bw:1927072bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 3847630bps lastsnd:12 lastrcv:22260 lastack:12 pacing_rate 1907800bps delivery_rate 1906344bps delivered:3521 busy:22460ms rwnd_limited:104ms(0.5%) unacked:38 retrans:0/88 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:103553 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62510.59
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      112241    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:428 rtt:225.33/0.956 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:37 ssthresh:42 bytes_sent:5324782 bytes_retrans:127424 bytes_acked:5139438 bytes_received:1756 segs_out:3682 segs_in:2806 data_segs_out:3680 data_segs_in:4 bbr:(bw:1927072bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1902135bps lastsnd:8 lastrcv:22464 lastack:4 pacing_rate 1907800bps delivery_rate 1857672bps delivered:3556 busy:22664ms rwnd_limited:104ms(0.5%) unacked:40 retrans:0/88 lost:1 sacked:3 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:54321 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62510.80
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      112241    10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:416 rtt:214.174/2.382 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:36 ssthresh:42 bytes_sent:5375462 bytes_retrans:130320 bytes_acked:5139438 bytes_received:1756 segs_out:3717 segs_in:2840 data_segs_out:3715 data_segs_in:4 bbr:(bw:1927072bps,mrtt:200,pacing_gain:1,cwnd_gain:2) send 1947127bps lastsnd:4 lastrcv:22672 lastack:4 pacing_rate 1907800bps delivery_rate 1856168bps delivered:3590 busy:22872ms rwnd_limited:104ms(0.5%) unacked:73 retrans:2/90 lost:2 sacked:37 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 notsent:6537 minrtt:200 snd_wnd:993280 rcv_wnd:68608
+t=62511.00
+Recv-Q Send-Q Local Address:Port Peer Address:Port 
+0      10881     10.30.0.80:443    10.30.0.13:58464
+	 bbr wscale:10,10 rto:420 rtt:216.927/6.384 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:4 ssthresh:42 bytes_sent:5381999 bytes_retrans:130320 bytes_acked:5240798 bytes_received:1756 segs_out:3722 segs_in:2864 data_segs_out:3720 data_segs_in:4 bbr:(bw:1925000bps,mrtt:208.538,pacing_gain:1,cwnd_gain:1) send 213602bps lastsnd:172 lastrcv:22876 lastack:12 pacing_rate 1905752bps delivery_rate 1906936bps delivered:3623 busy:23076ms rwnd_limited:104ms(0.5%) unacked:8 retrans:0/90 rcv_rtt:202 rcv_space:14480 rcv_ssthresh:68056 minrtt:200 snd_wnd:993280 rcv_wnd:68608

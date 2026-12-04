@@ -1,0 +1,123 @@
+% CHASKI — Avance del artículo (hito 04/12/2026). Plantilla IEEEtran (Overleaf: subir esta carpeta y compilar con pdfLaTeX).
+% Toda cifra de este texto sale de un archivo de resultados/ (ver articulo/cifras.md).
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}, group-separator={\,}}
+\graphicspath{{figuras/}}
+\newcommand{\verificar}{\textbf{[VERIFICAR]}}
+
+\begin{document}
+
+\title{CHASKI: radiografía por capas de un servidor web bajo carga con HTTP/1.1, HTTP/2 y HTTP/3 sobre redes emuladas\\
+\large Avance del artículo}
+
+\author{\IEEEauthorblockN{Grupo G2: [Integrante 1], [Integrante 2], [Integrante 3], [Integrante 4], [Integrante 5]}
+\IEEEauthorblockA{Facultad de Ingeniería de Sistemas e Informática, Universidad Nacional Mayor de San Marcos\\
+Curso de Redes y Comunicaciones, 2026-II. Lima, Perú}}
+
+\maketitle
+
+\begin{abstract}
+%%RESUMEN%%
+\end{abstract}
+
+\begin{IEEEkeywords}
+generador de tráfico, prueba de carga, TCP, QUIC, HTTP/3, control de congestión, bufferbloat, emulación de red
+\end{IEEEkeywords}
+
+\section{Introducción}
+Cuando un sitio web recibe muchas visitas y responde lento, lo habitual es culpar al servidor. Sin embargo, una visita atraviesa varias capas: resolución DNS, conexión TCP (o QUIC), negociación TLS y, por último, la petición HTTP. Además viaja por enlaces con capacidad limitada, por routers con colas y por equipos NAT con un número finito de puertos. El cuello de botella puede aparecer en cualquiera de esas capas, y cada una deja una huella distinta en los paquetes.
+
+Las herramientas de prueba de carga más usadas reportan sobre todo tiempos de respuesta y peticiones por segundo, pero no indican en qué capa se origina el problema. Por eso este trabajo plantea la pregunta: \emph{cuando llega mucho tráfico web a un servidor, ¿en qué capa TCP/IP aparece primero el problema y cómo se demuestra con paquetes?}
+
+Para responderla construimos CHASKI, un generador de tráfico web escrito en Go que mide por separado el tiempo de cada capa, y un laboratorio en Docker con un servidor de tres niveles y tres redes de acceso emuladas (fibra, 4G y una red de mala calidad). Cada experimento sigue el mismo método: una predicción teórica escrita y registrada en Git \emph{antes} de medir, la medición, la evidencia en paquetes y el estándar (RFC) que lo explica. Este avance presenta la arquitectura y los resultados de cinco experimentos: verificación funcional (E0), costo de los handshakes (E6), pérdida y control de congestión (E5), bufferbloat (E2) y HTTP/1.1 frente a HTTP/2 y HTTP/3 (E7).
+
+\section{Trabajos relacionados}
+Curiel y Pont~\cite{curiel2018} clasifican los generadores de carga para sistemas web, sus modelos de usuario y los retos abiertos; es la base de nuestro estado del arte. Jiang y Hassan~\cite{jiang2015} revisan el diseño, la ejecución y el análisis de pruebas de carga, lo que justifica nuestro protocolo de pruebas (detección de saturación y validez de los resultados). Adeleke \emph{et al.}~\cite{adeleke2023} proponen una metodología para elegir o diseñar un generador de tráfico según sus comportamientos funcionales, que usamos para justificar la construcción de uno propio. Botta \emph{et al.}~\cite{botta2012} presentan D-ITG, un generador académico con distribuciones estocásticas de inter-llegada y tamaño, antecedente de los modelos de llegada de CHASKI (constante, Poisson y pico).
+
+En transporte, Kakhki \emph{et al.}~\cite{kakhki2019} comparan QUIC con TCP en redes emuladas (pérdida, retardo, reordenamiento) con una metodología rigurosa; concluyen que QUIC suele superar a TCP, pero que el reordenamiento lo perjudica. Shreedhar \emph{et al.}~\cite{shreedhar2022} encuentran un menor tiempo de handshake con QUIC y resultados mixtos según la carga de trabajo (web, almacenamiento en la nube y video). Barford y Crovella~\cite{barford1998} (SURGE) motivan el escenario de una página con objetos embebidos, y Schroeder \emph{et al.}~\cite{schroeder2006} muestran que un generador de modelo cerrado puede subestimar la latencia; por eso CHASKI usa carga en modelo abierto.
+
+A diferencia de esos trabajos, CHASKI no busca solo medir la latencia total: descompone cada petición por capa y cada experimento se diseña para que el fallo aparezca en una capa concreta y se pueda señalar en la captura de paquetes.
+
+\section{Arquitectura del laboratorio}
+\subsection{Topología}
+Todo el laboratorio corre en Docker Compose sobre una laptop (Windows~11, WSL2, kernel 6.18). La Fig.~\ref{fig:topologia} resume la topología. Tres \emph{agentes} CHASKI salen cada uno por su router ISP (Linux con NAT \texttt{MASQUERADE}) hacia la red \texttt{net-core} (10.30.0.0/24), donde están CoreDNS (zona \texttt{g2.lab}) y el \emph{edge}: Nginx 1.31.10 con TLS~1.3, HTTP/1.1, HTTP/2 y HTTP/3, que balancea hacia tres backends en Go y una base PostgreSQL (\texttt{net-dc}). Una red de gestión aparte (\texttt{net-mgmt}) lleva el control y las métricas (Prometheus y Grafana), para que no pasen por los enlaces emulados.
+
+\begin{figure}[t]
+\centering
+\footnotesize
+\begin{verbatim}
+agente-fibra   agente-4g    agente-mala   (CHASKI)
+     |             |             |
+ isp-fibra      isp-4g       isp-mala     (NAT+netem+HTB)
+     \_____________|_____________/
+                   |  net-core: CoreDNS, edge
+            edge (Nginx: TLS1.3, H1/H2/H3)
+                   |  net-dc
+        app-1  app-2  app-3  --> PostgreSQL
+\end{verbatim}
+\caption{Topología del laboratorio. La red de gestión (Prometheus, Grafana, control) no se dibuja.}
+\label{fig:topologia}
+\end{figure}
+
+\subsection{Emulación de las redes de acceso}
+Cada router separa el retardo y la pérdida del ancho de banda. El retardo (la mitad del RTT por sentido) y la pérdida se aplican con \texttt{netem} en dos interfaces IFB, una por sentido. El ancho de banda se limita con HTB en la interfaz de salida, con una cola hoja intercambiable: \texttt{pfifo} de 1000 paquetes o \texttt{fq\_codel}. Así la cola que se forma es la del cuello de botella y se puede cambiar sin tocar el retardo. Se apagaron TSO, GSO y GRO en todas las interfaces: si no, el kernel junta segmentos en paquetes de hasta 64~KB y \texttt{netem} descartaría bloques enteros. La Tabla~\ref{tab:perfiles} muestra los perfiles y lo medido en la fase F03.
+
+\begin{table}[t]
+\centering
+\caption{Perfiles de red emulados: valor configurado y medido (F03, \texttt{resultados/f03/tabla.md}). Pérdida medida con 1000 pings (ida + vuelta); velocidad con iperf3.}
+\label{tab:perfiles}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Perfil & RTT (ms) & Pérdida/sentido & Bajada (Mbit/s) & Subida (Mbit/s) \
+\midrule
+fibra & 10 / \num{10.47} & 0\,\% / 0\,\% & 100 / \num{95.21} & 50 / \num{47.54} \
+4g & 60 / \num{60.46} & 0,5\,\% / \num{0.90}\,\%$^*$ & 20 / \num{19.08} & 5 / \num{4.71} \
+mala & 200 / \num{200.49} & 3\,\% / \num{5.90}\,\%$^*$ & 2 / \num{1.89} & 1 / \num{0.94} \
+\bottomrule
+\end{tabular}\[2pt]
+\raggedright $^*$ pérdida de ida + vuelta del ping; esperado $1-(1-p)^2$: 1,00\,\% y 5,91\,\%.
+\end{table}
+
+\subsection{El generador CHASKI}
+CHASKI está escrito en Go. Usa \texttt{net/http} para HTTP/1.1 y HTTP/2, y \texttt{quic-go} v0.59.0 para HTTP/3. Con \texttt{httptrace} registra para cada petición los tiempos de DNS, TCP, TLS, primer byte y transferencia (en HTTP/3 el handshake de QUIC se mide en el \emph{dial}). Permite conexión nueva o reutilizada y carga en modelo abierto (constante, Poisson o pico): cada petición tiene un instante planificado y la latencia también se mide desde ese instante, para no esconder las esperas (\emph{coordinated omission}). Escribe un CSV por petición, histogramas HDR y métricas para Prometheus, y puede guardar las claves TLS para descifrar HTTP/2 y HTTP/3 en Wireshark.
+
+\section{Método}
+Cada experimento tiene una ficha con la capa, la pregunta, el comando que lo provoca, la evidencia esperada, el RFC y la mitigación. La predicción numérica se escribe y se registra en Git \emph{antes} de medir; si falla, se reporta y se explica, pero no se corrige. Todos los experimentos se lanzan con un solo comando (\texttt{python lab.py eN}), que restaura los perfiles de red antes y después y guarda el entorno (versiones, kernel, colas \texttt{tc}) junto a los datos. Los tiempos se resumen con la mediana y su intervalo de confianza del 95\,\% por \emph{bootstrap}; las comparaciones entre protocolos usan la prueba de Mann-Whitney y el tamaño del efecto con la delta de Cliff. Todas las cifras de este texto se pueden rastrear a un archivo en \texttt{resultados/} (tabla \texttt{articulo/cifras.md}).
+
+\section{Resultados preliminares}
+%%RESULTADOS%%
+
+\section{Limitaciones}
+%%LIMITACIONES%%
+
+\section{Trabajo pendiente}
+%%PENDIENTE%%
+
+\begin{thebibliography}{10}
+\bibitem{curiel2018} M. Curiel and A. Pont, ``Workload generators for web-based systems: Characteristics, current status, and challenges,'' \emph{IEEE Commun. Surveys Tuts.}, vol. 20, no. 2, pp. 1526--1546, 2018, doi: 10.1109/COMST.2018.2798641.
+\bibitem{jiang2015} Z. M. Jiang and A. E. Hassan, ``A survey on load testing of large-scale software systems,'' \emph{IEEE Trans. Softw. Eng.}, vol. 41, no. 11, pp. 1091--1118, 2015, doi: 10.1109/TSE.2015.2445340.
+\bibitem{adeleke2023} O. A. Adeleke, N. Bastin, and D. Gurkan, ``Network traffic generation: A survey and methodology,'' \emph{ACM Comput. Surv.}, vol. 55, no. 2, pp. 1--23, 2023, doi: 10.1145/3488375.
+\bibitem{botta2012} A. Botta, A. Dainotti, and A. Pescapè, ``A tool for the generation of realistic network workload for emerging networking scenarios,'' \emph{Comput. Netw.}, vol. 56, no. 15, pp. 3531--3547, 2012, doi: 10.1016/j.comnet.2012.02.019.
+\bibitem{kakhki2019} A. Molavi Kakhki, S. Jero, D. Choffnes, C. Nita-Rotaru, and A. Mislove, ``Taking a long look at QUIC: An approach for rigorous evaluation of rapidly evolving transport protocols,'' \emph{Commun. ACM}, vol. 62, no. 7, pp. 86--94, 2019, doi: 10.1145/3330336.
+\bibitem{shreedhar2022} T. Shreedhar, R. Panda, S. Podanev, and V. Bajpai, ``Evaluating QUIC performance over web, cloud storage, and video workloads,'' \emph{IEEE Trans. Netw. Service Manag.}, vol. 19, no. 2, pp. 1366--1381, 2022, doi: 10.1109/TNSM.2021.3134562.
+\bibitem{barford1998} P. Barford and M. Crovella, ``Generating representative web workloads for network and server performance evaluation,'' \emph{ACM SIGMETRICS Perform. Eval. Rev.}, vol. 26, no. 1, pp. 151--160, 1998, doi: 10.1145/277858.277897.
+\bibitem{schroeder2006} B. Schroeder, A. Wierman, and M. Harchol-Balter, ``Open versus closed: A cautionary tale,'' in \emph{Proc. 3rd USENIX NSDI}, San Jose, CA, USA, 2006, pp. 239--252.
+\bibitem{mathis1997} M. Mathis, J. Semke, J. Mahdavi, and T. Ott, ``The macroscopic behavior of the TCP congestion avoidance algorithm,'' \emph{ACM SIGCOMM Comput. Commun. Rev.}, vol. 27, no. 3, pp. 67--82, 1997, doi: 10.1145/263932.264023. \verificar
+\bibitem{rfc8446} E. Rescorla, ``The Transport Layer Security (TLS) Protocol Version 1.3,'' RFC 8446, IETF, 2018.
+\bibitem{rfc9000} J. Iyengar and M. Thomson, ``QUIC: A UDP-Based Multiplexed and Secure Transport,'' RFC 9000, IETF, 2021.
+\bibitem{rfc9438} L. Xu, S. Ha, I. Rhee, V. Goel, and L. Eggert, ``CUBIC for Fast and Long-Distance Networks,'' RFC 9438, IETF, 2023.
+\bibitem{rfc8290} T. Hoeiland-Joergensen, P. McKenney, D. Taht, J. Gettys, and E. Dumazet, ``The Flow Queue CoDel Packet Scheduler and Active Queue Management Algorithm,'' RFC 8290, IETF, 2018.
+\bibitem{rfc9113} M. Thomson and C. Benfield, ``HTTP/2,'' RFC 9113, IETF, 2022.
+\bibitem{rfc9114} M. Bishop, ``HTTP/3,'' RFC 9114, IETF, 2022.
+\end{thebibliography}
+
+\end{document}

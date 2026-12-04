@@ -1,11 +1,18 @@
 """Comandos del laboratorio CHASKI (solo biblioteca estándar de Python).
 
-F03 trajo `perfil`; F07 trae el marco común (up, down, estado, capturar, e0, e6). e1..e9 llegan en sus fases.
+F03 trajo `perfil`; F07 el marco común (up, down, estado, capturar, e0, e6); F08 trae e5 y e2; F09 e7; F11 e4 y e3; F12 e8 y e9.
 
     python lab.py up | down | estado
     python lab.py capturar <servicio> <segundos> [filtro]   # tcpdump en el espacio de red del servicio
     python lab.py e0                                         # lista ✓/✗ → resultados/e0/checklist.md
     python lab.py e6 [--reps 30]                             # costo de DNS+TCP+TLS frente a QUIC
+    python lab.py e5 [--reps 5]                              # 3 % de pérdida: CUBIC frente a BBR
+    python lab.py e2 [--reps 5]                              # bufferbloat en el 4G: pfifo frente a fq_codel
+    python lab.py e7 [--reps 10]                             # H1 frente a H2 frente a H3 (página de 31 objetos)
+    python lab.py e4 [--dur 180]                             # TIME_WAIT y cola de aceptación llena
+    python lab.py e3 [--dur 150]                             # agotamiento de puertos del NAT
+    python lab.py e8                                         # pico ×3, límite de tasa (429) y balanceo
+    python lab.py e9                                         # coordinated omission: wrk frente a CHASKI
     python lab.py perfil fibra|4g|mala [--rtt MS] [--perdida PCT] [--bajada MBIT]
                                        [--subida MBIT] [--cola pfifo|fq_codel] [--puertos A-B]
     python lab.py perfil restaurar     # los tres routers vuelven a su perfil de CLAUDE.md
@@ -380,7 +387,551 @@ def cmd_e6(a):
     subprocess.run([sys.executable, str(RAIZ / "analisis" / "e6.py"), str(carpeta)], cwd=RAIZ)
 
 
+# ---------------------------------------------------------------- utilidades (F08)
+
+def id_contenedor(servicio):
+    idc = compose("ps", "-q", servicio, capturar=True).strip()
+    if not idc:
+        sys.exit(f"el servicio {servicio} no está encendido")
+    return idc
+
+
+def fijar_cc(algoritmo):
+    """Cambia el control de congestión SOLO en el espacio de red del edge (el emisor de las descargas).
+    En el kernel de WSL el módulo tcp_bbr no está cargado al encender: se carga aquí."""
+    subprocess.run(["docker", "run", "--rm", "--privileged", "--pid=host", "alpine:3.23",
+                    "nsenter", "-t", "1", "-m", "--", "modprobe", "tcp_bbr"], capture_output=True, env=ENV)
+    pid = subprocess.run(["docker", "inspect", "-f", "{{.State.Pid}}", id_contenedor("edge")],
+                         capture_output=True, text=True).stdout.strip()
+    r = subprocess.run(["docker", "run", "--rm", "--privileged", "--pid=host", "alpine:3.23",
+                        "nsenter", "-t", pid, "-n", "--", "sh", "-c",
+                        f"echo {algoritmo} > /proc/sys/net/ipv4/tcp_congestion_control && "
+                        "cat /proc/sys/net/ipv4/tcp_congestion_control"],
+                       capture_output=True, text=True, env=ENV)
+    if r.stdout.strip() != algoritmo:
+        sys.exit(f"no pude fijar {algoritmo} en el edge: {r.stdout} {r.stderr}")
+
+
+class Muestreo:
+    """Bucle de shell en un contenedor auxiliar que comparte la red de un servicio.
+    Escribe en `archivo` cada `cada` segundos: «t=<uptime>» y la salida de `comando`.
+    Dura como máximo `segundos` (así no queda nada corriendo si algo falla)."""
+
+    def __init__(self, servicio, comando, archivo, segundos, cada=0.2):
+        self.archivo = open(archivo, "w", encoding="utf-8")
+        self.nombre = f"chaski-muestreo-{servicio}-{int(time.time() * 1000)}"
+        bucle = (f"fin=$(( $(cut -d. -f1 /proc/uptime) + {int(segundos)} )); "
+                 f"while [ $(cut -d. -f1 /proc/uptime) -lt $fin ]; do "
+                 f"echo \"t=$(cut -d' ' -f1 /proc/uptime)\"; {comando}; sleep {cada}; done")
+        self.p = subprocess.Popen(["docker", "run", "--rm", "--name", self.nombre, "--network",
+                                   f"container:{id_contenedor(servicio)}", "--cap-add", "NET_ADMIN",
+                                   "--entrypoint", "sh", "chaski/agente:f06", "-c", bucle],
+                                  stdout=self.archivo, stderr=subprocess.STDOUT, env=ENV)
+
+    def parar(self):
+        subprocess.run(["docker", "rm", "-f", self.nombre], capture_output=True, env=ENV)
+        try:
+            self.p.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            self.p.kill()
+        self.archivo.close()
+
+
+def en_fondo(servicio, comando, archivo):
+    """`docker compose exec` en segundo plano; la salida va a un archivo. Devuelve el proceso."""
+    f = open(archivo, "w", encoding="utf-8")
+    p = subprocess.Popen(["docker", "compose", "exec", "-T", servicio, "sh", "-c", comando], cwd=RAIZ,
+                         stdout=f, stderr=subprocess.STDOUT, env=ENV)
+    p.archivo = f
+    return p
+
+
+def esperar(*procesos, timeout=600):
+    for p in procesos:
+        try:
+            p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            p.kill()
+        p.archivo.close()
+
+
+def analizar(script, carpeta):
+    """Corre un script de analisis/ con el Python del venv (pandas, scipy) si existe."""
+    py = RAIZ / "analisis" / ".venv" / "Scripts" / "python.exe"
+    subprocess.run([str(py) if py.exists() else sys.executable, str(RAIZ / "analisis" / script), str(carpeta)], cwd=RAIZ)
+
+
+CURL_W = "%{size_download} %{time_connect} %{time_appconnect} %{time_starttransfer} %{time_total} %{http_code}"
+
+
+# ---------------------------------------------------------------- E5
+
+E5_CASOS = [("0", "cubic"), ("0", "bbr"), ("3", "cubic"), ("3", "bbr")]
+
+
+def cmd_e5(a):
+    with experimento("e5", f"python lab.py e5 --reps {a.reps}") as carpeta:
+        filas = ["caso,perdida,cc,rep,bytes,t_connect,t_tls,t_ttfb,t_total,http"]
+        try:
+            for rep in range(1, a.reps + 1):              # casos intercalados: una deriva de la laptop no favorece a uno
+                for perdida, cc in E5_CASOS:
+                    caso = f"p{perdida}-{cc}"
+                    aplicar("mala", ["--perdida", perdida])
+                    fijar_cc(cc)
+                    print(f"  rep {rep}: pérdida {perdida} %, {cc}", flush=True)
+                    ss = Muestreo("edge", "ss -tin state established dst 10.30.0.13 '( sport = :443 )'",
+                                  carpeta / f"ss-{caso}-r{rep}.txt", 400, cada=0.2)
+                    cap = None
+                    if rep == 1:                          # pcap solo de cabeceras en la 1.ª repetición
+                        cap = Captura("edge", carpeta / f"edge-{caso}.pcap",
+                                      "-s 96 host 10.30.0.13 and tcp port 443")
+                    try:
+                        rc, o = ejecutar("agente-mala",
+                                         f"curl -s --http1.1 --cacert /certs/ca.crt --max-time 400 -o /dev/null "
+                                         f"-w '{CURL_W}' https://tienda.g2.lab/estatico/5MB.bin", timeout=420)
+                    finally:
+                        if cap:
+                            cap.parar()
+                        ss.parar()
+                    filas.append(f"{caso},{perdida},{cc},{rep}," + ",".join(o.split()))
+                    print(f"    {o}", flush=True)
+                    (carpeta / "descargas.csv").write_text("\n".join(filas) + "\n", encoding="utf-8")
+        finally:
+            fijar_cc("cubic")                             # el edge vuelve a su algoritmo por defecto
+    analizar("e5.py", carpeta)
+
+
+# ---------------------------------------------------------------- E2
+
+E2_CASOS = [("sin-carga", "pfifo", False), ("pfifo", "pfifo", True), ("fq_codel", "fq_codel", True)]
+
+
+def cmd_e2(a):
+    dur = 30
+    with experimento("e2", f"python lab.py e2 --reps {a.reps}") as carpeta:
+        rel = f"/resultados/e2/{carpeta.name}"
+        for rep in range(1, a.reps + 1):
+            for caso, cola, carga in E2_CASOS:
+                aplicar("4g", ["--perdida", "0", "--cola", cola])
+                print(f"  rep {rep}: {caso}", flush=True)
+                tc = Muestreo("isp-4g", "tc -s qdisc show dev $(ip -o -4 addr show | awk '$4 ~ /^10.20.2./ {print $2}') parent 1:10",
+                              carpeta / f"tc-{caso}-r{rep}.txt", dur + 8, cada=1)
+                descargas = None
+                if carga:   # 4 descargas en bucle, cada una con su conexión TCP; arrancan 3 s antes para llenar la cola
+                    bucle = (f"fin=$(( $(date +%s) + {dur + 4} )); for i in 1 2 3 4; do "
+                             f"( while [ $(date +%s) -lt $fin ]; do resto=$(( fin - $(date +%s) )); "
+                             f"curl -s --http1.1 --cacert /certs/ca.crt -o /dev/null --max-time $resto "
+                             f"-w \"$i %{{size_download}} %{{time_total}}\\n\" https://tienda.g2.lab/estatico/5MB.bin; done ) & "
+                             f"done; wait")
+                    descargas = en_fondo("agente-4g", bucle, carpeta / f"descargas-{caso}-r{rep}.txt")
+                    time.sleep(3)
+                ping = en_fondo("agente-4g", f"ping -i 0.2 -w {dur} 10.30.0.80", carpeta / f"ping-{caso}-r{rep}.txt")
+                sondeo = en_fondo("agente-4g", f"chaski run --escenario /escenarios/e2-sondeo.yaml "
+                                               f"--salida {rel}/sondeo-{caso}-r{rep}", carpeta / f"sondeo-{caso}-r{rep}.log")
+                time.sleep(dur / 2)
+                if carga and rep == 1:        # CPU del servidor en plena carga (debe ser baja)
+                    st = subprocess.run(["docker", "stats", "--no-stream", "--format",
+                                         "{{.Name}} {{.CPUPerc}} {{.MemUsage}}"], capture_output=True, text=True)
+                    (carpeta / f"cpu-{caso}.txt").write_text(st.stdout, encoding="utf-8")
+                esperar(ping, sondeo, *( [descargas] if descargas else [] ), timeout=dur + 60)
+                tc.parar()
+    analizar("e2.py", carpeta)
+
+
+# ---------------------------------------------------------------- E7
+
+E7_CONDICIONES = [("fibra", "normal"), ("4g", "normal"), ("mala", "p0"), ("mala", "p3")]
+PAGINA_RE = re.compile(r"^\s*1\s+([\d.]+)\s+([\d.]+)\s+(\d+)/31\s+(\d+)\s+(\d+)", re.M)
+
+
+def _pagina(perfil, cond, proto, rel, nombre, keylog=None):
+    cmd = (f"chaski pagina --proto {proto} --reps 1 --perfil {perfil}-{cond} --timeout 120s "
+           f"--salida {rel}/{nombre}")
+    if keylog:
+        cmd += f" --keylog {rel}/{keylog}"
+    rc, o = ejecutar(f"agente-{perfil}", cmd, timeout=600)
+    m = PAGINA_RE.search(o)
+    return rc, o, m
+
+
+def cmd_e7(a):
+    import random
+    cargas = [(p, c, proto, k) for p, c in E7_CONDICIONES for proto in ("h1", "h2", "h3") for k in range(1, a.reps + 1)]
+    random.Random(2026).shuffle(cargas)        # orden aleatorio con semilla fija (se puede repetir igual)
+    with experimento("e7", f"python lab.py e7 --reps {a.reps}") as carpeta:
+        rel = f"/resultados/e7/{carpeta.name}"
+        filas = ["orden,perfil,condicion,proto,rep,rc,total_ms,html_ms,objetos_ok,conexiones,bytes"]
+        perdida_mala = "3"                     # perfil por defecto de la red mala
+        for i, (perfil, cond, proto, k) in enumerate(cargas, 1):
+            if perfil == "mala":
+                quiero = "0" if cond == "p0" else "3"
+                if quiero != perdida_mala:
+                    aplicar("mala", ["--perdida", quiero])
+                    perdida_mala = quiero
+            rc, o, m = _pagina(perfil, cond, proto, rel, f"{perfil}-{cond}-{proto}-{k:02d}")
+            v = m.groups() if m else ("", "", "0", "0", "0")
+            filas.append(f"{i},{perfil},{cond},{proto},{k},{rc}," + ",".join(v))
+            print(f"  {i:3d}/{len(cargas)} {perfil}-{cond} {proto} rep {k}: total {v[0]} ms, {v[2]}/31", flush=True)
+            (carpeta / "cargas.csv").write_text("\n".join(filas) + "\n", encoding="utf-8")
+
+        # Evidencia de HOL: 1 carga H2 y 1 H3 en mala con 3 %, con pcap y keylog en el agente
+        print("  captura pcap + keylog en mala con 3 %", flush=True)
+        aplicar("mala", ["--perdida", "3"])
+        cap = Captura("agente-mala", carpeta / "mala3-hol.pcap", "host 10.30.0.80")
+        try:
+            for proto in ("h2", "h3"):
+                rc, o, m = _pagina("mala", "p3", proto, rel, f"captura-mala-p3-{proto}", keylog="mala3-keylog.log")
+                (carpeta / f"captura-{proto}.txt").write_text(o + "\n", encoding="utf-8")
+        finally:
+            cap.parar()
+    analizar("e7.py", carpeta)
+
+
+# ---------------------------------------------------------------- utilidades (F11)
+
+def escenario(carpeta, nombre, **campos):
+    """Escribe un escenario YAML en la carpeta de resultados (montada como /resultados en los agentes)."""
+    lineas = [f"nombre: {nombre}"]
+    for k, v in campos.items():
+        if k == "carga":
+            lineas.append("carga:")
+            lineas += [f"  {ck}: {cv}" for ck, cv in v.items()]
+        elif k == "rutas":
+            lineas.append("rutas:")
+            lineas += [f"  - {{ ruta: {r}, peso: 1 }}" for r in v]
+        else:
+            lineas.append(f"{k}: {v}")
+    (carpeta / f"{nombre}.yaml").write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    exp = carpeta.parent.name
+    return f"/resultados/{exp}/{carpeta.name}/{nombre}.yaml"
+
+
+def chaski_junto_a(servicio, argumentos, timeout=900):
+    """Corre `chaski ...` en un contenedor que comparte la red de `servicio` (p. ej. bench, que no tiene chaski)."""
+    cmd = ["docker", "run", "--rm", "--network", f"container:{id_contenedor(servicio)}",
+           "-v", f"{RAIZ / 'resultados'}:/resultados", "-v", f"{RAIZ / 'certs'}:/certs-no-usado:ro",
+           "--ulimit", "nofile=65536:65536", "--entrypoint", "chaski", "chaski/agente:f06", *argumentos]
+    r = subprocess.run(cmd, capture_output=True, text=True, env=ENV, timeout=timeout, encoding="utf-8", errors="replace")
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def en_red_de(servicio, comando, privilegiado=False, timeout=120):
+    """`sh -c comando` en un contenedor auxiliar (con ss, nstat, tc) dentro de la red de `servicio`."""
+    extra = ["--privileged"] if privilegiado else ["--cap-add", "NET_ADMIN"]
+    r = subprocess.run(["docker", "run", "--rm", "--network", f"container:{id_contenedor(servicio)}", *extra,
+                        "--entrypoint", "sh", "chaski/agente:f06", "-c", comando],
+                       capture_output=True, text=True, env=ENV, timeout=timeout, encoding="utf-8", errors="replace")
+    return (r.stdout + r.stderr).strip()
+
+
+def sysctl_en(servicio, clave, valor):
+    """Escribe un sysctl de red en el espacio de red de un servicio (vía nsenter, sin reiniciarlo)."""
+    pid = subprocess.run(["docker", "inspect", "-f", "{{.State.Pid}}", id_contenedor(servicio)],
+                         capture_output=True, text=True).stdout.strip()
+    ruta = "/proc/sys/" + clave.replace(".", "/")
+    r = subprocess.run(["docker", "run", "--rm", "--privileged", "--pid=host", "alpine:3.23", "nsenter", "-t", pid,
+                        "-n", "--", "sh", "-c", f"echo {valor} > {ruta} && cat {ruta}"],
+                       capture_output=True, text=True, env=ENV)
+    return r.stdout.strip()
+
+
+# ---------------------------------------------------------------- E4
+
+def cmd_e4(a):
+    import threading
+    with experimento("e4", f"python lab.py e4 --dur {a.dur}") as carpeta:
+        base = dict(url="http://10.30.0.80:8081", proto="h1", perfil="bench", max_en_vuelo=5000,
+                    timeout="5s", timeout_conexion="5s", rutas=["/healthz"])
+        # --- E4a: TIME_WAIT. Tres casos; entre uno y otro se esperan 65 s para que venzan los TIME_WAIT.
+        casos = [("cliente-cierra", dict(conexion="nueva", cierre="cliente"), a.dur),
+                 ("servidor-cierra", dict(conexion="nueva", cierre="servidor"), 60),
+                 ("reutilizar", dict(conexion="reutilizar"), 60)]
+        print("  E4a: tcp_tw_reuse =", en_red_de("bench", "cat /proc/sys/net/ipv4/tcp_tw_reuse"),
+              "| puertos:", en_red_de("bench", "cat /proc/sys/net/ipv4/ip_local_port_range"), flush=True)
+        for nombre, extra, dur in casos:
+            print(f"  E4a {nombre}: 1000/s durante {dur} s", flush=True)
+            esc = escenario(carpeta, f"e4a-{nombre}", **base, **extra,
+                            carga=dict(tipo="constante", tasa=1000, duracion=f"{dur}s"),
+                            salida=f"/resultados/e4/{carpeta.name}/e4a-{nombre}")
+            tw_cli = Muestreo("bench", "ss -tan state time-wait | tail -n +2 | wc -l", carpeta / f"tw-bench-{nombre}.txt", dur + 10, cada=1)
+            tw_srv = Muestreo("edge", "ss -tan state time-wait | tail -n +2 | wc -l", carpeta / f"tw-edge-{nombre}.txt", dur + 10, cada=1)
+            cap = Captura("bench", carpeta / f"e4a-{nombre}.pcap", "-s 96 -c 2000 tcp port 8081") if nombre != "reutilizar" else None
+            try:
+                rc, o = chaski_junto_a("bench", ["run", "--escenario", esc], timeout=dur + 300)
+                (carpeta / f"e4a-{nombre}.log").write_text(o + "\n", encoding="utf-8")
+            finally:
+                if cap:
+                    cap.parar()
+                tw_cli.parar()
+                tw_srv.parar()
+            print("    " + " | ".join(l for l in o.splitlines() if "correctas" in l or "errores" in l)[:200], flush=True)
+            print("    esperando 65 s a que venzan los TIME_WAIT", flush=True)
+            time.sleep(65)
+
+        # --- E4b: cola de aceptación (backlog=8 en el puerto 8082) + edge congelado 2 s de cada 5 s
+        nstat = "nstat -az TcpExtListenOverflows TcpExtListenDrops TcpExtTCPReqQFullDrop | tail -n +2"
+        for lineales in ("0", "4"):
+            print(f"  E4b: tcp_syn_linear_timeouts = {sysctl_en('bench', 'net.ipv4.tcp_syn_linear_timeouts', lineales)}", flush=True)
+            esc = escenario(carpeta, f"e4b-lineal{lineales}", url="http://10.30.0.80:8082", proto="h1", perfil="bench",
+                            conexion="nueva", cierre="cliente", max_en_vuelo=5000, timeout="30s", timeout_conexion="30s",
+                            rutas=["/healthz"], carga=dict(tipo="constante", tasa=50, duracion="60s"),
+                            salida=f"/resultados/e4/{carpeta.name}/e4b-lineal{lineales}")
+            antes = en_red_de("edge", nstat)
+            cap = Captura("bench", carpeta / f"e4b-lineal{lineales}.pcap", "-s 96 tcp port 8082 and tcp[tcpflags] & tcp-syn != 0")
+            parar = threading.Event()
+            pausas = []
+
+            def congelar():
+                edge = id_contenedor("edge")
+                t0 = time.time()
+                while not parar.is_set() and time.time() - t0 < 62:
+                    time.sleep(3)
+                    if parar.is_set():
+                        break
+                    subprocess.run(["docker", "pause", edge], capture_output=True)
+                    pausas.append(round(time.time() - t0, 2))
+                    time.sleep(2)
+                    subprocess.run(["docker", "unpause", edge], capture_output=True)
+            hilo = threading.Thread(target=congelar)
+            try:
+                hilo.start()
+                rc, o = chaski_junto_a("bench", ["run", "--escenario", esc], timeout=400)
+            finally:
+                parar.set()
+                hilo.join()
+                subprocess.run(["docker", "unpause", id_contenedor("edge")], capture_output=True)
+                cap.parar()
+            despues = en_red_de("edge", nstat)
+            (carpeta / f"e4b-lineal{lineales}.log").write_text(
+                o + f"\n\n## nstat del edge antes\n{antes}\n## nstat del edge después\n{despues}\n## pausas (s desde el inicio)\n{pausas}\n",
+                encoding="utf-8")
+            print(f"    pausas: {len(pausas)}; nstat después: {despues.replace(chr(10), ' | ')}", flush=True)
+        print("  tcp_syn_linear_timeouts vuelve a", sysctl_en("bench", "net.ipv4.tcp_syn_linear_timeouts", "4"))
+    analizar("e4.py", carpeta)
+
+
+# ---------------------------------------------------------------- E3
+
+E3_SOCKETS = r'''
+import socket, select, sys, time, json
+n, destino, espera = int(sys.argv[1]), (sys.argv[2], int(sys.argv[3])), float(sys.argv[4])
+socks, t0 = [], time.time()
+for i in range(n):
+    s = socket.socket(); s.setblocking(False); s.connect_ex(destino); socks.append(s)
+    time.sleep(0.002)                      # 500/s: no saturar la cola del router
+pend, ok, fallo = set(socks), [], []
+limite = time.time() + 20                  # 20 s: cubre los reintentos de SYN a 1, 2, 3, 4 s ...
+while pend and time.time() < limite:
+    _, w, _ = select.select([], list(pend), [], 0.5)
+    for s in w:
+        pend.discard(s)
+        (ok if s.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR) == 0 else fallo).append(s)
+print(json.dumps({"pedidas": n, "establecidas": len(ok), "fallidas": len(fallo), "sin_respuesta": len(pend),
+                  "segundos": round(time.time() - t0, 1)}), flush=True)
+time.sleep(espera)                         # se mantienen abiertas mientras lab.py mira conntrack
+'''
+
+
+def cmd_e3(a):
+    with experimento("e3", "python lab.py e3") as carpeta:
+        aplicar("fibra", ["--puertos", "20000-20999"])
+        (carpeta / "sockets.py").write_text(E3_SOCKETS, encoding="utf-8")
+        # --- principal: 1100 conexiones simultáneas que se quedan abiertas
+        print("  E3 principal: 1100 conexiones simultáneas por isp-fibra (1000 puertos)", flush=True)
+        ejecutar("isp-fibra", "conntrack -F; conntrack -S | head -3")
+        cap_usr = Captura("isp-fibra", carpeta / "isp-fibra-principal.pcap", "-s 96 -c 3000 tcp port 8081 and tcp[tcpflags] & tcp-syn != 0")
+        f = open(carpeta / "sockets-salida.txt", "w", encoding="utf-8")
+        p = subprocess.Popen(["docker", "run", "--rm", "--network", f"container:{id_contenedor('agente-fibra')}",
+                              "--ulimit", "nofile=4096:4096", "-v", f"{carpeta}:/e3", "python:3.12-alpine",
+                              "python", "/e3/sockets.py", "1100", "10.30.0.80", "8081", "25"], stdout=f, stderr=subprocess.STDOUT)
+        time.sleep(28)                             # 2,2 s de conexiones + 20 s de espera de los SYN
+        foto = {
+            "conntrack -C": ejecutar("isp-fibra", "conntrack -C")[1],
+            "conntrack ESTABLISHED a :8081": ejecutar("isp-fibra", "conntrack -L -p tcp --dport 8081 2>/dev/null | grep -c ESTABLISHED")[1],
+            "puertos traducidos (mín, máx, distintos)": ejecutar("isp-fibra",
+                "conntrack -L -p tcp --dport 8081 2>/dev/null | grep ESTABLISHED | grep -o 'dst=10.30.0.11 sport=8081 dport=[0-9]*' | cut -d= -f4 | sort -n | uniq | awk 'NR==1{m=$1} {M=$1; n++} END{print m, M, n}'")[1],
+            "conntrack -S": ejecutar("isp-fibra", "conntrack -S")[1],
+            "agente: ESTAB / SYN-SENT": en_red_de("agente-fibra", "echo $(ss -tn state established dst 10.30.0.80 | tail -n +2 | wc -l) / $(ss -tn state syn-sent dst 10.30.0.80 | tail -n +2 | wc -l)"),
+        }
+        p.wait(timeout=120)
+        f.close()
+        cap_usr.parar()
+        texto = "\n".join(f"## {k}\n{v}" for k, v in foto.items())
+        (carpeta / "principal.txt").write_text(texto + "\n\n## salida de sockets.py\n" +
+                                               (carpeta / "sockets-salida.txt").read_text(encoding="utf-8"), encoding="utf-8")
+        print("    " + (carpeta / "sockets-salida.txt").read_text(encoding="utf-8").strip(), flush=True)
+        print("    " + " | ".join(f"{k}: {v.splitlines()[0] if v else ''}" for k, v in foto.items() if k != "conntrack -S"), flush=True)
+
+        # --- variante de tasa y mitigación
+        aplicar("fibra", ["--puertos", "20000-20999"])     # vacía conntrack
+        rel = f"/resultados/e3/{carpeta.name}"
+        for nombre, extra, dur in (("tasa-nueva", dict(conexion="nueva", cierre="cliente"), a.dur),
+                                   ("tasa-reutilizar", dict(conexion="reutilizar"), 60)):
+            print(f"  E3 {nombre}: 20/s durante {dur} s", flush=True)
+            esc = escenario(carpeta, f"e3-{nombre}", url="http://10.30.0.80:8081", proto="h1", perfil="fibra",
+                            max_en_vuelo=2000, timeout="10s", timeout_conexion="10s", rutas=["/healthz"], **extra,
+                            carga=dict(tipo="constante", tasa=20, duracion=f"{dur}s"), salida=f"{rel}/e3-{nombre}")
+            ct = Muestreo("isp-fibra", "conntrack -C; conntrack -L -p tcp --dport 8081 2>/dev/null | grep -c TIME_WAIT",
+                          carpeta / f"conntrack-{nombre}.txt", dur + 20, cada=2)
+            try:
+                rc, o = ejecutar("agente-fibra", f"chaski run --escenario {esc}", timeout=dur + 300)
+            finally:
+                ct.parar()
+            (carpeta / f"e3-{nombre}.log").write_text(o + "\n", encoding="utf-8")
+            ejecutar("isp-fibra", "true")
+            (carpeta / f"conntrack-S-{nombre}.txt").write_text(ejecutar("isp-fibra", "conntrack -S")[1] + "\n", encoding="utf-8")
+            print("    " + " | ".join(l for l in o.splitlines() if "correctas" in l or "errores" in l)[:200], flush=True)
+            aplicar("fibra", ["--puertos", "20000-20999"])
+    analizar("e3.py", carpeta)
+
+
+# ---------------------------------------------------------------- utilidades (F12)
+
+def recrear_edge(upstream="least_conn", limite="off"):
+    """Vuelve a crear el edge con otro balanceo (UPSTREAM) o límite de tasa (LIMITE) de compose.yml."""
+    env = {**ENV, "UPSTREAM": upstream, "LIMITE": limite}
+    r = subprocess.run(["docker", "compose", "up", "-d", "--wait", "--no-deps", "edge"], cwd=RAIZ,
+                       capture_output=True, text=True, env=env)
+    if r.returncode != 0:
+        sys.exit("no se pudo recrear el edge: " + r.stderr[-400:])
+    time.sleep(2)
+
+
+def fijar_tasa_limite(tasa):
+    """Cambia la tasa de la zona «global» de limit_req en edge/nginx.conf y recarga nginx. Devuelve la anterior."""
+    conf = RAIZ / "edge" / "nginx.conf"
+    texto = conf.read_text(encoding="utf-8")
+    m = re.search(r"(zone=global:1m\s+rate=)(\d+)r/s", texto)
+    anterior = int(m.group(2))
+    conf.write_text(texto[:m.start(2)] + str(int(tasa)) + texto[m.end(2):], encoding="utf-8")
+    ejecutar("edge", "nginx -t 2>&1 | tail -1 && nginx -s reload")
+    time.sleep(2)
+    return anterior
+
+
+def resumen_run(csv_ruta):
+    """(peticiones, p99 de las correctas en ms desde el instante planificado, % de errores) de un CSV de chaski run."""
+    import csv as _csv
+    filas = list(_csv.DictReader(open(csv_ruta, encoding="utf-8")))
+    buenas = sorted(float(f["total_plan_ms"]) for f in filas if f["estado"] == "200" and not f["error"])
+    p99 = buenas[int(0.99 * (len(buenas) - 1))] if buenas else float("inf")
+    return len(filas), p99, 100 * (len(filas) - len(buenas)) / max(len(filas), 1)
+
+
+def contadores_backends():
+    """Peticiones /api/buscar atendidas por cada app (contador de Prometheus en su /metrics, red mgmt)."""
+    out = {}
+    for n, ip in (("app-1", "10.50.0.41"), ("app-2", "10.50.0.42"), ("app-3", "10.50.0.43")):
+        _, o = ejecutar("chaski-ctl", f"curl -s http://{ip}:9100/metrics | grep 'tienda_peticion_segundos_count' | grep buscar")
+        out[n] = sum(float(x) for x in re.findall(r"\}\s+([\d.e+]+)", o))
+    return out
+
+
+# ---------------------------------------------------------------- E8
+
+def cmd_e8(a):
+    with experimento("e8", "python lab.py e8") as carpeta:
+        rel = f"/resultados/e8/{carpeta.name}"
+        base = dict(url="https://tienda.g2.lab", proto="h2", conexion="reutilizar", perfil="fibra", max_en_vuelo=20000,
+                    timeout="10s", rutas=["/api/buscar"])
+
+        def correr(nombre, carga):
+            esc = escenario(carpeta, nombre, **base, carga=carga, salida=f"{rel}/{nombre}")
+            rc, o = ejecutar("agente-fibra", f"chaski run --escenario {esc}", timeout=600)
+            (carpeta / f"{nombre}.log").write_text(o + "\n", encoding="utf-8")
+            return resumen_run(carpeta / f"{nombre}.csv")
+
+        # (0) rampa → capacidad C
+        print("  rampa: 100 → 400 pet/s, escalones de 20 s", flush=True)
+        C, filas = 100, ["tasa,peticiones,p99_ms,errores_pct"]
+        for tasa in range(100, 401, 50):
+            n, p99, err = correr(f"rampa-{tasa}", dict(tipo="constante", tasa=tasa, duracion="20s"))
+            filas.append(f"{tasa},{n},{p99:.1f},{err:.2f}")
+            print(f"    {tasa}/s: p99 {p99:.0f} ms, errores {err:.2f} %", flush=True)
+            if p99 < 300 and err < 1:
+                C = tasa
+            time.sleep(5)
+        (carpeta / "rampa.csv").write_text("\n".join(filas) + "\n", encoding="utf-8")
+        (carpeta / "capacidad.txt").write_text(f"C = {C} pet/s\n", encoding="utf-8")
+        print(f"  capacidad C = {C} pet/s", flush=True)
+        pico = dict(tipo="pico", base=int(0.5 * C), max=3 * C, inicio="20s", duracion_pico="20s", duracion="60s")
+
+        # (1) pico sin límite, con docker stats a mitad del pico
+        def pico_con_cpu(nombre):
+            import threading
+            def foto():
+                time.sleep(30)
+                st = subprocess.run(["docker", "stats", "--no-stream", "--format", "{{.Name}} {{.CPUPerc}}"],
+                                    capture_output=True, text=True).stdout
+                (carpeta / f"cpu-{nombre}.txt").write_text(st, encoding="utf-8")
+            h = threading.Thread(target=foto)
+            h.start()
+            r = correr(nombre, pico)
+            h.join()
+            return r
+        print(f"  pico sin límite: base {pico['base']}, pico {pico['max']} pet/s durante 20 s", flush=True)
+        print("    ", pico_con_cpu("pico-sin-limite"), flush=True)
+        time.sleep(20)
+
+        # (2) pico con límite global ≈ 0,9·C
+        anterior = fijar_tasa_limite(int(0.9 * C))
+        try:
+            recrear_edge(limite="global")
+            print(f"  pico con limit_req global = {int(0.9 * C)} r/s", flush=True)
+            print("    ", pico_con_cpu("pico-con-limite"), flush=True)
+        finally:
+            fijar_tasa_limite(anterior)
+            recrear_edge()
+        time.sleep(20)
+
+        # (3) balanceo con app-3 lenta
+        app3 = id_contenedor("app-3")
+        subprocess.run(["docker", "update", "--cpus", "0.2", app3], capture_output=True)
+        try:
+            for up in ("round_robin", "least_conn"):
+                recrear_edge(upstream=up)
+                antes = contadores_backends()
+                nombre = f"balanceo-{up}"
+                print(f"  {nombre}: {int(0.6 * C)} pet/s durante 40 s, app-3 con 0,2 CPU", flush=True)
+                r = correr(nombre, dict(tipo="constante", tasa=int(0.6 * C), duracion="40s"))
+                despues = contadores_backends()
+                reparto = {k: int(despues[k] - antes[k]) for k in antes}
+                (carpeta / f"reparto-{up}.txt").write_text(json.dumps(reparto) + "\n", encoding="utf-8")
+                print(f"    {r}  reparto {reparto}", flush=True)
+                time.sleep(15)
+        finally:
+            subprocess.run(["docker", "update", "--cpus", "0.5", app3], capture_output=True)
+            recrear_edge()
+    analizar("e8.py", carpeta)
+
+
+# ---------------------------------------------------------------- E9
+
+def cmd_e9(a):
+    with experimento("e9", "python lab.py e9") as carpeta:
+        for ip in ("10.50.0.41", "10.50.0.42", "10.50.0.43"):
+            ejecutar("chaski-ctl", f"curl -s -X POST 'http://{ip}:9100/admin/pausa?t=200'")
+        try:
+            print("  wrk: 10 conexiones, 60 s (modelo cerrado)", flush=True)
+            rc, o = ejecutar("bench", "wrk -t1 -c10 -d60s --latency http://10.30.0.80:8081/api/productos", timeout=120)
+            (carpeta / "wrk.txt").write_text(o + "\n", encoding="utf-8")
+            print("    " + " | ".join(l.strip() for l in o.splitlines() if "99%" in l or "Requests/sec" in l or "Latency" in l), flush=True)
+            print("  CHASKI: 200 pet/s constantes, 60 s (modelo abierto)", flush=True)
+            esc = escenario(carpeta, "chaski-200", url="http://10.30.0.80:8081", proto="h1", conexion="reutilizar",
+                            perfil="bench", max_en_vuelo=5000, timeout="10s", rutas=["/api/productos"],
+                            carga=dict(tipo="constante", tasa=200, duracion="60s"),
+                            salida=f"/resultados/e9/{carpeta.name}/chaski-200")
+            rc, o = chaski_junto_a("bench", ["run", "--escenario", esc], timeout=300)
+            (carpeta / "chaski-200.log").write_text(o + "\n", encoding="utf-8")
+        finally:
+            for ip in ("10.50.0.41", "10.50.0.42", "10.50.0.43"):
+                ejecutar("chaski-ctl", f"curl -s -X POST 'http://{ip}:9100/admin/pausa?t=0'")
+    analizar("e9.py", carpeta)
+
+
 def main():
+    for flujo in (sys.stdout, sys.stderr):          # consolas de Windows en cp1252: que ✓ y las tildes no rompan
+        flujo.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(description="Laboratorio CHASKI")
     sub = p.add_subparsers(dest="comando", required=True)
 
@@ -406,6 +957,23 @@ def main():
     e6 = sub.add_parser("e6", help="costo de DNS+TCP+TLS 1.3 frente a QUIC")
     e6.add_argument("--reps", type=int, default=30)
     e6.set_defaults(func=cmd_e6)
+    e5 = sub.add_parser("e5", help="3 %% de pérdida: CUBIC frente a BBR (descarga de 5 MiB en la red mala)")
+    e5.add_argument("--reps", type=int, default=5)
+    e5.set_defaults(func=cmd_e5)
+    e2 = sub.add_parser("e2", help="bufferbloat en el 4G: pfifo frente a fq_codel")
+    e2.add_argument("--reps", type=int, default=5)
+    e2.set_defaults(func=cmd_e2)
+    e7 = sub.add_parser("e7", help="H1 frente a H2 frente a H3: página de 31 objetos")
+    e7.add_argument("--reps", type=int, default=10)
+    e7.set_defaults(func=cmd_e7)
+    e4 = sub.add_parser("e4", help="TIME_WAIT (1000 conexiones/s desde bench) y cola de aceptación llena")
+    e4.add_argument("--dur", type=int, default=180, help="segundos del caso principal de E4a")
+    e4.set_defaults(func=cmd_e4)
+    e3 = sub.add_parser("e3", help="agotamiento de puertos del NAT (isp-fibra con 1000 puertos)")
+    e3.add_argument("--dur", type=int, default=150, help="segundos de la variante de tasa")
+    e3.set_defaults(func=cmd_e3)
+    sub.add_parser("e8", help="pico ×3, límite de tasa (429) y balanceo").set_defaults(func=cmd_e8)
+    sub.add_parser("e9", help="coordinated omission: wrk frente a CHASKI").set_defaults(func=cmd_e9)
 
     a = p.parse_args()
     a.func(a)

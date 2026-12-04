@@ -1,0 +1,17 @@
+# E2: peticiones pequeñas a 5/s por una sola conexión H2 mientras 4 descargas saturan el 4G.
+# Miden cuánto espera un usuario "normal" detrás de la cola del router.
+#   chaski run --escenario /escenarios/e2-sondeo.yaml --salida /resultados/e2/.../caso-r1
+nombre: e2-sondeo
+url: https://tienda.g2.lab
+proto: h2
+conexion: reutilizar
+perfil: 4g
+carga:
+  tipo: constante
+  tasa: 5
+  duracion: 30s
+max_en_vuelo: 100
+timeout: 10s
+rutas:
+  - { ruta: /healthz, peso: 1 }
+salida: /resultados/e2/sondeo

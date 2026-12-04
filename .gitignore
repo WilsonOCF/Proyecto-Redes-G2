@@ -23,3 +23,8 @@ resultados/**/*.pcap*
 # Entorno de Python para el análisis
 analisis/.venv/
 __pycache__/
+
+# LaTeX (archivos temporales)
+articulo/*.aux
+articulo/*.log
+articulo/*.out
