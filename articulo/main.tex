@@ -94,7 +94,7 @@ CHASKI está escrito en Go. Usa \texttt{net/http} para HTTP/1.1 y HTTP/2, y \tex
 Cada experimento tiene una ficha con la capa, la pregunta, el comando que lo provoca, la evidencia esperada, el RFC y la mitigación. La predicción numérica se escribe y se registra en Git \emph{antes} de medir; si falla, se reporta y se explica, pero no se corrige. Todos los experimentos se lanzan con un solo comando (\texttt{python lab.py eN}), que restaura los perfiles de red antes y después y guarda el entorno (versiones, kernel, colas \texttt{tc}) junto a los datos. Los tiempos se resumen con la mediana y su intervalo de confianza del 95\,\% por \emph{bootstrap}; las comparaciones entre protocolos usan la prueba de Mann-Whitney y el tamaño del efecto con la delta de Cliff. Todas las cifras de este texto se pueden rastrear a un archivo en \texttt{resultados/} (tabla \texttt{articulo/cifras.md}).
 
 \section{Resultados preliminares}
-%%RESULTADOS%%
+\input{resultados}
 
 \section{Limitaciones}
 %%LIMITACIONES%%

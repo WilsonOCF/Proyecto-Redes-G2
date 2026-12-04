@@ -13,6 +13,7 @@ F03 trajo `perfil`; F07 el marco común (up, down, estado, capturar, e0, e6); F0
     python lab.py e3 [--dur 150]                             # agotamiento de puertos del NAT
     python lab.py e8                                         # pico ×3, límite de tasa (429) y balanceo
     python lab.py e9                                         # coordinated omission: wrk frente a CHASKI
+    python lab.py demo enlace|red|transporte|seguridad|aplicacion|restaurar   # versión corta (menú F13)
     python lab.py perfil fibra|4g|mala [--rtt MS] [--perdida PCT] [--bajada MBIT]
                                        [--subida MBIT] [--cola pfifo|fq_codel] [--puertos A-B]
     python lab.py perfil restaurar     # los tres routers vuelven a su perfil de CLAUDE.md
@@ -720,7 +721,7 @@ for i in range(n):
     s = socket.socket(); s.setblocking(False); s.connect_ex(destino); socks.append(s)
     time.sleep(0.002)                      # 500/s: no saturar la cola del router
 pend, ok, fallo = set(socks), [], []
-limite = time.time() + 20                  # 20 s: cubre los reintentos de SYN a 1, 2, 3, 4 s ...
+limite = time.time() + (float(sys.argv[5]) if len(sys.argv) > 5 else 20)   # cubre los reintentos de SYN
 while pend and time.time() < limite:
     _, w, _ = select.select([], list(pend), [], 0.5)
     for s in w:
@@ -929,6 +930,174 @@ def cmd_e9(a):
     analizar("e9.py", carpeta)
 
 
+# ---------------------------------------------------------------- F13: versiones cortas para el menú de la demo
+
+DEMO_INFO = {
+    "enlace": dict(titulo="Enlace: bufferbloat en el 4G (E2)",
+                   pregunta="Si unas descargas llenan el enlace de 20 Mbit/s, ¿qué le pasa al ping de otro usuario?",
+                   prediccion="Cola pfifo de 1000 paquetes a 20 Mbit/s ≈ 600 ms de espera → el ping sube de 60 ms a varios cientos. Con fq_codel vuelve cerca de 60 ms.",
+                   evidencia=["tc -s qdisc (backlog y descartes) en isp-4g", "Wireshark: icmp  (columna frame.time_delta_displayed)"],
+                   rfc="RFC 7567 (AQM), RFC 8289 (CoDel), RFC 8290 (FQ-CoDel)", mitigacion="Cola fq_codel en el router del cuello de botella",
+                   antes="ping con cola pfifo", despues="ping con fq_codel", unidad="ms"),
+    "red": dict(titulo="Red: el NAT se queda sin puertos (E3)",
+                pregunta="Si el router NAT solo tiene 100 puertos, ¿cuántas conexiones simultáneas caben?",
+                prediccion="Exactamente 100. Las demás: el router descarta el SYN y el usuario ve un timeout (no un rechazo).",
+                evidencia=["conntrack -L / conntrack -S en isp-fibra", "Wireshark en el agente: tcp.flags.syn==1 && tcp.analysis.retransmission"],
+                rfc="RFC 3022 (NAT), RFC 5382 (NAT y TCP), RFC 6888 (CGN)", mitigacion="Reutilizar la conexión (HTTP/2): muchas peticiones, una sola traducción",
+                antes="conexiones establecidas (de 130)", despues="peticiones correctas por 1 conexión H2 (de 130)", unidad=""),
+    "transporte": dict(titulo="Transporte: 3 % de pérdida, CUBIC frente a BBR (E5)",
+                       pregunta="Con 3 % de pérdida en un enlace de 2 Mbit/s, ¿cuánto se aprovecha?",
+                       prediccion="Mathis: (1460·8/0,2)·1,22/√0,03 ≈ 0,41 Mbit/s con CUBIC (≈ 20 %). BBR no frena por pérdida: cerca de 2 Mbit/s.",
+                       evidencia=["ss -tin en el edge (cwnd, retrans)", "Wireshark: tcp.analysis.retransmission; Statistics → TCP Stream Graphs → Stevens"],
+                       rfc="RFC 5681, RFC 9438 (CUBIC), RFC 6298 (RTO)", mitigacion="Algoritmo de congestión del servidor: BBR",
+                       antes="CUBIC", despues="BBR", unidad="Mbit/s"),
+    "seguridad": dict(titulo="Presentación/seguridad: costo de TLS 1.3 frente a QUIC (E6)",
+                      pregunta="En una red con RTT de 200 ms, ¿cuánto tarda la primera petición?",
+                      prediccion="H2: DNS + TCP + TLS 1.3 + HTTP = 4 RTT ≈ 800 ms. H3 junta transporte y TLS: 3 RTT ≈ 600 ms. Reutilizando: 1 RTT ≈ 200 ms.",
+                      evidencia=["Wireshark: tls.handshake.type == 1 || tls.handshake.type == 2", "quic.long.packet_type == 0 || quic.long.packet_type == 2"],
+                      rfc="RFC 8446 (TLS 1.3), RFC 9000 y 9001 (QUIC), RFC 9114 (HTTP/3)", mitigacion="Reutilizar la conexión; HTTP/3",
+                      antes="H2 en frío", despues="H3 en frío", unidad="ms"),
+    "aplicacion": dict(titulo="Aplicación: pico ×3 y límite de tasa (E8)",
+                       pregunta="Si llega un pico de 3 veces la capacidad, ¿qué ven los usuarios que sí entran?",
+                       prediccion="Sin límite: colas y p99 de varios segundos. Con limit_req (≈ 0,9·C): el exceso recibe 429 al instante y el p99 de los atendidos baja de 300 ms.",
+                       evidencia=["Grafana: panel «429 y 5xx» y latencia", "Wireshark (descifrado): http2.headers.status == 429"],
+                       rfc="RFC 6585 §4 (429), RFC 9110", mitigacion="limit_req en el borde (y más backends)",
+                       antes="p99 sin límite", despues="p99 con límite", unidad="ms"),
+}
+
+
+def _mediana(v):
+    v = sorted(v)
+    return v[len(v) // 2] if v else float("nan")
+
+
+def _ping_mediana(servicio, n):
+    _, o = ejecutar(servicio, f"ping -c {n} -i 0.2 10.30.0.80", timeout=n + 30)
+    return _mediana([float(x) for x in re.findall(r"time=([\d.]+)", o)])
+
+
+def demo_enlace(carpeta):
+    aplicar("4g", ["--perdida", "0", "--cola", "pfifo"])
+    base = _ping_mediana("agente-4g", 20)
+    res = {}
+    for cola in ("pfifo", "fq_codel"):
+        aplicar("4g", ["--perdida", "0", "--cola", cola])
+        bucle = ("fin=$(( $(date +%s) + 15 )); for i in 1 2 3 4; do ( while [ $(date +%s) -lt $fin ]; do "
+                 "curl -s --http1.1 --cacert /certs/ca.crt -o /dev/null --max-time 15 https://tienda.g2.lab/estatico/5MB.bin; "
+                 "done ) & done; wait")
+        p = en_fondo("agente-4g", bucle, carpeta / f"demo-descargas-{cola}.txt")
+        time.sleep(3)
+        res[cola] = _ping_mediana("agente-4g", 50)
+        res[f"backlog_{cola}"] = ejecutar("isp-4g", "tc -s qdisc show | grep -m1 -A3 ' 10: ' | grep -o 'backlog [^r]*'")[1]
+        esperar(p, timeout=40)
+    aplicar("4g", [])
+    return res["pfifo"], res["fq_codel"], [f"ping sin carga: {base:.1f} ms", f"pfifo: {res['pfifo']:.1f} ms ({res['pfifo'] / base:.1f}×), {res['backlog_pfifo']}",
+                                           f"fq_codel: {res['fq_codel']:.1f} ms ({res['fq_codel'] / base:.1f}×), {res['backlog_fq_codel']}"]
+
+
+def demo_red(carpeta):
+    aplicar("fibra", ["--puertos", "20000-20099"])
+    (carpeta / "sockets.py").write_text(E3_SOCKETS, encoding="utf-8")
+    r = subprocess.run(["docker", "run", "--rm", "--network", f"container:{id_contenedor('agente-fibra')}",
+                        "--ulimit", "nofile=4096:4096", "-v", f"{carpeta}:/e3", "python:3.12-alpine",
+                        "python", "/e3/sockets.py", "130", "10.30.0.80", "8081", "1", "8"], capture_output=True, text=True)
+    m = re.search(r"\{.*\}", r.stdout)
+    d = json.loads(m.group(0)) if m else {"establecidas": float("nan"), "sin_respuesta": float("nan")}
+    ct = ejecutar("isp-fibra", "conntrack -C")[1]
+    aplicar("fibra", ["--puertos", "20000-20099"])   # vacía conntrack: las 130 cerradas quedan en TIME_WAIT 120 s
+    _, o = ejecutar("agente-fibra", "chaski probe --proto h2 --conexion reutilizar --repetir 130 "
+                                    f"--csv /resultados/demo/{carpeta.name}/red-h2.csv", timeout=120)
+    filas = (carpeta / "red-h2.csv").read_text(encoding="utf-8").splitlines()[1:] if (carpeta / "red-h2.csv").exists() else []
+    ok = sum(1 for f in filas if f.split(",")[-2] == "200")
+    aplicar("fibra", [])
+    return d["establecidas"], ok, [f"130 conexiones con 100 puertos: {d['establecidas']} establecidas, {d['sin_respuesta']} SYN sin respuesta",
+                                   f"conntrack -C en isp-fibra: {ct}", f"130 peticiones por 1 conexión H2: {ok} correctas"]
+
+
+def demo_transporte(carpeta):
+    aplicar("mala", ["--perdida", "3"])
+    v = {}
+    try:
+        for cc in ("cubic", "bbr"):
+            fijar_cc(cc)
+            _, o = ejecutar("agente-mala", "curl -s --http1.1 --cacert /certs/ca.crt -r 0-1048575 -o /dev/null --max-time 90 "
+                                           f"-w '%{{size_download}} %{{time_appconnect}} %{{time_total}}' https://tienda.g2.lab/estatico/5MB.bin", timeout=120)
+            b, tls, tot = (float(x) for x in o.split())
+            v[cc] = b * 8 / (tot - tls) / 1e6
+    finally:
+        fijar_cc("cubic")
+        aplicar("mala", [])
+    return v["cubic"], v["bbr"], [f"1 MiB con 3 % de pérdida: CUBIC {v['cubic']:.2f} Mbit/s, BBR {v['bbr']:.2f} Mbit/s ({v['bbr'] / v['cubic']:.1f}×)",
+                                  "Mathis (CUBIC): 0,41 Mbit/s"]
+
+
+def demo_seguridad(carpeta):
+    aplicar("mala", ["--perdida", "0"])
+    t = {}
+    try:
+        for nombre, proto, extra, n in (("h2", "h2", "", 3), ("h3", "h3", "", 3), ("reut", "h2", "--conexion reutilizar", 4)):
+            ejecutar("agente-mala", f"chaski probe --proto {proto} {extra} --repetir {n} --csv /resultados/demo/{carpeta.name}/seg-{nombre}.csv", timeout=60)
+            filas = (carpeta / f"seg-{nombre}.csv").read_text(encoding="utf-8").splitlines()[1:]
+            if nombre == "reut":
+                filas = filas[1:]
+            t[nombre] = _mediana([float(f.split(",")[8]) for f in filas if f.split(",")[9] == "200"])
+    finally:
+        aplicar("mala", [])
+    return t["h2"], t["h3"], [f"H2 en frío: {t['h2']:.0f} ms ({t['h2'] / 200:.2f} RTT)", f"H3 en frío: {t['h3']:.0f} ms ({t['h3'] / 200:.2f} RTT)",
+                              f"H2 reutilizada: {t['reut']:.0f} ms ({t['reut'] / 200:.2f} RTT)"]
+
+
+def demo_aplicacion(carpeta):
+    caps = sorted((RAIZ / "resultados" / "e8").glob("20*/capacidad.txt"))
+    C = int(re.search(r"(\d+)", caps[-1].read_text()).group(1)) if caps else 250
+    conf = RAIZ / "edge" / "nginx.conf"
+    texto = conf.read_text(encoding="utf-8")
+    conf.write_text(re.sub(r"(zone=demo:1m\s+rate=)\d+r/s", rf"\g<1>{int(0.9 * C)}r/s", texto), encoding="utf-8")
+    ejecutar("edge", "nginx -s reload")
+    time.sleep(2)
+    v, lineas = {}, [f"capacidad C = {C} pet/s (E8); pico de {3 * C} pet/s durante 10 s; límite {int(0.9 * C)} r/s"]
+    for nombre, ruta in (("sin", "/api/buscar"), ("con", "/demo-limitada/api/buscar")):
+        esc = escenario(carpeta, f"pico-{nombre}", url="https://tienda.g2.lab", proto="h2", conexion="reutilizar", perfil="fibra",
+                        max_en_vuelo=20000, timeout="10s", rutas=[ruta],
+                        carga=dict(tipo="pico", base=int(0.5 * C), max=3 * C, inicio="3s", duracion_pico="10s", duracion="15s"),
+                        salida=f"/resultados/demo/{carpeta.name}/pico-{nombre}")
+        ejecutar("agente-fibra", f"chaski run --escenario {esc}", timeout=120)
+        n, p99, err = resumen_run(carpeta / f"pico-{nombre}.csv")
+        f429 = sum(1 for l in (carpeta / f"pico-{nombre}.csv").read_text(encoding="utf-8").splitlines()[1:] if l.split(",")[6] == "429")
+        v[nombre] = p99
+        lineas.append(f"{'sin' if nombre == 'sin' else 'con'} límite: p99 atendidos {p99:.0f} ms, errores {err:.1f} % (429: {100 * f429 / max(n, 1):.1f} %)")
+        time.sleep(5)
+    return v["sin"], v["con"], lineas
+
+
+def cmd_demo(a):
+    if a.capa == "restaurar":
+        restaurar_perfiles()
+        fijar_cc("cubic")
+        subprocess.run(["docker", "unpause", id_contenedor("edge")], capture_output=True)
+        print(json.dumps({"ok": True, "mensaje": "perfiles, algoritmo de congestión y edge restaurados"}, ensure_ascii=False))
+        return
+    carpeta = RAIZ / "resultados" / "demo" / ahora()
+    carpeta.mkdir(parents=True)
+    t0 = time.time()
+    funcion = {"enlace": demo_enlace, "red": demo_red, "transporte": demo_transporte,
+               "seguridad": demo_seguridad, "aplicacion": demo_aplicacion}[a.capa]
+    try:
+        antes, despues, lineas = funcion(carpeta)
+        ok = True
+    except Exception as e:                      # el menú muestra el error y ofrece el resultado grabado
+        antes, despues, lineas, ok = float("nan"), float("nan"), [f"error: {e}"], False
+        restaurar_perfiles()
+    res = {**DEMO_INFO[a.capa], "capa": a.capa, "ok": ok, "valor_antes": antes, "valor_despues": despues, "detalle": lineas,
+           "fecha": datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "duracion_s": round(time.time() - t0, 1),
+           "carpeta": str(carpeta.relative_to(RAIZ))}
+    texto = json.dumps(res, ensure_ascii=False, indent=1)
+    (carpeta / f"{a.capa}.json").write_text(texto, encoding="utf-8")
+    if ok:
+        (RAIZ / "resultados" / "demo" / f"{a.capa}-ultimo.json").write_text(texto, encoding="utf-8")
+    print(texto)
+
+
 def main():
     for flujo in (sys.stdout, sys.stderr):          # consolas de Windows en cp1252: que ✓ y las tildes no rompan
         flujo.reconfigure(encoding="utf-8", errors="replace")
@@ -974,6 +1143,9 @@ def main():
     e3.set_defaults(func=cmd_e3)
     sub.add_parser("e8", help="pico ×3, límite de tasa (429) y balanceo").set_defaults(func=cmd_e8)
     sub.add_parser("e9", help="coordinated omission: wrk frente a CHASKI").set_defaults(func=cmd_e9)
+    dm = sub.add_parser("demo", help="versión corta (≤ 60 s) de una capa, para el menú de F13")
+    dm.add_argument("capa", choices=[*DEMO_INFO, "restaurar"])
+    dm.set_defaults(func=cmd_demo)
 
     a = p.parse_args()
     a.func(a)

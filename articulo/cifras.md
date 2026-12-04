@@ -1,0 +1,20 @@
+# Cifra → archivo (cada número del artículo y de dónde sale)
+
+Regla del proyecto: ninguna cifra sin origen. Si una cifra no está aquí, no va en el artículo.
+
+| Sección | Cifra | Archivo de origen |
+|---|---|---|
+| Arquitectura | nginx 1.31.10; kernel 6.18 (WSL2) | `resultados/f00/` y `resultados/e5/2026-12-03_22-26-42/entorno.json` |
+| Arquitectura | quic-go v0.59.0 | `chaski/go.mod` |
+| Tabla de perfiles | RTT 10,47 / 60,46 / 200,49 ms | `resultados/f03/tabla.md` |
+| Tabla de perfiles | pérdida ping 0 / 0,90 / 5,90 %; esperado 1,00 y 5,91 % | `resultados/f03/tabla.md` |
+| Tabla de perfiles | bajada 95,21 / 19,08 / 1,89; subida 47,54 / 4,71 / 0,94 Mbit/s | `resultados/f03/tabla.md` |
+| E0 | 21 de 21 comprobaciones | `resultados/e0/checklist.md` |
+| E6 | 804,5 / 622,4 / 201,0 ms en mala; 4,02 / 3,11 / 1,01 RTT; 4,40 RTT en fibra | `resultados/e6/2026-11-30_03-55-43/resumen.md` |
+| E6 | ClientHello → ServerHello 200,9 ms; QUIC Initial → Handshake 200,7 ms | `resultados/e6/2026-11-30_03-55-43/evidencia-handshake.txt` |
+| E6 | QUIC en fibra 12,4 ms (pred. 8–12) | `resultados/e6/2026-11-30_03-55-43/resumen.md` |
+| E5 | Mathis 0,41 Mbit/s | cálculo en `experimentos/e5/ficha.md` |
+| E5 | 1,87 / 1,82 / 0,38 / 1,79 Mbit/s e IC 95 % | `resultados/e5/2026-12-03_22-26-42/resumen.md` |
+| E5 | 19 % y 89 % del nominal; BBR/CUBIC = 4,7× | `resultados/e5/2026-12-03_22-26-42/resumen.md` |
+| E5 | ≈ 110 retransmisiones por descarga; cwnd 6–8 (CUBIC 3 %) | `resultados/e5/2026-12-03_22-26-42/resumen.md` y `ss-p3-*.txt` (cálculo en `experimentos/e5/ficha.md`) |
+| E5 | RTT de `ss` hasta ≈ 5,3 s con CUBIC sin pérdida | `resultados/e5/2026-12-03_22-26-42/ss-p0-cubic-r*.txt` |

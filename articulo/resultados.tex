@@ -1,0 +1,49 @@
+% Resultados preliminares. Cada cifra tiene su archivo de origen en articulo/cifras.md.
+
+\subsection{E0: verificación funcional}
+La lista de verificación automática (\texttt{python lab.py e0}) pasó \textbf{21 de 21} comprobaciones: resolución DNS, apertura TCP, TLS~1.3 con la CA del laboratorio, ALPN \texttt{h2}, HTTP/1.1, HTTP/2 y HTTP/3, anuncio \texttt{Alt-Svc}, redirección 80$\rightarrow$443, balanceo 10/10/10 entre los tres backends, escritura en PostgreSQL, traducción NAT, rutas por cada router, RTT de los tres perfiles dentro de $\pm20\,\%$, y Prometheus y Grafana activos.
+
+\subsection{E6: costo de los handshakes (presentación y transporte)}
+\textbf{Predicción.} Cada ida y vuelta cuesta 1 RTT. Una petición pequeña en frío con HTTP/1.1 o HTTP/2 necesita DNS + TCP + TLS~1.3 + petición = 4 RTT; con HTTP/3, QUIC junta el handshake de transporte y el de TLS (RFC~9001), así que son 3 RTT; con la conexión reutilizada, 1 RTT~\cite{rfc8446,rfc9000}.
+
+\textbf{Medición.} Con 30 repeticiones por caso y pérdida 0\,\%, los 15 totales cayeron dentro de $\pm20\,\%$ de la predicción (Fig.~\ref{fig:e6}). En la red mala (RTT 200~ms), las medianas fueron \num{804.5}~ms (H1 en frío), \num{622.4}~ms (H3 en frío) y \num{201.0}~ms (H2 reutilizada), es decir \num{4.02}, \num{3.11} y \num{1.01} RTT. En el pcap, el intervalo ClientHello$\rightarrow$ServerHello fue \num{200.9}~ms y el de QUIC Initial$\rightarrow$Handshake, \num{200.7}~ms. Con RTT bajo la regla se cumple peor (\num{4.40} RTT en fibra): sobran unos 4~ms de CPU por las operaciones criptográficas. Un componente quedó fuera de su rango: el handshake QUIC en fibra (\num{12.4}~ms frente a 8--12~ms); no se midió su causa.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{e6-capas.pdf}
+\caption{E6: tiempo por capa de una petición pequeña (suma de las medianas por componente, 30 repeticiones). La raya discontinua es la predicción $n\cdot$RTT.}
+\label{fig:e6}
+\end{figure*}
+
+\subsection{E5: pérdida y control de congestión (transporte)}
+\textbf{Predicción.} Con la fórmula de Mathis~\cite{mathis1997}, $\text{throughput} \approx \frac{MSS}{RTT}\cdot\frac{1{,}22}{\sqrt{p}}$, con MSS = 1460~B, RTT = 0,2~s y $p = 0{,}03$, un flujo CUBIC aprovecharía $\approx 0{,}41$~Mbit/s, el 21\,\% de los 2~Mbit/s del enlace. BBR, que no usa la pérdida como señal de congestión, debería quedar cerca del nominal.
+
+\textbf{Medición.} Descarga de 5~MiB por HTTP/1.1 desde la red mala, 5 repeticiones intercaladas por caso, cambiando solo el algoritmo del emisor (el edge). Los cuatro casos cayeron dentro del rango predicho (Tabla~\ref{tab:e5}). Con 3\,\% de pérdida, CUBIC obtuvo \num{0.38}~Mbit/s (19\,\% del nominal, $-7\,\%$ respecto a Mathis) y su ventana de congestión se mantuvo en 6--8 segmentos; BBR obtuvo \num{1.79}~Mbit/s (89\,\%), \num{4.7} veces más, con el mismo número de retransmisiones ($\approx 110$ por descarga, el 3\,\% de los segmentos). Sin pérdida, CUBIC llenó la cola \texttt{pfifo} del router: el RTT medido por \texttt{ss} subió de 200~ms a $\approx 5{,}3$~s (Fig.~\ref{fig:e5}), un primer aviso del \emph{bufferbloat} que se estudia en E2.
+
+\begin{table}[t]
+\centering
+\caption{E5: descarga de 5~MiB en la red mala (mediana de 5 repeticiones e IC~95\,\% por bootstrap).}
+\label{tab:e5}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Caso & Mbit/s (IC 95\,\%) & \% nominal & Predicción \\
+\midrule
+0\,\%, CUBIC & \num{1.87} (\num{1.87}--\num{1.87}) & 94 & 1,80--1,95 \\
+0\,\%, BBR & \num{1.82} (\num{1.82}--\num{1.82}) & 91 & 1,80--1,95 \\
+3\,\%, CUBIC & \num{0.38} (\num{0.33}--\num{0.44}) & 19 & 0,29--0,55 \\
+3\,\%, BBR & \num{1.79} (\num{1.75}--\num{1.83}) & 89 & 1,50--1,90 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{e5-cwnd.pdf}
+\caption{E5: arriba, ventana de congestión del edge con 3\,\% de pérdida (CUBIC frente a BBR); abajo, RTT suavizado de los cuatro casos (escala logarítmica).}
+\label{fig:e5}
+\end{figure}
+
+%%E2%%
+
+%%E7%%

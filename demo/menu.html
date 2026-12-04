@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CHASKI — Profesor, elija la capa</title>
+<style>
+  :root { --tinta:#111; --fondo:#fafaf7; --borde:#222; --suave:#e9e7df; --acento:#0b5cad; --malo:#b3261e; --bueno:#1d6b2f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--fondo); color:var(--tinta); font-size:22px; }
+  header { padding:18px 32px; border-bottom:3px solid var(--borde); display:flex; align-items:baseline; gap:24px; }
+  header h1 { margin:0; font-size:34px; }
+  header span { font-size:20px; }
+  header a { margin-left:auto; font-size:18px; color:var(--acento); }
+  nav { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; padding:18px 32px; }
+  nav button { font-size:22px; padding:18px 8px; border:3px solid var(--borde); background:#fff; cursor:pointer; border-radius:6px; font-weight:600; }
+  nav button.activa { background:var(--tinta); color:#fff; }
+  nav button.restaurar { border-style:dashed; font-weight:400; }
+  main { padding:0 32px 32px; display:grid; grid-template-columns:1.1fr 1fr; gap:24px; }
+  section { border:2px solid var(--borde); border-radius:6px; padding:18px 22px; background:#fff; }
+  h2 { margin:0 0 10px; font-size:28px; }
+  h3 { margin:14px 0 4px; font-size:18px; text-transform:uppercase; letter-spacing:.06em; color:#444; }
+  .pred { font-size:24px; border-left:6px solid var(--acento); padding-left:12px; }
+  .acciones { display:flex; gap:12px; margin-top:16px; }
+  .acciones button { font-size:22px; padding:12px 22px; border:3px solid var(--borde); border-radius:6px; cursor:pointer; background:var(--acento); color:#fff; font-weight:600; }
+  .acciones button.sec { background:#fff; color:var(--tinta); }
+  .acciones button:disabled { opacity:.5; cursor:wait; }
+  .grabado { display:none; background:#fff3c4; border:2px solid #8a6d00; padding:6px 12px; font-weight:700; margin-bottom:10px; }
+  .estado { font-size:20px; min-height:28px; margin-top:8px; }
+  .barras { display:grid; grid-template-columns:auto 1fr auto; gap:10px 14px; align-items:center; margin:12px 0; }
+  .barra { height:38px; background:var(--suave); position:relative; border:2px solid var(--borde); }
+  .barra div { height:100%; }
+  .antes .barra div { background:var(--malo); }
+  .despues .barra div { background:var(--bueno); background-image:repeating-linear-gradient(45deg,transparent 0 8px,rgba(255,255,255,.35) 8px 16px); }
+  .num { font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; }
+  ul { margin:6px 0; padding-left:22px; }
+  code { font-size:19px; background:var(--suave); padding:1px 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CHASKI — Profesor, elija la capa</h1>
+  <span>Grupo G2 · Redes y Comunicaciones</span>
+  <a href="http://127.0.0.1:3000/d/chaski-radiografia?kiosk" target="_blank">Grafana en vivo ↗</a>
+</header>
+<nav id="capas">
+  <button data-capa="enlace">Enlace</button>
+  <button data-capa="red">Red</button>
+  <button data-capa="transporte">Transporte</button>
+  <button data-capa="seguridad">Presentación / Seguridad</button>
+  <button data-capa="aplicacion">Aplicación</button>
+  <button data-capa="restaurar" class="restaurar">Restaurar todo</button>
+</nav>
+<main>
+  <section>
+    <h2 id="titulo">Elija una capa</h2>
+    <h3>Pregunta</h3><p id="pregunta">—</p>
+    <h3>Predicción (antes de medir)</h3><p id="prediccion" class="pred">—</p>
+    <div class="acciones">
+      <button id="provocar" disabled>Provocar y medir</button>
+      <button id="ver-grabado" class="sec" disabled>Ver resultado grabado</button>
+    </div>
+    <div class="estado" id="estado"></div>
+  </section>
+  <section>
+    <div class="grabado" id="aviso-grabado"></div>
+    <h2>Medición</h2>
+    <div class="barras">
+      <span id="et-antes">antes</span><div class="barra antes"><div id="b-antes" style="width:0"></div></div><span class="num" id="n-antes">—</span>
+      <span id="et-despues">después</span><div class="barra despues"><div id="b-despues" style="width:0"></div></div><span class="num" id="n-despues">—</span>
+    </div>
+    <ul id="detalle"></ul>
+    <h3>Evidencia</h3><ul id="evidencia"></ul>
+    <h3>Estándar</h3><p id="rfc">—</p>
+    <h3>Mitigación</h3><p id="mitigacion">—</p>
+  </section>
+</main>
+<script>
+let info = {}, capa = null, reloj = null;
+const $ = id => document.getElementById(id);
+fetch("/api/info").then(r => r.json()).then(d => { info = d; });
+
+function elegir(c) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("activa", b.dataset.capa === c));
+  if (c === "restaurar") { correr("restaurar"); return; }
+  capa = c;
+  const i = info[c] || {};
+  $("titulo").textContent = i.titulo || c;
+  $("pregunta").textContent = i.pregunta || "—";
+  $("prediccion").textContent = i.prediccion || "—";
+  $("provocar").disabled = false; $("ver-grabado").disabled = false;
+  pintar(null);
+}
+
+function fmt(v, u) { return (v === null || v === undefined || Number.isNaN(v)) ? "—" : (Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2)).replace(".", ",") + (u ? " " + u : ""); }
+
+function pintar(r, grabado) {
+  $("aviso-grabado").style.display = grabado ? "block" : "none";
+  if (grabado && r) $("aviso-grabado").textContent = "Resultado grabado el " + r.fecha + " (no es de ahora)";
+  const i = (r && r.titulo) ? r : (info[capa] || {});
+  $("et-antes").textContent = i.antes || "antes"; $("et-despues").textContent = i.despues || "después";
+  const a = r ? r.valor_antes : null, d = r ? r.valor_despues : null, m = Math.max(a || 0, d || 0) || 1;
+  $("b-antes").style.width = (100 * (a || 0) / m) + "%"; $("b-despues").style.width = (100 * (d || 0) / m) + "%";
+  $("n-antes").textContent = fmt(a, i.unidad); $("n-despues").textContent = fmt(d, i.unidad);
+  $("detalle").innerHTML = ""; (r ? r.detalle : []).forEach(t => { const li = document.createElement("li"); li.textContent = t; $("detalle").appendChild(li); });
+  $("evidencia").innerHTML = ""; (i.evidencia || []).forEach(t => { const li = document.createElement("li"); const c = document.createElement("code"); c.textContent = t; li.appendChild(c); $("evidencia").appendChild(li); });
+  $("rfc").textContent = i.rfc || "—"; $("mitigacion").textContent = i.mitigacion || "—";
+}
+
+async function correr(c) {
+  const t0 = Date.now();
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  reloj = setInterval(() => { $("estado").textContent = "Ejecutando en el laboratorio… " + Math.round((Date.now() - t0) / 1000) + " s"; }, 500);
+  let r;
+  try { r = await (await fetch("/api/ejecutar?capa=" + c, { method: "POST" })).json(); }
+  catch (e) { r = { ok: false, detalle: [String(e)] }; }
+  clearInterval(reloj);
+  document.querySelectorAll("nav button").forEach(b => b.disabled = false);
+  $("provocar").disabled = !capa; $("ver-grabado").disabled = !capa;
+  const s = Math.round((Date.now() - t0) / 1000);
+  if (c === "restaurar") { $("estado").textContent = (r.ok ? "Restaurado: " + r.mensaje : "Falló la restauración") + " (" + s + " s)"; return; }
+  if (r.ok) { $("estado").textContent = "Medido ahora en " + s + " s."; pintar(r, false); }
+  else {
+    $("estado").textContent = "El laboratorio no respondió: se muestra el resultado grabado.";
+    const g = await (await fetch("/api/grabado?capa=" + c)).json();
+    pintar(g.ok ? g : r, g.ok);
+  }
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => elegir(b.dataset.capa));
+$("provocar").onclick = () => correr(capa);
+$("ver-grabado").onclick = async () => { const g = await (await fetch("/api/grabado?capa=" + capa)).json(); pintar(g.ok ? g : null, g.ok); if (!g.ok) $("estado").textContent = "Todavía no hay resultado grabado de esta capa."; };
+</script>
+</body>
+</html>
