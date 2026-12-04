@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="CHASKI: cuando una web se pone lenta, ¿se cae el servidor o se cae el camino?">
+  <defs>
+    <pattern id="tocapu" width="18" height="18" patternUnits="userSpaceOnUse">
+      <rect width="18" height="18" fill="#232D4D"/>
+      <path d="M0 9h4.5V4.5h9v9H9v4.5" fill="none" stroke="#EEF1F3" stroke-width="1.6" opacity=".45"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="360" fill="#19213A"/>
+  <rect y="342" width="1280" height="18" fill="url(#tocapu)"/>
+
+  <!-- marca -->
+  <g transform="translate(72 70)">
+    <rect x="0" y="0" width="54" height="54" rx="5" fill="none" stroke="#B0103A" stroke-width="4.5"/>
+    <path d="M10 27h12l6-12 6 24 6-12h6" fill="none" stroke="#EEF1F3" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <text x="146" y="112" fill="#EEF1F3" font-family="Bahnschrift, 'DIN Alternate', 'Arial Narrow', 'Segoe UI', sans-serif" font-size="58" font-weight="700" letter-spacing="3">CHASKI</text>
+  <text x="74" y="170" fill="#EEF1F3" font-family="Bahnschrift, 'DIN Alternate', 'Arial Narrow', 'Segoe UI', sans-serif" font-size="31" font-weight="600">Cuando una web se pone lenta,</text>
+  <text x="74" y="210" fill="#EEF1F3" font-family="Bahnschrift, 'DIN Alternate', 'Arial Narrow', 'Segoe UI', sans-serif" font-size="31" font-weight="600">¿se cae el servidor… o se cae el camino?</text>
+  <text x="74" y="252" fill="#AEB6C6" font-family="'Segoe UI', system-ui, sans-serif" font-size="18">Generador de tráfico web y laboratorio de red</text>
+  <text x="74" y="280" fill="#AEB6C6" font-family="'Segoe UI', system-ui, sans-serif" font-size="18">Grupo G2 · Redes y Comunicaciones · UNMSM 2026-II</text>
+
+  <!-- el camino con sus cinco paradas -->
+  <path d="M690 300 C 715 272, 730 262, 752 262 S 820 284, 858 282 S 925 262, 960 250 S 1030 200, 1062 196 S 1130 186, 1158 190 S 1196 204, 1222 214" fill="none" stroke="url(#tocapu)" stroke-width="20" stroke-linecap="round"/>
+  <path d="M690 300 C 715 272, 730 262, 752 262 S 820 284, 858 282 S 925 262, 960 250 S 1030 200, 1062 196 S 1130 186, 1158 190 S 1196 204, 1222 214" fill="none" stroke="#EEF1F3" stroke-width="2" stroke-dasharray="9 11" opacity=".7"/>
+  <g font-family="Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif" font-size="20" font-weight="700" text-anchor="middle">
+    <circle cx="752" cy="262" r="22" fill="#19213A" stroke="#D99A0B" stroke-width="4"/><text x="752" y="269" fill="#D99A0B">1</text>
+    <circle cx="858" cy="282" r="22" fill="#19213A" stroke="#4FA36C" stroke-width="4"/><text x="858" y="289" fill="#4FA36C">2</text>
+    <circle cx="960" cy="250" r="22" fill="#19213A" stroke="#5C86D6" stroke-width="4"/><text x="960" y="257" fill="#5C86D6">3</text>
+    <circle cx="1062" cy="196" r="22" fill="#19213A" stroke="#A574D1" stroke-width="4"/><text x="1062" y="203" fill="#A574D1">4</text>
+    <circle cx="1158" cy="190" r="22" fill="#19213A" stroke="#E0476E" stroke-width="4"/><text x="1158" y="197" fill="#E0476E">5</text>
+  </g>
+  <g font-family="'Segoe UI', system-ui, sans-serif" font-size="14" fill="#AEB6C6" text-anchor="middle">
+    <text x="752" y="232">enlace</text><text x="858" y="324">red</text><text x="960" y="220">transporte</text>
+    <text x="1062" y="166">seguridad</text><text x="1158" y="160">aplicación</text>
+  </g>
+</svg>

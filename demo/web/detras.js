@@ -344,7 +344,7 @@
       const nombre = S.p.fases.find((p) => p.id === f.id)?.nombre || f.id;
       s += `<rect x="${x0}" y="${M.a}" width="${x1 - x0}" height="${H - M.a - M.b}" fill="${f.problema ? C.rojo : C.verde}" opacity=".07"/>
             <line x1="${x0}" y1="${M.a - 6}" x2="${x0}" y2="${H - M.b}" stroke="${C.suave}" stroke-dasharray="3 3" opacity=".6"/>
-            <text x="${x0 + 6}" y="${M.a - 12}" class="g-fase" fill="${f.problema ? C.rojo : C.verde}">${i + 1}. ${esc(nombre)}</text>`;
+            <text x="${x0 + 6}" y="${M.a - 12}" class="g-fase" fill="${f.problema ? C.rojo : C.verde}">${x1 - x0 > nombre.length * 7.5 + 24 ? `${i + 1}. ${esc(nombre)}` : i + 1}</text>`;
     });
     // ejes
     const paso = ymax / 4;
@@ -363,7 +363,7 @@
   function referencia(r, y, ymax) {
     if (!r || r.y > ymax) return "";
     return `<line x1="${M.i}" y1="${y(r.y)}" x2="${W - M.d}" y2="${y(r.y)}" stroke="${C.tinta}" stroke-width="1.5" stroke-dasharray="7 5"/>
-            <text x="${W - M.d - 4}" y="${y(r.y) - 7}" text-anchor="end" class="g-ref">${esc(r.texto)}</text>`;
+            <text x="${M.i + 8}" y="${y(r.y) - 7}" class="g-ref">${esc(r.texto)}</text>`;
   }
 
   function colorFase(d) { return d.fase === "base" ? C.tinta : d.problema ? C.rojo : C.verde; }
@@ -447,7 +447,7 @@
     const marcas = Object.entries(COLOR_PAQ).map(([k, c]) => `<marker id="flecha-${k.replace(/[^A-Za-z]/g, "")}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join("");
     const fase = S.fases[S.fases.length - 1];
     const titulo = fase ? `${S.p.fases.find((f) => f.id === fase.id)?.nombre || ""}: visita ${S.numVisita || 1}` : "Esperando paquetes…";
-    s += `<text x="${WE - 10}" y="22" text-anchor="end" class="g-fase" fill="${S.color}">${esc(titulo)}</text>`;
+    s += `<text x="${(xa + xb) / 2}" y="22" text-anchor="middle" class="g-fase" fill="${S.color}">${esc(titulo)}</text>`;
     // resultados por visita (de los CSV de chaski)
     const vis = S.visitas.map((v) => `<span class="d-visita" data-problema="${v.fase === "h2"}">${esc(S.p.fases.find((f) => f.id === v.fase)?.nombre || "")}: <b>${num.format(Math.round(v.y))} ms</b> ≈ ${num.format(Math.round(v.y / 20) / 10)} viajes</span>`).join("");
     return `<svg viewBox="0 0 ${WE} ${HE}" role="img" aria-label="Paquetes de la visita actual"><defs>${marcas}</defs>${s}</svg>

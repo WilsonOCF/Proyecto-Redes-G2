@@ -334,7 +334,9 @@
     info = d;
     const [h, m] = location.hash.slice(1).split("/");   // p. ej. /#seguridad o /#red/solucion (útil para ensayar)
     if (h === "resumen") verVista("resumen");
-    else if (CAPAS.some((c) => c.id === h)) elegir(h).then(() => m && cambiarModo(m));
+    else if (CAPAS.some((c) => c.id === h)) elegir(h).then(async () => {
+      if (m === "repetir") { await revisarGrabacion(h); repetir(); } else if (m) cambiarModo(m);
+    });
     else if (actual) elegir(actual.id);
   })
     .catch(() => { $("leccion-vacia").innerHTML = "<p>No hay conexión con el laboratorio. Abre esta página con <code>python demo/menu.py</code>.</p>"; });
