@@ -12,7 +12,7 @@
 | F05 | CHASKI HTTP/3 + página de 31 objetos | hecho | 30/11/2026 |
 | F06 | Agentes + control + Prometheus + Grafana | hecho | 30/11/2026 |
 | F07 | lab.py + capturas + E0 + E6 | hecho | 30/11/2026 |
-| F08 | E5 + E2 | pendiente | |
+| F08 | E5 + E2 | hecho (E2 pfifo bajo lo predicho) | 03/12/2026 |
 | F09 | E7 + análisis | pendiente | |
 | F10 | Avance del artículo + repaso (HITO 04/12) | pendiente | |
 | F11 | E4 + E3 | pendiente | |
@@ -123,3 +123,9 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - Pcap (mala): ClientHello → ServerHello 200,9 / 200,6 / 200,7 ms; QUIC Initial → Handshake 200,7 ms. Anexo con 3 %: mediana 805 (H2) y 622 (H3); 23 % y 13 % de reps > 1 s (predicho ≈ 20 %).
 - Sin demostrar: por qué H3 suma ≈ 18 ms en el 1.er byte (hipótesis: cifrado en espacio de usuario); falta que el humano abra el pcap en Wireshark y guarde 2 capturas de pantalla; no se midió caché DNS por separado.
 - Reverificación (30/11): `lab.py capturar` genera pcap; tshark con el keylog descifra 3 respuestas HTTP/2 y 3 HTTP/3 con estado 200 en el pcap de E6; `go vet` + `go test -race` ok; perfiles restaurados (6 netem). **No se cumple del todo:** QUIC en fibra 12,4 ms (predicho 8–12) sin explicación medida con paquetes; faltan las 2 capturas de pantalla del humano.
+
+### F08 (03/12/2026; predicciones en `experimentos/e5/ficha.md` y `e2/ficha.md`, commiteadas antes)
+- E5 (`resultados/e5/2026-12-03_22-26-42/`, 5 reps intercaladas): mala 3 % CUBIC 0,38 Mbit/s (19 %, Mathis 0,41) y BBR 1,79 (89 %) = 4,7×; 0 % CUBIC 1,87 y BBR 1,82. **Las 4 dentro del rango.** ≈ 110 retransmisiones por descarga en ambos. CUBIC 0 % llena la pfifo de mala: RTT `ss` ≈ 5,3 s. BBR: pico de arranque ≈ 620 ms (se escribió < 500).
+- E2 (`resultados/e2/2026-12-03_22-43-50/`, 4G con pérdida 0 %, 5 reps): ping 60,5 / **255,0** / 60,5 ms (sin carga / pfifo / fq_codel). **Predicción pfifo falló** (400–700 ms y ≥ 5×; medido 4,2×): backlog mediana 306, máx. 532, 0 descartes. fq_codel: 421–572 descartes CoDel, throughput 19,1 frente a 19,6 Mbit/s. CPU edge ≈ 0,5 %.
+- Hipótesis sin verificar (E2): descargas de 5 MiB cortas + HyStart → la cola no se llena. Cambio en el edge: `/healthz` en 8081 y servidor 8082 `backlog=8` (para E4), zona `demo` (F13).
+- Notas: BBR exige `modprobe tcp_bbr` tras cada arranque de WSL (`lab.py e5` lo hace). Análisis con `analisis/.venv` (pandas, scipy, matplotlib). `git push` da 403 (cuenta gh WilsonCF-TI, repo de WilsonOCF): commits solo locales.
