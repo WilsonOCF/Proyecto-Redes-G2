@@ -8,6 +8,9 @@ El enunciado pide «VMs comprimidas, si usó». **No usamos VMs:** todo el labor
 - Python 3.10 o superior (solo biblioteca estándar para `lab.py`).
 - Opcional: Wireshark (para abrir los pcap) y TShark.
 
+## Las imágenes comprimidas
+`python lab.py empaquetar` crea `entregables/imagenes/` con 14 archivos `.tar.gz`, ≈ 680 MB en total (03/12/2026). Las más grandes son grafana (199 MB), prometheus (123 MB) y postgres (115 MB). **No se suben a Git** (pesan demasiado; `.gitignore`): se entregan en USB o en una carpeta compartida, junto con el repositorio.
+
 ## Opción A: desde las imágenes comprimidas (sin Internet)
 ```powershell
 cd proyecto-g2

@@ -18,7 +18,7 @@
 | F11 | E4 + E3 | hecho (2 predicciones fallidas) | 03/12/2026 |
 | F12 | E8 + E1 + E9 | hecho E8 y E9; E1 lo hace el humano | 03/12/2026 |
 | F13 | Menú "Profesor, elija la capa" | hecho | 03/12/2026 |
-| F14 | Artículo final, tríptico, entregables, demo | pendiente | |
+| F14 | Artículo final, tríptico, entregables, demo | hecho (faltan tareas del humano) | 04/12/2026 |
 
 ## Hechos medidos del entorno
 
@@ -154,4 +154,10 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - `python demo/menu.py` (127.0.0.1:8765) + `python lab.py demo <capa>`. Criterio cumplido: 3 rondas × 5 botones = **15/15 ok** sin reiniciar; tiempos 43–46 / 13 / 30–33 / 7 / 53 s (enlace / red / transporte / seguridad / aplicación), todos ≤ 60 s. Tabla completa en `docs/explicaciones/F13.md`.
 - `demo restaurar` deja perfiles de fábrica, CUBIC y edge. Zona `demo` de nginx = 315 r/s (0,9·C de E8).
 - Pendiente humano: video de respaldo de cada botón y ensayos.
+
+### F14 (04/12/2026)
+- Artículo final `articulo/main.pdf` (6 págs.; E4, E3, E8, E9, discusión con tabla por capa, conclusiones; 5 RFC nuevos en la bibliografía). El avance del hito queda en `articulo/avance-0412.pdf`.
+- Tríptico `triptico/triptico.pdf` (HTML → PDF con Edge, `python triptico/imprimir.py`). Entregables a–f en `entregables/` y `diagramas/`; `lab.py empaquetar` → 14 imágenes, ≈ 680 MB (fuera de Git).
+- `docs/guion-final-1112.md`, `docs/preguntas-jurado.md` (40), `docs/checklist-1112.md`.
+- **Pendiente humano:** nombres en `main.tex` y en el tríptico; E1; verificar RFC y Mathis; capturas de Wireshark; probar el LEEME en otra laptop; ensayos y videos de respaldo.
 
