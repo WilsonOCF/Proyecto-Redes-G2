@@ -13,13 +13,13 @@
  "unidad": "Mbit/s",
  "capa": "transporte",
  "ok": true,
- "valor_antes": 0.37923122635203793,
- "valor_despues": 1.6842764671548736,
+ "valor_antes": 0.4325663812097048,
+ "valor_despues": 1.62671245229102,
  "detalle": [
-  "1 MiB con 3 % de pérdida: CUBIC 0.38 Mbit/s, BBR 1.68 Mbit/s (4.4×)",
+  "1 MiB con 3 % de pérdida: CUBIC 0.43 Mbit/s, BBR 1.63 Mbit/s (3.8×)",
   "Mathis (CUBIC): 0,41 Mbit/s"
  ],
- "fecha": "03/12/2026 23:52:44",
- "duracion_s": 32.9,
- "carpeta": "resultados\\demo\\2026-12-03_23-52-11"
+ "fecha": "03/12/2026 23:57:45",
+ "duracion_s": 30.5,
+ "carpeta": "resultados\\demo\\2026-12-03_23-57-14"
 }

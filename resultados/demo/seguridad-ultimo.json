@@ -13,14 +13,14 @@
  "unidad": "ms",
  "capa": "seguridad",
  "ok": true,
- "valor_antes": 805.232,
- "valor_despues": 622.844,
+ "valor_antes": 804.57,
+ "valor_despues": 621.811,
  "detalle": [
-  "H2 en frío: 805 ms (4.03 RTT)",
-  "H3 en frío: 623 ms (3.11 RTT)",
-  "H2 reutilizada: 201 ms (1.01 RTT)"
+  "H2 en frío: 805 ms (4.02 RTT)",
+  "H3 en frío: 622 ms (3.11 RTT)",
+  "H2 reutilizada: 201 ms (1.00 RTT)"
  ],
- "fecha": "03/12/2026 23:52:51",
+ "fecha": "03/12/2026 23:57:52",
  "duracion_s": 7.3,
- "carpeta": "resultados\\demo\\2026-12-03_23-52-44"
+ "carpeta": "resultados\\demo\\2026-12-03_23-57-45"
 }

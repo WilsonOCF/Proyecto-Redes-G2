@@ -17,7 +17,7 @@
 | F10 | Avance del artículo + repaso (HITO 04/12) | hecho (faltan nombres) | 03/12/2026 |
 | F11 | E4 + E3 | hecho (2 predicciones fallidas) | 03/12/2026 |
 | F12 | E8 + E1 + E9 | hecho E8 y E9; E1 lo hace el humano | 03/12/2026 |
-| F13 | Menú "Profesor, elija la capa" | pendiente | |
+| F13 | Menú "Profesor, elija la capa" | hecho | 03/12/2026 |
 | F14 | Artículo final, tríptico, entregables, demo | pendiente | |
 
 ## Hechos medidos del entorno
@@ -149,4 +149,9 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - E8 (`resultados/e8/2026-12-03_23-36-57/`): **C = 350** (predicho 250–300: falló). Pico ×3 sin límite: 69,8 % de errores en el pico (8580 HTTP 500 + 7355 timeouts), p99 9,9 s, 36,6 % de errores después; colapso (atiende < C). Con límite: 69,8 % de 429 (11,8 ms), p99 71 ms, 0 % 5xx. Balanceo: round_robin p99 8,6 s (31,6 % a app-3) frente a least_conn p99 61 ms (21,3 %). Apps ≈ 50 % CPU (su tope).
 - E9 (`resultados/e9/2026-12-03_23-47-32/`): CHASKI p99 0,92 s (cumple). wrk 4.2.0 p99 830 ms (predicho < 20 ms: **falló**, 1,1× y no ≥ 10×); wrk incoherente con Little (media 39,4 ms frente a ≈ 1,3 ms). Causa sin verificar. La demo no dirá «wrk miente».
 - E1: no ejecutado (necesita fibra y 4G reales del humano; script `experimentos/e1/medir_vps.py`, análisis `analisis/e1.py`). Sin verificar: origen de los HTTP 500 de E8.
+
+### F13 (03/12/2026)
+- `python demo/menu.py` (127.0.0.1:8765) + `python lab.py demo <capa>`. Criterio cumplido: 3 rondas × 5 botones = **15/15 ok** sin reiniciar; tiempos 43–46 / 13 / 30–33 / 7 / 53 s (enlace / red / transporte / seguridad / aplicación), todos ≤ 60 s. Tabla completa en `docs/explicaciones/F13.md`.
+- `demo restaurar` deja perfiles de fábrica, CUBIC y edge. Zona `demo` de nginx = 315 r/s (0,9·C de E8).
+- Pendiente humano: video de respaldo de cada botón y ensayos.
 

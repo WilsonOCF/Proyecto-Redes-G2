@@ -1,0 +1,25 @@
+{
+ "titulo": "Transporte: 3 % de pérdida, CUBIC frente a BBR (E5)",
+ "pregunta": "Con 3 % de pérdida en un enlace de 2 Mbit/s, ¿cuánto se aprovecha?",
+ "prediccion": "Mathis: (1460·8/0,2)·1,22/√0,03 ≈ 0,41 Mbit/s con CUBIC (≈ 20 %). BBR no frena por pérdida: cerca de 2 Mbit/s.",
+ "evidencia": [
+  "ss -tin en el edge (cwnd, retrans)",
+  "Wireshark: tcp.analysis.retransmission; Statistics → TCP Stream Graphs → Stevens"
+ ],
+ "rfc": "RFC 5681, RFC 9438 (CUBIC), RFC 6298 (RTO)",
+ "mitigacion": "Algoritmo de congestión del servidor: BBR",
+ "antes": "CUBIC",
+ "despues": "BBR",
+ "unidad": "Mbit/s",
+ "capa": "transporte",
+ "ok": true,
+ "valor_antes": 0.45111648346093336,
+ "valor_despues": 1.6330466688885497,
+ "detalle": [
+  "1 MiB con 3 % de pérdida: CUBIC 0.45 Mbit/s, BBR 1.63 Mbit/s (3.6×)",
+  "Mathis (CUBIC): 0,41 Mbit/s"
+ ],
+ "fecha": "03/12/2026 23:55:14",
+ "duracion_s": 29.8,
+ "carpeta": "resultados\\demo\\2026-12-03_23-54-44"
+}

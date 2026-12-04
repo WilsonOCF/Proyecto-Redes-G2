@@ -1,0 +1,26 @@
+{
+ "titulo": "Enlace: bufferbloat en el 4G (E2)",
+ "pregunta": "Si unas descargas llenan el enlace de 20 Mbit/s, ¿qué le pasa al ping de otro usuario?",
+ "prediccion": "Cola pfifo de 1000 paquetes a 20 Mbit/s ≈ 600 ms de espera → el ping sube de 60 ms a varios cientos. Con fq_codel vuelve cerca de 60 ms.",
+ "evidencia": [
+  "tc -s qdisc (backlog y descartes) en isp-4g",
+  "Wireshark: icmp  (columna frame.time_delta_displayed)"
+ ],
+ "rfc": "RFC 7567 (AQM), RFC 8289 (CoDel), RFC 8290 (FQ-CoDel)",
+ "mitigacion": "Cola fq_codel en el router del cuello de botella",
+ "antes": "ping con cola pfifo",
+ "despues": "ping con fq_codel",
+ "unidad": "ms",
+ "capa": "enlace",
+ "ok": true,
+ "valor_antes": 264.0,
+ "valor_despues": 60.4,
+ "detalle": [
+  "ping sin carga: 60.3 ms",
+  "pfifo: 264.0 ms (4.4×), backlog 585918b 387p",
+  "fq_codel: 60.4 ms (1.0×), backlog 9084b 6p"
+ ],
+ "fecha": "03/12/2026 23:54:30",
+ "duracion_s": 45.6,
+ "carpeta": "resultados\\demo\\2026-12-03_23-53-45"
+}
