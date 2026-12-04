@@ -1,0 +1,52 @@
+{
+  "fecha": "2026-12-03T23:18:02",
+  "comando": "python lab.py e4 --dur 180",
+  "kernel": [
+    "6.18.33.1-microsoft-standard-WSL2"
+  ],
+  "docker": [
+    "Docker version 29.5.3, build d1c06ef"
+  ],
+  "compose": [
+    "5.1.4"
+  ],
+  "nginx": [
+    "nginx version: nginx/1.31.10"
+  ],
+  "curl_bench": [
+    "curl 8.23.0 (x86_64-pc-linux-musl) libcurl/8.23.0 GnuTLS/3.8.14 zlib/1.3.2 brotli/1.2.1 zstd/1.6.0 libidn2/2.3.8 nghttp2/1.69.0 ngtcp2/1.22.1 nghttp3/1.13.1"
+  ],
+  "git": [
+    "7d659cb"
+  ],
+  "python": "3.12.10",
+  "cc_tcp": [
+    "cubic"
+  ],
+  "perfiles_tc": {
+    "fibra": [
+      "qdisc htb 1: dev core0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000",
+      "qdisc pfifo 10: dev core0 parent 1:10 limit 1000p",
+      "qdisc htb 1: dev usr0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000",
+      "qdisc pfifo 10: dev usr0 parent 1:10 limit 1000p",
+      "qdisc netem 80c5: dev ifb0 root refcnt 2 limit 20000 delay 5ms seed 5991218087690679913",
+      "qdisc netem 80c6: dev ifb1 root refcnt 2 limit 20000 delay 5ms seed 7229582608702120458"
+    ],
+    "4g": [
+      "qdisc htb 1: dev usr0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000",
+      "qdisc pfifo 10: dev usr0 parent 1:10 limit 1000p",
+      "qdisc htb 1: dev core0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000",
+      "qdisc pfifo 10: dev core0 parent 1:10 limit 1000p",
+      "qdisc netem 80c7: dev ifb0 root refcnt 2 limit 20000 delay 30ms loss 0.5% seed 2138048374136531978",
+      "qdisc netem 80c8: dev ifb1 root refcnt 2 limit 20000 delay 30ms loss 0.5% seed 12720316703763070229"
+    ],
+    "mala": [
+      "qdisc htb 1: dev core0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000",
+      "qdisc pfifo 10: dev core0 parent 1:10 limit 1000p",
+      "qdisc htb 1: dev usr0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000",
+      "qdisc pfifo 10: dev usr0 parent 1:10 limit 1000p",
+      "qdisc netem 80c9: dev ifb0 root refcnt 2 limit 20000 delay 100ms loss 3% seed 16592221791717776358",
+      "qdisc netem 80ca: dev ifb1 root refcnt 2 limit 20000 delay 100ms loss 3% seed 16005539395162283763"
+    ]
+  }
+}

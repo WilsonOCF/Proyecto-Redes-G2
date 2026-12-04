@@ -1,0 +1,5 @@
+filas=60000 planificadas=60000 enviadas=60000 ok=60000 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=0.71 p90=1.31 p99=1.54 p99.9=2.46 max=16.83 ms
+retraso del despachador (envío − plan): p99=1.215 max=14.647 ms
+salida: /resultados/e4/2026-12-03_23-18-02/e4a-reutilizar.csv y /resultados/e4/2026-12-03_23-18-02/e4a-reutilizar.json
+chaski run "e4a-reutilizar": 60000 peticiones en 1m0s (constante, h1, reutilizar)

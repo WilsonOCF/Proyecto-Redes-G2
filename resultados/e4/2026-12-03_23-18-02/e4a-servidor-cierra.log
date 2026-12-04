@@ -1,0 +1,5 @@
+filas=60000 planificadas=60000 enviadas=60000 ok=60000 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=0.95 p90=1.43 p99=1.81 p99.9=2.50 max=5.90 ms
+retraso del despachador (envío − plan): p99=1.255 max=4.081 ms
+salida: /resultados/e4/2026-12-03_23-18-02/e4a-servidor-cierra.csv y /resultados/e4/2026-12-03_23-18-02/e4a-servidor-cierra.json
+chaski run "e4a-servidor-cierra": 60000 peticiones en 1m0s (constante, h1, nueva)

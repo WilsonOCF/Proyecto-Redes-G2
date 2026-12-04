@@ -1,0 +1,16 @@
+nombre: e4a-servidor-cierra
+url: http://10.30.0.80:8081
+proto: h1
+perfil: bench
+max_en_vuelo: 5000
+timeout: 5s
+timeout_conexion: 5s
+rutas:
+  - { ruta: /healthz, peso: 1 }
+conexion: nueva
+cierre: servidor
+carga:
+  tipo: constante
+  tasa: 1000
+  duracion: 60s
+salida: /resultados/e4/2026-12-03_23-18-02/e4a-servidor-cierra

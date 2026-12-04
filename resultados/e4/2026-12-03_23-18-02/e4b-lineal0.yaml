@@ -1,0 +1,16 @@
+nombre: e4b-lineal0
+url: http://10.30.0.80:8082
+proto: h1
+perfil: bench
+conexion: nueva
+cierre: cliente
+max_en_vuelo: 5000
+timeout: 30s
+timeout_conexion: 30s
+rutas:
+  - { ruta: /healthz, peso: 1 }
+carga:
+  tipo: constante
+  tasa: 50
+  duracion: 60s
+salida: /resultados/e4/2026-12-03_23-18-02/e4b-lineal0

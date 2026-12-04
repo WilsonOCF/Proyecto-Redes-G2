@@ -1,0 +1,16 @@
+filas=3000 planificadas=3000 enviadas=3000 ok=3000 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=1.63 p90=3033.09 p99=3049.47 p99.9=3053.57 max=3053.57 ms
+retraso del despachador (envío − plan): p99=1.299 max=11.359 ms
+salida: /resultados/e4/2026-12-03_23-18-02/e4b-lineal0.csv y /resultados/e4/2026-12-03_23-18-02/e4b-lineal0.json
+chaski run "e4b-lineal0": 3000 peticiones en 1m0s (constante, h1, nueva)
+
+## nstat del edge antes
+TcpExtListenOverflows           0                  0.0
+TcpExtListenDrops               0                  0.0
+TcpExtTCPReqQFullDrop           0                  0.0
+## nstat del edge después
+TcpExtListenOverflows           1570               0.0
+TcpExtListenDrops               1570               0.0
+TcpExtTCPReqQFullDrop           0                  0.0
+## pausas (s desde el inicio)
+[3.08, 8.24, 13.41, 18.57, 23.73, 28.89, 34.04, 39.23, 44.4, 49.56, 54.72, 59.86]
