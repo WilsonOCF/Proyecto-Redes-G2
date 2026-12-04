@@ -610,7 +610,8 @@ def escenario(carpeta, nombre, **campos):
 def chaski_junto_a(servicio, argumentos, timeout=900):
     """Corre `chaski ...` en un contenedor que comparte la red de `servicio` (p. ej. bench, que no tiene chaski)."""
     cmd = ["docker", "run", "--rm", "--network", f"container:{id_contenedor(servicio)}",
-           "-v", f"{RAIZ / 'resultados'}:/resultados", "-v", f"{RAIZ / 'certs'}:/certs-no-usado:ro",
+           # chaski siempre carga la CA del laboratorio (volumen «certs» del proyecto «chaski» de compose.yml)
+           "-v", f"{RAIZ / 'resultados'}:/resultados", "-v", "chaski_certs:/certs:ro",
            "--ulimit", "nofile=65536:65536", "--entrypoint", "chaski", "chaski/agente:f06", *argumentos]
     r = subprocess.run(cmd, capture_output=True, text=True, env=ENV, timeout=timeout, encoding="utf-8", errors="replace")
     return r.returncode, (r.stdout + r.stderr).strip()
