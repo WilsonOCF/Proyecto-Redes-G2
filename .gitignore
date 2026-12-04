@@ -19,3 +19,7 @@ resultados/**/*.pcap*
 
 # Empaquetados pesados
 *.tar.gz
+
+# Entorno de Python para el análisis
+analisis/.venv/
+__pycache__/
