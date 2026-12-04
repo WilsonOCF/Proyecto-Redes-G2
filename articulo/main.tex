@@ -97,10 +97,16 @@ Cada experimento tiene una ficha con la capa, la pregunta, el comando que lo pro
 \input{resultados}
 
 \section{Limitaciones}
-%%LIMITACIONES%%
+\begin{itemize}
+\item \textbf{Una sola laptop.} Clientes, routers y servidor comparten la CPU (separados con \texttt{cpuset}). Las capacidades medidas (p.~ej., $\approx 97$ pet/s por backend con 0,5 CPU) no se pueden extrapolar a un servidor real.
+\item \textbf{Red emulada.} \texttt{netem} pierde paquetes de forma independiente; en redes reales la pérdida suele llegar en ráfagas. Los perfiles aún no se calibraron con Internet real (E1).
+\item \textbf{Kernel de WSL2} (6.18): incluye BBR v1, no la versión más reciente; el módulo \texttt{tcp\_bbr} se carga a mano en cada arranque.
+\item \textbf{HTTP/3 en nginx} usa un control de congestión propio en espacio de usuario (CUBIC), distinto del CUBIC del kernel que usan HTTP/1.1 y HTTP/2. Las comparaciones H2/H3 mezclan ese efecto con el bloqueo de cabeza de línea.
+\item \textbf{Tamaño de muestra.} 5 repeticiones en E5 y E2 y 10 en E7: los intervalos de confianza son anchos cuando la dispersión es grande (red mala).
+\end{itemize}
 
 \section{Trabajo pendiente}
-%%PENDIENTE%%
+Para la entrega final (11/12) quedan: E4 (TIME\_WAIT y cola de aceptación llena), E3 (agotamiento de puertos del NAT), E8 (pico de visitas con límite de tasa y balanceo), E1 (calibración de los perfiles con un VPS desde fibra y 4G reales) y E9 (\emph{coordinated omission}); el menú ``Profesor, elija la capa'' para la demostración; y la versión final de este artículo con la discusión completa. Las predicciones de E3, E4, E8 y E9 ya están escritas y registradas en Git.
 
 \begin{thebibliography}{10}
 \bibitem{curiel2018} M. Curiel and A. Pont, ``Workload generators for web-based systems: Characteristics, current status, and challenges,'' \emph{IEEE Commun. Surveys Tuts.}, vol. 20, no. 2, pp. 1526--1546, 2018, doi: 10.1109/COMST.2018.2798641.
