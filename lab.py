@@ -29,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from datetime import datetime
@@ -977,44 +978,250 @@ def _mediana(v):
     return v[len(v) // 2] if v else float("nan")
 
 
+# ---------------------------------------------------------------- eventos en vivo para la interfaz (demo/web)
+# Mientras una demo mide, se emiten líneas «@@{json}» por stderr. demo/menu.py las lee y la página dibuja
+# lo que pasa detrás: pings, fila del router, puertos del NAT, ventana de congestión, paquetes y respuestas.
+# Solo se emiten si menu.py pone CHASKI_EVENTOS=1; `python lab.py demo <capa>` en la terminal no cambia.
+_T0 = time.time()
+
+
+def evento(tipo, **datos):
+    if os.environ.get("CHASKI_EVENTOS"):
+        print("@@" + json.dumps({"t": round(time.time() - _T0, 2), "tipo": tipo, **datos}, ensure_ascii=False),
+              file=sys.stderr, flush=True)
+
+
+def fase(clave, texto, problema=False, extra=None, **nodos):
+    """Empieza una etapa de la demo. `nodos` = qué hace cada equipo (casa, router, tienda) en esta etapa."""
+    evento("fase", id=clave, texto=texto, problema=problema, nodos=nodos, **(extra or {}))
+
+
+class Vigia:
+    """Corre un comando que va imprimiendo líneas y pasa cada línea a `al_leer` desde un hilo aparte.
+    Cada comando vigía lleva su propio límite de tiempo dentro del contenedor: nada queda colgado."""
+
+    def __init__(self, argv, al_leer, al_parar=None):
+        self.p = subprocess.Popen(argv, cwd=RAIZ, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+                                  encoding="utf-8", errors="replace", env=ENV)
+        self.al_parar = al_parar
+        self.hilo = threading.Thread(target=self._leer, args=(al_leer,), daemon=True)
+        self.hilo.start()
+
+    def _leer(self, al_leer):
+        for linea in self.p.stdout:
+            with contextlib.suppress(Exception):     # una línea rara no debe tumbar la demo
+                al_leer(linea.rstrip())
+
+    def esperar(self, timeout):
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            self.p.wait(timeout=timeout)
+        self.parar()
+
+    def parar(self):
+        with contextlib.suppress(Exception):
+            self.p.terminate()
+            self.p.wait(timeout=5)
+        self.hilo.join(timeout=3)
+        if self.al_parar:
+            with contextlib.suppress(Exception):
+                self.al_parar()
+
+
+def vigia(servicio, comando, al_leer, al_parar=None):
+    return Vigia(["docker", "compose", "exec", "-T", servicio, "sh", "-c", comando], al_leer, al_parar)
+
+
+def cada(pausa, segundos, comando):
+    """Shell: repite `comando` cada `pausa` s durante como mucho `segundos` s."""
+    return f"fin=$(( $(date +%s) + {segundos} )); while [ $(date +%s) -lt $fin ]; do {comando}; sleep {pausa}; done"
+
+
 def _ping_mediana(servicio, n):
-    _, o = ejecutar(servicio, f"ping -c {n} -i 0.2 10.30.0.80", timeout=n + 30)
-    return _mediana([float(x) for x in re.findall(r"time=([\d.]+)", o)])
+    """Mediana de n pings al edge. Cada respuesta sale como evento en cuanto llega."""
+    tiempos = []
+
+    def leer(linea):
+        m = re.search(r"time=([\d.]+)", linea)
+        if m:
+            tiempos.append(float(m.group(1)))
+            evento("dato", serie="ping", y=tiempos[-1])
+    vigia(servicio, f"ping -c {n} -i 0.2 10.30.0.80", leer).esperar(n + 30)
+    return _mediana(tiempos)
+
+
+def _vigia_cola(isp, segundos):
+    """Paquetes esperando en la fila del router (backlog de tc), cada 0,5 s."""
+    def leer(linea):
+        m = re.search(r"backlog \S+ (\d+)p", linea)
+        if m:
+            evento("dato", serie="cola", y=int(m.group(1)))
+    return vigia(f"isp-{isp}", cada(0.5, segundos, "tc -s qdisc show | grep -m1 -A3 ' 10: ' | grep -o 'backlog [^r]*'"), leer)
+
+
+def _vigia_conntrack(segundos):
+    """Traducciones activas en la tabla del NAT de isp-fibra (conntrack -C), cada 0,3 s."""
+    def leer(linea):
+        if linea.strip().isdigit():
+            evento("dato", serie="conntrack", y=int(linea))
+    return vigia("isp-fibra", cada(0.3, segundos, "conntrack -C"), leer)
+
+
+def _vigia_ss(segundos):
+    """Ventana de congestión, bytes confirmados y retransmisiones de la descarga, vistos en el edge cada 0,25 s.
+    La imagen del edge no trae `ss`: se usa la del ISP dentro del espacio de red del edge (solo lectura)."""
+    nombre = "chaski-vigia-ss"
+    subprocess.run(["docker", "rm", "-f", nombre], capture_output=True)
+    imagen = subprocess.run(["docker", "inspect", "-f", "{{.Config.Image}}", id_contenedor("isp-mala")],
+                            capture_output=True, text=True).stdout.strip()
+    muestra, previo = {}, {"sock": False}
+
+    def leer(linea):
+        if linea == "@":                                  # fin de una muestra: se emite la descarga más grande
+            if muestra:
+                evento("dato", serie="cwnd", y=muestra["cwnd"])
+                evento("dato", serie="kb", y=round(muestra["bytes"] / 1024))
+                evento("dato", serie="retrans", y=muestra["retrans"])
+            muestra.clear()
+            return
+        if "10.30.0.13:" in linea:                        # la conexión viene de la red mala (NAT de isp-mala)
+            previo["sock"] = True
+            return
+        if previo["sock"] and "cwnd:" in linea:
+            previo["sock"] = False
+            b = re.search(r"bytes_acked:(\d+)", linea)
+            r = re.search(r"retrans:\d+/(\d+)", linea)
+            bytes_ = int(b.group(1)) if b else 0
+            if bytes_ >= muestra.get("bytes", -1):
+                muestra.update(cwnd=int(re.search(r"cwnd:(\d+)", linea).group(1)), bytes=bytes_,
+                               retrans=int(r.group(1)) if r else 0)
+    return Vigia(["docker", "run", "--rm", "--name", nombre, "--network", f"container:{id_contenedor('edge')}",
+                  "--entrypoint", "sh", imagen, "-c",
+                  cada(0.25, segundos, "echo @; ss -tin state established '( sport = :443 )'")], leer,
+                 al_parar=lambda: subprocess.run(["docker", "rm", "-f", nombre], capture_output=True))
+
+
+def _vigia_paquetes(segundos):
+    """Paquetes reales entre el agente de la red mala y la tienda (tcpdump en isp-mala, lado del usuario).
+    Los ACK vacíos no se emiten: no son un viaje nuevo y llenarían el dibujo."""
+    def leer(linea):
+        m = re.match(r"(\d+\.\d+) IP (\S+) > (\S+): (.*)", linea)
+        if not m:
+            return
+        ts, origen, destino, resto = m.groups()
+        ida = origen.startswith("10.20.3.10.")
+        puerto = (destino if ida else origen).rstrip(":").rsplit(".", 1)[1]
+        largo = re.search(r"length (\d+)", resto)
+        n = int(largo.group(1)) if largo else 0
+        if puerto == "53":
+            que = "DNS"
+        elif "UDP" in resto:
+            que = "QUIC"
+        else:
+            f = re.search(r"Flags \[([^\]]*)\]", resto)
+            flags = f.group(1) if f else ""
+            if "S" in flags:
+                que = "SYN" if ida else "SYN-ACK"
+            elif "F" in flags or "R" in flags:
+                que = "cierre"
+            elif n == 0:
+                return
+            else:
+                que = "TLS/HTTP"
+        evento("paquete", ts=float(ts), dir="ida" if ida else "vuelta", que=que, bytes=n)
+    return vigia("isp-mala", f"timeout {segundos} tcpdump -l -n -tt -i usr0 'host 10.20.3.10 and (port 443 or port 53)'",
+                 leer, al_parar=lambda: ejecutar("isp-mala", "pkill tcpdump"))
+
+
+def _vigia_respuestas(segundos):
+    """Respuestas del edge a /api/buscar por segundo (200, 429, otras) y espera media de las 200,
+    leídas en vivo del registro de acceso. Las líneas salen en orden de hora, así que un segundo
+    está completo cuando aparece el siguiente."""
+    cubetas = {}
+
+    def emitir(seg):
+        ok, r429, otras, rt = cubetas.pop(seg)
+        evento("dato", serie="respuestas", ok=ok, r429=r429, otras=otras, rt=round(1000 * rt / ok) if ok else None)
+
+    def leer(linea):
+        m = re.match(r'(\S+) \S+ "[A-Z]+ (\S+)[^"]*" (\d{3}) .*rt=([\d.]+)', linea)
+        if not m or "/api/buscar" not in m.group(2):
+            return
+        seg = m.group(1)
+        for viejo in sorted(s for s in cubetas if s < seg):
+            emitir(viejo)
+        c = cubetas.setdefault(seg, [0, 0, 0, 0.0])
+        if m.group(3) == "200":
+            c[0] += 1
+            c[3] += float(m.group(4))
+        elif m.group(3) == "429":
+            c[1] += 1
+        else:
+            c[2] += 1
+
+    def final():
+        for s in sorted(cubetas):
+            emitir(s)
+    return vigia("edge", f"timeout {segundos} tail -n0 -F /var/log/edge/acceso.log", leer, al_parar=final)
 
 
 def demo_enlace(carpeta):
     aplicar("4g", ["--perdida", "0", "--cola", "pfifo"])
+    evento("nota", texto="isp-4g: perfil 4G (60 ms, 20 Mbit/s), sin pérdida, cola pfifo")
+    fase("base", "Ping sin carga", casa="solo ping", router="fila vacía", tienda="responde el ping")
     base = _ping_mediana("agente-4g", 20)
+    evento("resultado", id="base", texto=f"mediana {base:.1f} ms")
     res = {}
     for cola in ("pfifo", "fq_codel"):
         aplicar("4g", ["--perdida", "0", "--cola", cola])
+        evento("nota", texto=f"isp-4g: tc qdisc → {cola}")
+        fase(cola, f"4 descargas + ping, cola {'normal (pfifo)' if cola == 'pfifo' else 'inteligente (fq_codel)'}",
+             problema=(cola == "pfifo"), casa="4 descargas + ping", router=f"cola {cola}", tienda="envía 5 MB × 4")
+        fila = _vigia_cola("4g", 25)
         bucle = ("fin=$(( $(date +%s) + 15 )); for i in 1 2 3 4; do ( while [ $(date +%s) -lt $fin ]; do "
                  "curl -s --http1.1 --cacert /certs/ca.crt -o /dev/null --max-time 15 https://tienda.g2.lab/estatico/5MB.bin; "
                  "done ) & done; wait")
         p = en_fondo("agente-4g", bucle, carpeta / f"demo-descargas-{cola}.txt")
+        evento("nota", texto="agente-4g: 4 × curl https://tienda.g2.lab/estatico/5MB.bin durante 15 s")
         time.sleep(3)
         res[cola] = _ping_mediana("agente-4g", 50)
         res[f"backlog_{cola}"] = ejecutar("isp-4g", "tc -s qdisc show | grep -m1 -A3 ' 10: ' | grep -o 'backlog [^r]*'")[1]
         esperar(p, timeout=40)
+        fila.parar()
+        evento("resultado", id=cola, texto=f"mediana {res[cola]:.1f} ms ({res[cola] / base:.1f}×)")
     aplicar("4g", [])
+    evento("nota", texto="isp-4g: perfil restaurado")
     return res["pfifo"], res["fq_codel"], [f"ping sin carga: {base:.1f} ms", f"pfifo: {res['pfifo']:.1f} ms ({res['pfifo'] / base:.1f}×), {res['backlog_pfifo']}",
                                            f"fq_codel: {res['fq_codel']:.1f} ms ({res['fq_codel'] / base:.1f}×), {res['backlog_fq_codel']}"]
 
 
 def demo_red(carpeta):
     aplicar("fibra", ["--puertos", "20000-20099"])
+    evento("nota", texto="isp-fibra: NAT con solo 100 puertos (20000-20099), tabla conntrack vacía")
+    fase("nat", "130 conexiones a la vez, 100 puertos en el NAT", problema=True,
+         casa="abre 130 conexiones", router="NAT: 100 puertos", tienda="acepta todas")
+    tabla = _vigia_conntrack(40)
     (carpeta / "sockets.py").write_text(E3_SOCKETS, encoding="utf-8")
+    evento("nota", texto="agente-fibra: sockets.py abre 130 conexiones TCP al puerto 8081 del edge")
     r = subprocess.run(["docker", "run", "--rm", "--network", f"container:{id_contenedor('agente-fibra')}",
                         "--ulimit", "nofile=4096:4096", "-v", f"{carpeta}:/e3", "python:3.12-alpine",
                         "python", "/e3/sockets.py", "130", "10.30.0.80", "8081", "1", "8"], capture_output=True, text=True)
     m = re.search(r"\{.*\}", r.stdout)
     d = json.loads(m.group(0)) if m else {"establecidas": float("nan"), "sin_respuesta": float("nan")}
     ct = ejecutar("isp-fibra", "conntrack -C")[1]
+    tabla.parar()
+    evento("resultado", id="nat", texto=f"{d['establecidas']} establecidas, {d['sin_respuesta']} sin respuesta")
     aplicar("fibra", ["--puertos", "20000-20099"])   # vacía conntrack: las 130 cerradas quedan en TIME_WAIT 120 s
+    evento("nota", texto="isp-fibra: tabla conntrack vaciada")
+    fase("h2", "130 peticiones por 1 sola conexión HTTP/2", casa="1 conexión, 130 peticiones",
+         router="NAT: 100 puertos", tienda="responde por la misma conexión")
+    tabla = _vigia_conntrack(60)
+    evento("nota", texto="agente-fibra: chaski probe --proto h2 --conexion reutilizar --repetir 130")
     _, o = ejecutar("agente-fibra", "chaski probe --proto h2 --conexion reutilizar --repetir 130 "
                                     f"--csv /resultados/demo/{carpeta.name}/red-h2.csv", timeout=120)
+    tabla.parar()
     filas = (carpeta / "red-h2.csv").read_text(encoding="utf-8").splitlines()[1:] if (carpeta / "red-h2.csv").exists() else []
     ok = sum(1 for f in filas if f.split(",")[-2] == "200")
+    evento("resultado", id="h2", texto=f"{ok} de 130 correctas")
     aplicar("fibra", [])
     return d["establecidas"], ok, [f"130 conexiones con 100 puertos: {d['establecidas']} establecidas, {d['sin_respuesta']} SYN sin respuesta",
                                    f"conntrack -C en isp-fibra: {ct}", f"130 peticiones por 1 conexión H2: {ok} correctas"]
@@ -1022,14 +1229,21 @@ def demo_red(carpeta):
 
 def demo_transporte(carpeta):
     aplicar("mala", ["--perdida", "3"])
+    evento("nota", texto="isp-mala: red mala (200 ms, 2 Mbit/s) con 3 % de pérdida por sentido")
     v = {}
     try:
         for cc in ("cubic", "bbr"):
             fijar_cc(cc)
+            evento("nota", texto=f"edge: net.ipv4.tcp_congestion_control = {cc}")
+            fase(cc, f"Descarga de 1 MiB con {cc.upper()}", problema=(cc == "cubic"),
+                 casa="descarga 1 MiB", router="pierde 3 %", tienda=f"envía con {cc.upper()}")
+            ss = _vigia_ss(100)
             _, o = ejecutar("agente-mala", "curl -s --http1.1 --cacert /certs/ca.crt -r 0-1048575 -o /dev/null --max-time 90 "
                                            f"-w '%{{size_download}} %{{time_appconnect}} %{{time_total}}' https://tienda.g2.lab/estatico/5MB.bin", timeout=120)
+            ss.parar()
             b, tls, tot = (float(x) for x in o.split())
             v[cc] = b * 8 / (tot - tls) / 1e6
+            evento("resultado", id=cc, texto=f"{v[cc]:.2f} Mbit/s en {tot - tls:.1f} s")
     finally:
         fijar_cc("cubic")
         aplicar("mala", [])
@@ -1039,15 +1253,30 @@ def demo_transporte(carpeta):
 
 def demo_seguridad(carpeta):
     aplicar("mala", ["--perdida", "0"])
+    evento("nota", texto="isp-mala: red mala (200 ms de ida y vuelta) sin pérdida; tcpdump en isp-mala")
     t = {}
+    paquetes = _vigia_paquetes(60)
+    time.sleep(1)                                      # que tcpdump ya esté escuchando
+    textos = {"h2": ("Primera visita con HTTP/2 (3 veces)", "DNS → TCP → TLS → HTTP", "HTTP/2 sobre TLS 1.3"),
+              "h3": ("Primera visita con HTTP/3 (3 veces)", "DNS → QUIC+TLS → HTTP", "HTTP/3 sobre QUIC"),
+              "reut": ("Visitas reutilizando la conexión (4 veces)", "1 conexión abierta", "HTTP/2, ya conectado")}
     try:
         for nombre, proto, extra, n in (("h2", "h2", "", 3), ("h3", "h3", "", 3), ("reut", "h2", "--conexion reutilizar", 4)):
+            texto, casa, tienda = textos[nombre]
+            fase(nombre, texto, problema=(nombre == "h2"), casa=casa, router="200 ms por viaje", tienda=tienda)
+            evento("nota", texto=f"agente-mala: chaski probe --proto {proto} {extra} --repetir {n}".replace("  ", " "))
             ejecutar("agente-mala", f"chaski probe --proto {proto} {extra} --repetir {n} --csv /resultados/demo/{carpeta.name}/seg-{nombre}.csv", timeout=60)
             filas = (carpeta / f"seg-{nombre}.csv").read_text(encoding="utf-8").splitlines()[1:]
             if nombre == "reut":
                 filas = filas[1:]
-            t[nombre] = _mediana([float(f.split(",")[8]) for f in filas if f.split(",")[9] == "200"])
+            ms = [float(f.split(",")[8]) for f in filas if f.split(",")[9] == "200"]
+            for x in ms:
+                evento("dato", serie="visita", y=x)
+            t[nombre] = _mediana(ms)
+            evento("resultado", id=nombre, texto=f"mediana {t[nombre]:.0f} ms ≈ {t[nombre] / 200:.1f} viajes de 200 ms")
+            time.sleep(0.5)
     finally:
+        paquetes.parar()
         aplicar("mala", [])
     return t["h2"], t["h3"], [f"H2 en frío: {t['h2']:.0f} ms ({t['h2'] / 200:.2f} RTT)", f"H3 en frío: {t['h3']:.0f} ms ({t['h3'] / 200:.2f} RTT)",
                               f"H2 reutilizada: {t['reut']:.0f} ms ({t['reut'] / 200:.2f} RTT)"]
@@ -1060,19 +1289,32 @@ def demo_aplicacion(carpeta):
     texto = conf.read_text(encoding="utf-8")
     conf.write_text(re.sub(r"(zone=demo:1m\s+rate=)\d+r/s", rf"\g<1>{int(0.9 * C)}r/s", texto), encoding="utf-8")
     ejecutar("edge", "nginx -s reload")
+    evento("nota", texto=f"edge: límite de tasa en /demo-limitada/ = {int(0.9 * C)} r/s (0,9 · C); nginx -s reload")
+    respuestas = _vigia_respuestas(70)
     time.sleep(2)
     v, lineas = {}, [f"capacidad C = {C} pet/s (E8); pico de {3 * C} pet/s durante 10 s; límite {int(0.9 * C)} r/s"]
-    for nombre, ruta in (("sin", "/api/buscar"), ("con", "/demo-limitada/api/buscar")):
-        esc = escenario(carpeta, f"pico-{nombre}", url="https://tienda.g2.lab", proto="h2", conexion="reutilizar", perfil="fibra",
-                        max_en_vuelo=20000, timeout="10s", rutas=[ruta],
-                        carga=dict(tipo="pico", base=int(0.5 * C), max=3 * C, inicio="3s", duracion_pico="10s", duracion="15s"),
-                        salida=f"/resultados/demo/{carpeta.name}/pico-{nombre}")
-        ejecutar("agente-fibra", f"chaski run --escenario {esc}", timeout=120)
-        n, p99, err = resumen_run(carpeta / f"pico-{nombre}.csv")
-        f429 = sum(1 for l in (carpeta / f"pico-{nombre}.csv").read_text(encoding="utf-8").splitlines()[1:] if l.split(",")[6] == "429")
-        v[nombre] = p99
-        lineas.append(f"{'sin' if nombre == 'sin' else 'con'} límite: p99 atendidos {p99:.0f} ms, errores {err:.1f} % (429: {100 * f429 / max(n, 1):.1f} %)")
-        time.sleep(5)
+    carga = dict(tipo="pico", base=int(0.5 * C), max=3 * C, inicio="3s", duracion_pico="10s", duracion="15s")
+    try:
+        for nombre, ruta in (("sin", "/api/buscar"), ("con", "/demo-limitada/api/buscar")):
+            if nombre == "sin":
+                fase("sin", f"Pico de {3 * C} visitas/s sin portero", problema=True, extra=dict(carga=carga, capacidad=C),
+                     casa=f"{int(0.5 * C)} → {3 * C} visitas/s", router="fibra", tienda=f"atiende ~{C}/s")
+            else:
+                fase("con", f"Mismo pico con portero ({int(0.9 * C)}/s)", extra=dict(carga=carga, capacidad=C),
+                     casa=f"{int(0.5 * C)} → {3 * C} visitas/s", router="fibra", tienda=f"portero: {int(0.9 * C)}/s, resto 429")
+            esc = escenario(carpeta, f"pico-{nombre}", url="https://tienda.g2.lab", proto="h2", conexion="reutilizar", perfil="fibra",
+                            max_en_vuelo=20000, timeout="10s", rutas=[ruta], carga=carga,
+                            salida=f"/resultados/demo/{carpeta.name}/pico-{nombre}")
+            evento("nota", texto=f"agente-fibra: chaski run (pico {int(0.5 * C)} → {3 * C}/s, 15 s) a {ruta}")
+            ejecutar("agente-fibra", f"chaski run --escenario {esc}", timeout=120)
+            n, p99, err = resumen_run(carpeta / f"pico-{nombre}.csv")
+            f429 = sum(1 for l in (carpeta / f"pico-{nombre}.csv").read_text(encoding="utf-8").splitlines()[1:] if l.split(",")[6] == "429")
+            v[nombre] = p99
+            lineas.append(f"{'sin' if nombre == 'sin' else 'con'} límite: p99 atendidos {p99:.0f} ms, errores {err:.1f} % (429: {100 * f429 / max(n, 1):.1f} %)")
+            evento("resultado", id=nombre, texto=f"p99 de los atendidos {p99:.0f} ms; errores {err:.1f} %")
+            time.sleep(5)
+    finally:
+        respuestas.parar()
     return v["sin"], v["con"], lineas
 
 
@@ -1093,12 +1335,14 @@ def cmd_demo(a):
         ok = True
     except Exception as e:                      # el menú muestra el error y ofrece el resultado grabado
         antes, despues, lineas, ok = float("nan"), float("nan"), [f"error: {e}"], False
+        evento("nota", texto=f"error: {e}")
         restaurar_perfiles()
     res = {**DEMO_INFO[a.capa], "capa": a.capa, "ok": ok, "valor_antes": antes, "valor_despues": despues, "detalle": lineas,
            "fecha": datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "duracion_s": round(time.time() - t0, 1),
            "carpeta": str(carpeta.relative_to(RAIZ))}
     texto = json.dumps(res, ensure_ascii=False, indent=1)
     (carpeta / f"{a.capa}.json").write_text(texto, encoding="utf-8")
+    evento("fin", ok=ok)
     if ok:
         (RAIZ / "resultados" / "demo" / f"{a.capa}-ultimo.json").write_text(texto, encoding="utf-8")
     print(texto)

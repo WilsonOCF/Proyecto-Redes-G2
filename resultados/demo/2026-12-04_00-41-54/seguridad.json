@@ -1,0 +1,26 @@
+{
+ "titulo": "Presentación/seguridad: costo de TLS 1.3 frente a QUIC (E6)",
+ "pregunta": "En una red con RTT de 200 ms, ¿cuánto tarda la primera petición?",
+ "prediccion": "H2: DNS + TCP + TLS 1.3 + HTTP = 4 RTT ≈ 800 ms. H3 junta transporte y TLS: 3 RTT ≈ 600 ms. Reutilizando: 1 RTT ≈ 200 ms.",
+ "evidencia": [
+  "Wireshark: tls.handshake.type == 1 || tls.handshake.type == 2",
+  "quic.long.packet_type == 0 || quic.long.packet_type == 2"
+ ],
+ "rfc": "RFC 8446 (TLS 1.3), RFC 9000 y 9001 (QUIC), RFC 9114 (HTTP/3)",
+ "mitigacion": "Reutilizar la conexión; HTTP/3",
+ "antes": "H2 en frío",
+ "despues": "H3 en frío",
+ "unidad": "ms",
+ "capa": "seguridad",
+ "ok": true,
+ "valor_antes": 805.821,
+ "valor_despues": 622.665,
+ "detalle": [
+  "H2 en frío: 806 ms (4.03 RTT)",
+  "H3 en frío: 623 ms (3.11 RTT)",
+  "H2 reutilizada: 201 ms (1.00 RTT)"
+ ],
+ "fecha": "04/12/2026 00:42:07",
+ "duracion_s": 13.0,
+ "carpeta": "resultados\\demo\\2026-12-04_00-41-54"
+}

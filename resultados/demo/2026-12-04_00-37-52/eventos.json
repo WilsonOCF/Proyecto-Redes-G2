@@ -1,0 +1,1 @@
+[{"t": 0.28, "tipo": "nota", "texto": "edge: límite de tasa en /demo-limitada/ = 315 r/s (0,9 · C); nginx -s reload"}]

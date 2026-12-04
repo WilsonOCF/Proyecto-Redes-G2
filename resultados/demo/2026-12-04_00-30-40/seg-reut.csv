@@ -1,0 +1,5 @@
+rep,proto,conexion,dns_ms,tcp_ms,tls_ms,primer_byte_ms,transf_ms,total_ms,estado,error
+1,h2,reutilizar,201.476,200.599,201.559,200.505,0.114,804.791,200,
+2,h2,reutilizar,0.000,0.000,0.000,200.439,0.066,200.527,200,
+3,h2,reutilizar,0.000,0.000,0.000,200.466,0.070,200.557,200,
+4,h2,reutilizar,0.000,0.000,0.000,200.628,0.070,200.720,200,

@@ -13,14 +13,14 @@
  "unidad": "ms",
  "capa": "aplicacion",
  "ok": true,
- "valor_antes": 9944.973,
- "valor_despues": 89.181,
+ "valor_antes": 9807.643,
+ "valor_despues": 91.296,
  "detalle": [
   "capacidad C = 350 pet/s (E8); pico de 1050 pet/s durante 10 s; límite 315 r/s",
-  "sin límite: p99 atendidos 9945 ms, errores 45.8 % (429: 0.0 %)",
-  "con límite: p99 atendidos 89 ms, errores 64.1 % (429: 64.1 %)"
+  "sin límite: p99 atendidos 9808 ms, errores 46.8 % (429: 0.0 %)",
+  "con límite: p99 atendidos 91 ms, errores 64.1 % (429: 64.1 %)"
  ],
- "fecha": "03/12/2026 23:58:46",
- "duracion_s": 53.3,
- "carpeta": "resultados\\demo\\2026-12-03_23-57-53"
+ "fecha": "04/12/2026 00:41:53",
+ "duracion_s": 56.2,
+ "carpeta": "resultados\\demo\\2026-12-04_00-40-57"
 }

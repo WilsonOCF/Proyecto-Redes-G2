@@ -1,0 +1,17 @@
+nombre: pico-con
+url: https://tienda.g2.lab
+proto: h2
+conexion: reutilizar
+perfil: fibra
+max_en_vuelo: 20000
+timeout: 10s
+rutas:
+  - { ruta: /demo-limitada/api/buscar, peso: 1 }
+carga:
+  tipo: pico
+  base: 175
+  max: 1050
+  inicio: 3s
+  duracion_pico: 10s
+  duracion: 15s
+salida: /resultados/demo/2026-12-04_00-37-52/pico-con

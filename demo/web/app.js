@@ -136,6 +136,9 @@
     $("p-evidencia").innerHTML = (i.evidencia || []).map((e) => `<li><code>${escapar(e)}</code></li>`).join("");
     $("p-comando").textContent = `python lab.py demo ${id}`;
     $("estado").textContent = ""; $("progreso").hidden = true;
+    Detras.ocultar();
+    $("repetir").hidden = true;
+    revisarGrabacion(id);
 
     if (!resultados[id]) {
       try { resultados[id] = await (await fetch(`/api/grabado?capa=${id}`)).json(); } catch { resultados[id] = null; }
@@ -145,6 +148,29 @@
     cambiarModo("problema");
     mostrarResultado(r, false);
   }
+
+  /* ---------- lo que pasa detrás: eventos grabados de la última medición ---------- */
+  const grabaciones = {};
+  async function revisarGrabacion(id) {
+    if (!(id in grabaciones)) {
+      try { grabaciones[id] = await (await fetch(`/api/eventos-grabados?capa=${id}`)).json(); } catch { grabaciones[id] = []; }
+    }
+    if (actual?.id === id && !ocupado) $("repetir").hidden = !grabaciones[id]?.length;
+  }
+  // la animación de arriba sigue a la etapa real: etapa con problema → «El problema»; arreglo → «La solución»
+  const seguirEtapa = (c) => (e) => { if (actual === c && e.id !== "base") cambiarModo(e.problema ? "problema" : "solucion"); };
+
+  async function repetir() {
+    const c = actual, ev = grabaciones[c?.id];
+    if (!c || !ev?.length || ocupado) return;
+    const r = resultados[c.id], fin = ev[ev.length - 1].t;
+    $("detras").scrollIntoView({ behavior: sinMovimiento ? "auto" : "smooth", block: "start" });
+    await Detras.reproducir(c.id, ev, {
+      previsto: fin, color: c.color, velocidad: fin > 30 ? 2 : 1, alFase: seguirEtapa(c),
+      etiqueta: r?.fecha ? `Repetición: medición del ${r.fecha}` : "Repetición de la última medición",
+    });
+  }
+  $("repetir").addEventListener("click", repetir);
 
   function escapar(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
 
@@ -208,17 +234,42 @@
     $("progreso").hidden = false; $("progreso-barra").style.width = "0";
     cambiarModo("problema");
     if (!sinMovimiento) vaivenChaski(c.t);
+    $("repetir").hidden = true;
+    Detras.iniciar(c.id, { previsto, color: c.color, etiqueta: "En vivo", alFase: seguirEtapa(c) });
+    $("detras").scrollIntoView({ behavior: sinMovimiento ? "auto" : "smooth", block: "start" });
     const t0 = Date.now();
     const reloj = setInterval(() => {
       const s = (Date.now() - t0) / 1000;
       $("progreso-barra").style.width = `${Math.min(95, (s / previsto) * 100)}%`;
       $("estado").textContent = `El laboratorio está trabajando: ${Math.round(s)} s de unos ${Math.round(previsto)} s.`;
-      if (s > previsto * 0.55 && modo === "problema") cambiarModo("solucion");
     }, 500);
+    // eventos en vivo: se piden cada 0,4 s; solo valen los de la medición que empieza ahora (id nuevo)
+    let idPrevio = -1, idVivo = null, leidos = 0, pidiendo = false;
+    try { idPrevio = (await (await fetch("/api/eventos?desde=999999")).json()).id; } catch { /* sin eventos: solo el resultado */ }
+    const traerEventos = async () => {
+      if (pidiendo) return;
+      pidiendo = true;
+      try {
+        const d = await (await fetch(`/api/eventos?desde=${leidos}`)).json();
+        if (d.id > idPrevio && d.capa === c.id) {
+          if (idVivo !== d.id) {                 // primera respuesta de esta medición
+            idVivo = d.id;
+            if (leidos !== 0) { leidos = 0; return; }
+          }
+          d.eventos.forEach((e) => Detras.evento(e)); leidos += d.eventos.length;
+        }
+      } catch { /* se reintenta en la siguiente vuelta */ } finally { pidiendo = false; }
+    };
+    const sondeo = setInterval(traerEventos, 400);
     try {
       const resp = await fetch(`/api/ejecutar?capa=${c.id}`, { method: "POST" });
       const r = await resp.json();
       if (resp.status === 409) throw new Error("Ya hay otra medición en marcha. Espera a que termine.");
+      clearInterval(sondeo);
+      while (pidiendo) await new Promise((ok) => setTimeout(ok, 50));
+      await traerEventos(); await traerEventos();       // lo que quedó pendiente
+      Detras.terminar(resp.ok && r.ok);
+      if (r.ok) delete grabaciones[c.id];
       if (!r.ok || r.valor_antes == null) throw new Error((r.detalle || []).join(" ") || "El laboratorio no devolvió datos.");
       r.duracion_s = r.duracion_s ?? Math.round((Date.now() - t0) / 100) / 10;
       resultados[c.id] = r;
@@ -226,10 +277,12 @@
       $("estado").textContent = "Listo.";
       if (actual === c) mostrarResultado(r, true);
     } catch (e) {
+      Detras.terminar(false);
       $("estado").textContent = `No se pudo medir: ${e.message} Se muestra el último resultado grabado.`;
       if (actual === c) mostrarResultado(resultados[c.id], false);
     } finally {
-      clearInterval(reloj); vaiven = false; ocupado = false;
+      clearInterval(reloj); clearInterval(sondeo); vaiven = false; ocupado = false;
+      revisarGrabacion(c.id);
       boton.disabled = false; boton.querySelector(".boton-medir-texto").textContent = "Medir en el laboratorio";
       if (!sinMovimiento) correr(0, c.t, 600);
     }

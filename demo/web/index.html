@@ -107,9 +107,33 @@
               </button>
               <div class="progreso" id="progreso" hidden><div class="progreso-barra" id="progreso-barra"></div></div>
               <p class="estado" id="estado"></p>
+              <button type="button" class="boton-enlace" id="repetir" hidden>Ver la última medición paso a paso</button>
             </li>
           </ol>
         </div>
+
+        <section class="detras" id="detras" hidden aria-labelledby="d-titulo">
+          <header class="detras-cabeza">
+            <h3 id="d-titulo">Lo que pasa detrás</h3>
+            <span class="detras-modo vivo" id="d-modo">En vivo</span>
+            <button type="button" class="boton-sec boton-chico" id="d-velocidad" hidden>Velocidad 1×</button>
+            <span class="detras-reloj" id="d-reloj" aria-label="Tiempo de la medición">0 s</span>
+          </header>
+          <ol class="d-fases" id="d-fases"></ol>
+          <p class="d-ahora" id="d-ahora" aria-live="polite"></p>
+          <svg class="d-esquema" id="d-esquema" viewBox="0 0 900 215" role="group" aria-label="Esquema de la red: tu casa, el router y la tienda"></svg>
+          <div class="d-grafico-caja">
+            <div class="d-grafico-cabeza">
+              <h4 id="d-grafico-titulo"></h4>
+              <div class="d-leyenda" id="d-leyenda"></div>
+            </div>
+            <div class="d-grafico" id="d-grafico"></div>
+          </div>
+          <details class="d-bitacora-caja">
+            <summary>Bitácora del laboratorio: qué se ejecutó y cuándo</summary>
+            <ol class="d-bitacora" id="d-bitacora"></ol>
+          </details>
+        </section>
 
         <div class="resultado" id="resultado" hidden>
           <p class="resultado-frase" id="r-frase"></p>
@@ -169,6 +193,7 @@
 </footer>
 
 <script src="escenas.js"></script>
+<script src="detras.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
