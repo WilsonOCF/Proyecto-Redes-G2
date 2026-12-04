@@ -24,3 +24,8 @@ Regla del proyecto: ninguna cifra sin origen. Si una cifra no está aquí, no va
 | E2 | backlog 306 / 532 paquetes, 0 descartes (pfifo); 421–572 descartes (fq_codel) | `resultados/e2/2026-12-03_22-43-50/resumen.md` (de `tc-*.txt`) |
 | E2 | ≈ 300 paq. ≈ 182 ms | cálculo: 300 × 1514 × 8 / 20 Mbit/s |
 | E2 | throughput 19,1 frente a 19,6 Mbit/s; CPU del edge ≈ 0,5 % | `resultados/e2/2026-12-03_22-43-50/resumen.md` (de `descargas-*.txt` y `cpu-*.txt`) |
+| E7 | medianas H1/H2/H3 por condición, IC 95 % | `resultados/e7/2026-12-03_22-52-56/resumen.md` |
+| E7 | Mann-Whitney p y delta de Cliff (0,0028 / −0,80; 0,21; 0,0017) | `resultados/e7/2026-12-03_22-52-56/resumen.md` |
+| E7 | fracción 15.º objeto/total 0,82 frente a 0,56 | `resultados/e7/2026-12-03_22-52-56/resumen.md` |
+| E7 | HTML 1226 frente a 820 ms en H3 mala; 9 de 10 cargas lentas | `resultados/e7/2026-12-03_22-52-56/cargas.csv` (columna `html_ms`) |
+| Resumen | 21/21; ≈ 4 y ≈ 3 RTT; 4,7×; 4,2×; 5,0 frente a 11,4 s | `resultados/e0/checklist.md`, E6, E5, E2, E7 (filas de arriba) |

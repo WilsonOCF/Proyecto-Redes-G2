@@ -1,12 +1,12 @@
 % Resultados preliminares. Cada cifra tiene su archivo de origen en articulo/cifras.md.
 
 \subsection{E0: verificación funcional}
-La lista de verificación automática (\texttt{python lab.py e0}) pasó \textbf{21 de 21} comprobaciones: resolución DNS, apertura TCP, TLS~1.3 con la CA del laboratorio, ALPN \texttt{h2}, HTTP/1.1, HTTP/2 y HTTP/3, anuncio \texttt{Alt-Svc}, redirección 80$\rightarrow$443, balanceo 10/10/10 entre los tres backends, escritura en PostgreSQL, traducción NAT, rutas por cada router, RTT de los tres perfiles dentro de $\pm20\,\%$, y Prometheus y Grafana activos.
+La lista de verificación automática (\texttt{python lab.py e0}) pasó \textbf{21 de 21} comprobaciones: resolución DNS, apertura TCP, TLS~1.3 con la CA del laboratorio, ALPN \texttt{h2}, HTTP/1.1, HTTP/2 y HTTP/3, anuncio \texttt{Alt-Svc}, redirección 80$\rightarrow$443, balanceo 10/10/10 entre los tres backends, escritura en PostgreSQL, traducción NAT, rutas por cada router, RTT de los tres perfiles dentro de $\pm20$\,\%, y Prometheus y Grafana activos.
 
 \subsection{E6: costo de los handshakes (presentación y transporte)}
 \textbf{Predicción.} Cada ida y vuelta cuesta 1 RTT. Una petición pequeña en frío con HTTP/1.1 o HTTP/2 necesita DNS + TCP + TLS~1.3 + petición = 4 RTT; con HTTP/3, QUIC junta el handshake de transporte y el de TLS (RFC~9001), así que son 3 RTT; con la conexión reutilizada, 1 RTT~\cite{rfc8446,rfc9000}.
 
-\textbf{Medición.} Con 30 repeticiones por caso y pérdida 0\,\%, los 15 totales cayeron dentro de $\pm20\,\%$ de la predicción (Fig.~\ref{fig:e6}). En la red mala (RTT 200~ms), las medianas fueron \num{804.5}~ms (H1 en frío), \num{622.4}~ms (H3 en frío) y \num{201.0}~ms (H2 reutilizada), es decir \num{4.02}, \num{3.11} y \num{1.01} RTT. En el pcap, el intervalo ClientHello$\rightarrow$ServerHello fue \num{200.9}~ms y el de QUIC Initial$\rightarrow$Handshake, \num{200.7}~ms. Con RTT bajo la regla se cumple peor (\num{4.40} RTT en fibra): sobran unos 4~ms de CPU por las operaciones criptográficas. Un componente quedó fuera de su rango: el handshake QUIC en fibra (\num{12.4}~ms frente a 8--12~ms); no se midió su causa.
+\textbf{Medición.} Con 30 repeticiones por caso y pérdida 0\,\%, los 15 totales cayeron dentro de $\pm20$\,\% de la predicción (Fig.~\ref{fig:e6}). En la red mala (RTT 200~ms), las medianas fueron \num{804.5}~ms (H1 en frío), \num{622.4}~ms (H3 en frío) y \num{201.0}~ms (H2 reutilizada), es decir \num{4.02}, \num{3.11} y \num{1.01} RTT. En el pcap, el intervalo ClientHello$\rightarrow$ServerHello fue \num{200.9}~ms y el de QUIC Initial$\rightarrow$Handshake, \num{200.7}~ms. Con RTT bajo la regla se cumple peor (\num{4.40} RTT en fibra): sobran unos 4~ms de CPU por las operaciones criptográficas. Un componente quedó fuera de su rango: el handshake QUIC en fibra (\num{12.4}~ms frente a 8--12~ms); no se midió su causa.
 
 \begin{figure*}[t]
 \centering
@@ -18,7 +18,7 @@ La lista de verificación automática (\texttt{python lab.py e0}) pasó \textbf{
 \subsection{E5: pérdida y control de congestión (transporte)}
 \textbf{Predicción.} Con la fórmula de Mathis~\cite{mathis1997}, $\text{throughput} \approx \frac{MSS}{RTT}\cdot\frac{1{,}22}{\sqrt{p}}$, con MSS = 1460~B, RTT = 0,2~s y $p = 0{,}03$, un flujo CUBIC aprovecharía $\approx 0{,}41$~Mbit/s, el 21\,\% de los 2~Mbit/s del enlace. BBR, que no usa la pérdida como señal de congestión, debería quedar cerca del nominal.
 
-\textbf{Medición.} Descarga de 5~MiB por HTTP/1.1 desde la red mala, 5 repeticiones intercaladas por caso, cambiando solo el algoritmo del emisor (el edge). Los cuatro casos cayeron dentro del rango predicho (Tabla~\ref{tab:e5}). Con 3\,\% de pérdida, CUBIC obtuvo \num{0.38}~Mbit/s (19\,\% del nominal, $-7\,\%$ respecto a Mathis) y su ventana de congestión se mantuvo en 6--8 segmentos; BBR obtuvo \num{1.79}~Mbit/s (89\,\%), \num{4.7} veces más, con el mismo número de retransmisiones ($\approx 110$ por descarga, el 3\,\% de los segmentos). Sin pérdida, CUBIC llenó la cola \texttt{pfifo} del router: el RTT medido por \texttt{ss} subió de 200~ms a $\approx 5{,}3$~s (Fig.~\ref{fig:e5}), un primer aviso del \emph{bufferbloat} que se estudia en E2.
+\textbf{Medición.} Descarga de 5~MiB por HTTP/1.1 desde la red mala, 5 repeticiones intercaladas por caso, cambiando solo el algoritmo del emisor (el edge). Los cuatro casos cayeron dentro del rango predicho (Tabla~\ref{tab:e5}). Con 3\,\% de pérdida, CUBIC obtuvo \num{0.38}~Mbit/s (19\,\% del nominal, $-7$\,\% respecto a Mathis) y su ventana de congestión se mantuvo en 6--8 segmentos; BBR obtuvo \num{1.79}~Mbit/s (89\,\%), \num{4.7} veces más, con el mismo número de retransmisiones ($\approx 110$ por descarga, el 3\,\% de los segmentos). Sin pérdida, CUBIC llenó la cola \texttt{pfifo} del router: el RTT medido por \texttt{ss} subió de 200~ms a $\approx 5{,}3$~s (Fig.~\ref{fig:e5}), un primer aviso del \emph{bufferbloat} que se estudia en E2.
 
 \begin{table}[t]
 \centering
@@ -47,7 +47,7 @@ Caso & Mbit/s (IC 95\,\%) & \% nominal & Predicción \\
 \subsection{E2: \emph{bufferbloat} en el 4G (enlace)}
 \textbf{Predicción.} Con cuatro descargas simultáneas saturando los 20~Mbit/s del 4G (sin pérdida, para aislar la cola), una cola \texttt{pfifo} de 1000 paquetes llena añadiría $1000 \cdot 1514 \cdot 8 / 20\,\text{Mbit/s} \approx 606$~ms de espera: ping de 400--700~ms, al menos 5 veces el valor sin carga. Con \texttt{fq\_codel}~\cite{rfc8290} el ping debería volver cerca de 60~ms sin perder throughput.
 
-\textbf{Medición.} Ping cada 0,2~s y peticiones H2 pequeñas a 5/s durante 30~s, 5 repeticiones por caso (Tabla~\ref{tab:e2}, Fig.~\ref{fig:e2}). Con \texttt{pfifo} la mediana del ping subió de \num{60.5} a \num{255.0}~ms (\num{4.2} veces), y las peticiones pequeñas sufrieron lo mismo (\num{252.8}~ms). \textbf{La predicción de magnitud falló}: la cola nunca se llenó (mediana de 306 paquetes, máximo 532, cero descartes). La espera medida sí corresponde a la cola observada ($\approx 300$ paquetes $\approx 182$~ms), así que el error estuvo en suponer una cola llena. Nuestra hipótesis, no verificada, es que las descargas de 5~MiB son cortas y se reinician, y CUBIC sale de \emph{slow start} antes de llenar el búfer; en E5, con un flujo largo, el RTT sí llegó a $\approx 5$~s. Con \texttt{fq\_codel} el ping volvió exactamente a \num{60.5}~ms, CoDel descartó 421--572 paquetes por repetición y el throughput casi no cambió (\num{19.1} frente a \num{19.6}~Mbit/s). La CPU del edge se mantuvo en $\approx 0{,}5\,\%$: el problema estaba en la cola del router, no en el servidor.
+\textbf{Medición.} Ping cada 0,2~s y peticiones H2 pequeñas a 5/s durante 30~s, 5 repeticiones por caso (Tabla~\ref{tab:e2}, Fig.~\ref{fig:e2}). Con \texttt{pfifo} la mediana del ping subió de \num{60.5} a \num{255.0}~ms (\num{4.2} veces), y las peticiones pequeñas sufrieron lo mismo (\num{252.8}~ms). \textbf{La predicción de magnitud falló}: la cola nunca se llenó (mediana de 306 paquetes, máximo 532, cero descartes). La espera medida sí corresponde a la cola observada ($\approx 300$ paquetes $\approx 182$~ms), así que el error estuvo en suponer una cola llena. Nuestra hipótesis, no verificada, es que las descargas de 5~MiB son cortas y se reinician, y CUBIC sale de \emph{slow start} antes de llenar el búfer; en E5, con un flujo largo, el RTT sí llegó a $\approx 5$~s. Con \texttt{fq\_codel} el ping volvió exactamente a \num{60.5}~ms, CoDel descartó 421--572 paquetes por repetición y el throughput casi no cambió (\num{19.1} frente a \num{19.6}~Mbit/s). La CPU del edge se mantuvo en $\approx 0{,}5$\,\%: el problema estaba en la cola del router, no en el servidor.
 
 \begin{table}[t]
 \centering
@@ -56,11 +56,11 @@ Caso & Mbit/s (IC 95\,\%) & \% nominal & Predicción \\
 \footnotesize
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Caso & Ping (ms) & $\times$ & Cola (paq.) & Predicción \
+Caso & Ping (ms) & $\times$ & Cola (paq.) & Predicción \\
 \midrule
-sin carga & \num{60.5} (\num{60.5}--\num{60.5}) & 1,0 & 0 & 60--63 \
-\texttt{pfifo} & \num{255.0} (\num{248.0}--\num{260.0}) & 4,2 & 306 & 400--700 \
-\texttt{fq\_codel} & \num{60.5} (\num{60.4}--\num{60.5}) & 1,0 & 5 & 60--80 \
+sin carga & \num{60.5} (\num{60.5}--\num{60.5}) & 1,0 & 0 & 60--63 \\
+\texttt{pfifo} & \num{255.0} (\num{248.0}--\num{260.0}) & 4,2 & 306 & 400--700 \\
+\texttt{fq\_codel} & \num{60.5} (\num{60.4}--\num{60.5}) & 1,0 & 5 & 60--80 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -72,4 +72,31 @@ sin carga & \num{60.5} (\num{60.5}--\num{60.5}) & 1,0 & 0 & 60--63 \
 \label{fig:e2}
 \end{figure}
 
-%%E7%%
+\subsection{E7: HTTP/1.1 frente a HTTP/2 y HTTP/3 (aplicación)}
+\textbf{Predicción.} Una página de 31 objetos ($\approx 630$~KB). En fibra, H2~\cite{rfc9113} y H3~\cite{rfc9114} deberían empatar y ganar a H1 (un solo handshake). En la red mala con 3\,\% de pérdida, H1 (6 conexiones TCP, 6 ventanas de congestión) debería ganar a H2 (1 conexión). H3 no debería ganar a H2 en el total, porque QUIC también usa CUBIC con una sola conexión, aunque sí debería terminar los objetos más repartidos (sin bloqueo de cabeza de línea).
+
+\textbf{Medición.} 10 cargas por caso, 120 en total, en orden aleatorio, todas completas (Tabla~\ref{tab:e7}, Fig.~\ref{fig:e7}). En fibra se cumplió: H2 129~ms y H3 132~ms frente a 160~ms de H1. En mala 3\,\%, H1 fue el más rápido (\num{5.0}~s frente a \num{11.4}~s de H2; Mann-Whitney $p = 0{,}0028$, delta de Cliff $-0{,}80$), y H2 y H3 no se distinguieron ($p = 0{,}21$): se confirma que \textbf{en la red mala manda la capa de transporte}. Dos predicciones fallaron. (1) El bloqueo de cabeza de línea: H3 terminó la mitad de los objetos \emph{más tarde} que H2 (fracción 15.º objeto/total de 0,82 frente a 0,56, $p = 0{,}0017$), lo contrario de lo esperado. (2) En mala sin pérdida, H3 tardó \num{7.8}~s, el doble que H2 (\num{3.9}~s), en 9 de 10 cargas. En esas cargas el HTML llega 2~RTT más tarde (1226 frente a 820~ms) y luego los objetos llegan a menos de la mitad del ancho de banda. La causa no está verificada. Nuestra hipótesis es el control de congestión propio de nginx~QUIC, implementado en espacio de usuario; la ventaja teórica de QUIC depende de la implementación.
+
+\begin{table}[t]
+\centering
+\caption{E7: tiempo de la página de 31 objetos en segundos (mediana de 10 cargas; IC~95\,\% en el repositorio).}
+\label{tab:e7}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Condición & H1 & H2 & H3 \\
+\midrule
+fibra & \num{0.160} & \num{0.129} & \num{0.132} \\
+4G (0,5\,\%) & \num{0.948} & \num{0.749} & \num{0.771} \\
+mala 0\,\% & \num{4.43} & \num{3.87} & \num{7.81} \\
+mala 3\,\% & \num{5.00} & \num{11.37} & \num{14.81} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{e7-objetos.pdf}
+\caption{E7: objetos terminados en el tiempo, red mala con 3\,\% de pérdida (carga de mediana de cada protocolo).}
+\label{fig:e7}
+\end{figure}

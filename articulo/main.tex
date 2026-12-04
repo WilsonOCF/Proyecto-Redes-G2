@@ -25,7 +25,7 @@ Curso de Redes y Comunicaciones, 2026-II. Lima, Perú}}
 \maketitle
 
 \begin{abstract}
-%%RESUMEN%%
+Cuando un sitio web responde lento se suele culpar al servidor, pero el problema puede nacer en el enlace, en la red, en el transporte o en la aplicación. Presentamos CHASKI, un generador de tráfico web en Go que separa el tiempo de cada capa (DNS, TCP o QUIC, TLS y HTTP), y un laboratorio en Docker con un servidor de tres niveles y tres redes de acceso emuladas. Cada experimento parte de una predicción teórica registrada en Git antes de medir. En este avance, la verificación funcional pasó 21 de 21 comprobaciones; los handshakes en frío costaron $\approx 4$~RTT con HTTP/1.1 y HTTP/2 y $\approx 3$ con HTTP/3; con 3\,\% de pérdida, BBR obtuvo \num{4.7} veces el throughput de CUBIC (\num{1.79} frente a \num{0.38}~Mbit/s, cerca de lo que predice la fórmula de Mathis); una cola \texttt{pfifo} saturada multiplicó por \num{4.2} el ping en el 4G con el servidor al 0,5\,\% de CPU, y \texttt{fq\_codel} lo devolvió a su valor sin carga; y en la red mala, HTTP/1.1 con 6 conexiones cargó una página en \num{5.0}~s frente a \num{11.4}~s de HTTP/2, mientras que HTTP/3 no mejoró a HTTP/2. Tres predicciones fallaron y se reportan sin ajustar. Los datos indican que, en redes de acceso lentas o con pérdida, el problema aparece antes en el enlace y en el transporte que en el servidor.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -77,13 +77,13 @@ Cada router separa el retardo y la pérdida del ancho de banda. El retardo (la m
 \footnotesize
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Perfil & RTT (ms) & Pérdida/sentido & Bajada (Mbit/s) & Subida (Mbit/s) \
+Perfil & RTT (ms) & Pérdida/sentido & Bajada (Mbit/s) & Subida (Mbit/s) \\
 \midrule
-fibra & 10 / \num{10.47} & 0\,\% / 0\,\% & 100 / \num{95.21} & 50 / \num{47.54} \
-4g & 60 / \num{60.46} & 0,5\,\% / \num{0.90}\,\%$^*$ & 20 / \num{19.08} & 5 / \num{4.71} \
-mala & 200 / \num{200.49} & 3\,\% / \num{5.90}\,\%$^*$ & 2 / \num{1.89} & 1 / \num{0.94} \
+fibra & 10 / \num{10.47} & 0\,\% / 0\,\% & 100 / \num{95.21} & 50 / \num{47.54} \\
+4g & 60 / \num{60.46} & 0,5\,\% / \num{0.90}\,\%$^*$ & 20 / \num{19.08} & 5 / \num{4.71} \\
+mala & 200 / \num{200.49} & 3\,\% / \num{5.90}\,\%$^*$ & 2 / \num{1.89} & 1 / \num{0.94} \\
 \bottomrule
-\end{tabular}\[2pt]
+\end{tabular}\\[2pt]
 \raggedright $^*$ pérdida de ida + vuelta del ping; esperado $1-(1-p)^2$: 1,00\,\% y 5,91\,\%.
 \end{table}
 
@@ -95,6 +95,9 @@ Cada experimento tiene una ficha con la capa, la pregunta, el comando que lo pro
 
 \section{Resultados preliminares}
 \input{resultados}
+
+\section{Discusión preliminar}
+Con cinco experimentos, la respuesta a la pregunta central es parcial pero consistente: en ninguno el problema apareció primero en el servidor (en E2, la única corrida donde se midió su CPU con carga, el edge estuvo en $\approx 0{,}5$\,\%). La latencia nació en la cola del router (E2) y el throughput se perdió en el control de congestión (E5, E7). Tres predicciones fallaron y no se ajustaron. (1) E2: la cola \texttt{pfifo} no llegó a llenarse y el ping subió 4,2 veces, no las 5 esperadas. (2) E7: HTTP/3 no repartió mejor los objetos que HTTP/2. (3) E7: en la red mala sin pérdida, HTTP/3 tardó el doble que HTTP/2. Las hipótesis de cada fallo están en las fichas del repositorio y quedan por verificar con capturas.
 
 \section{Limitaciones}
 \begin{itemize}
