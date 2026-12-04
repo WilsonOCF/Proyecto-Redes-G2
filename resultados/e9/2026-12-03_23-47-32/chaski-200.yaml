@@ -1,0 +1,14 @@
+nombre: chaski-200
+url: http://10.30.0.80:8081
+proto: h1
+conexion: reutilizar
+perfil: bench
+max_en_vuelo: 5000
+timeout: 10s
+rutas:
+  - { ruta: /api/productos, peso: 1 }
+carga:
+  tipo: constante
+  tasa: 200
+  duracion: 60s
+salida: /resultados/e9/2026-12-03_23-47-32/chaski-200

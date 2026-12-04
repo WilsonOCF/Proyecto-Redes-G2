@@ -1,0 +1,5 @@
+filas=12000 planificadas=12000 enviadas=12000 ok=12000 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=1.66 p90=17.45 p99=916.99 p99.9=1003.52 max=1027.58 ms
+retraso del despachador (envío − plan): p99=1.160 max=14.407 ms
+salida: /resultados/e9/2026-12-03_23-47-32/chaski-200.csv y /resultados/e9/2026-12-03_23-47-32/chaski-200.json
+chaski run "chaski-200": 12000 peticiones en 1m0s (constante, h1, reutilizar)
