@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CHASKI — tríptico G2</title>
+<!--
+  Tríptico A4 apaisado, dos caras. Se imprime a PDF con:
+    python triptico/imprimir.py
+  Cara 1 (exterior): solapa interior | contraportada | portada
+  Cara 2 (interior): panel 1 | panel 2 | panel 3
+  Todo número sale de resultados/ (ver articulo/cifras.md).
+-->
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 8.6pt; line-height: 1.32; color: #1c1c1c;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .hoja { width: 297mm; height: 210mm; display: grid; grid-template-columns: repeat(3, 99mm); page-break-after: always; overflow: hidden; }
+  .hoja:last-child { page-break-after: auto; }
+  .panel { padding: 9mm 8mm 8mm 8mm; height: 210mm; overflow: hidden; position: relative; }
+  .panel + .panel { border-left: 0.2mm dashed #c9c9c9; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; margin: 0; }
+  h2 { font-size: 13pt; color: #8a2b0e; margin: 0 0 2.2mm; letter-spacing: .2pt; }
+  h3 { font-size: 9.6pt; margin: 3mm 0 1.2mm; }
+  p { margin: 0 0 2mm; }
+  ul { margin: 0 0 2mm; padding-left: 4.2mm; }
+  li { margin-bottom: .9mm; }
+  .capa { display: inline-block; font-size: 6.8pt; font-weight: 700; text-transform: uppercase; letter-spacing: .5pt; padding: .3mm 1.6mm; border-radius: 1mm; background: #f1e3dc; color: #8a2b0e; }
+  table { border-collapse: collapse; width: 100%; font-size: 7.6pt; margin-bottom: 2mm; }
+  th, td { text-align: left; padding: .9mm 1.2mm; border-bottom: .2mm solid #ddd; vertical-align: top; }
+  th { font-size: 7pt; text-transform: uppercase; letter-spacing: .3pt; color: #555; border-bottom: .35mm solid #1c1c1c; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  figure { margin: 1.5mm 0 2mm; }
+  figure img { width: 100%; max-height: 50mm; object-fit: contain; display: block; }
+  figcaption { font-size: 7pt; color: #555; margin-top: .6mm; }
+  .dato { font-family: Georgia, serif; font-size: 20pt; color: #8a2b0e; line-height: 1; }
+  .dato small { font-size: 8pt; color: #1c1c1c; font-family: "Segoe UI", Arial, sans-serif; }
+  .caja { border: .3mm solid #1c1c1c; padding: 2.2mm 2.6mm; margin: 2mm 0; }
+  .falla { border-left: 1mm solid #8a2b0e; padding: 1mm 0 1mm 2.4mm; margin: 2mm 0; background: #faf4f1; }
+  .pie { position: absolute; bottom: 6mm; left: 8mm; right: 8mm; font-size: 6.8pt; color: #666; }
+
+  /* Portada */
+  .portada { background: #1c1c1c; color: #f4efe9; display: flex; flex-direction: column; }
+  .portada .marca { font-family: Georgia, serif; font-size: 40pt; letter-spacing: 3pt; margin-top: 18mm; }
+  .portada .sub { font-size: 12pt; font-family: Georgia, serif; margin-top: 3mm; line-height: 1.3; }
+  .portada .pregunta { margin-top: auto; border-top: .3mm solid #8a6a5c; padding-top: 4mm; font-size: 9.6pt; font-style: italic; }
+  .portada .inst { margin-top: 6mm; font-size: 7.8pt; color: #cfc6bd; }
+  .capas-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: .8mm; margin-top: 10mm; }
+  .capas-bar div { background: #8a2b0e; color: #fff; font-size: 6.4pt; text-align: center; padding: 1.4mm 0; text-transform: uppercase; letter-spacing: .3pt; }
+  .capas-bar div:nth-child(2) { background: #a3401f; } .capas-bar div:nth-child(3) { background: #b85a35; }
+  .capas-bar div:nth-child(4) { background: #c97a55; } .capas-bar div:nth-child(5) { background: #d89c7c; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ============ CARA 1: EXTERIOR ============ -->
+<section class="hoja">
+
+  <!-- Solapa interior: conclusiones -->
+  <div class="panel">
+    <h2>Conclusiones</h2>
+    <p>En los cinco experimentos del avance, <b>el problema apareció primero en la red, no en el servidor</b>.</p>
+    <ul>
+      <li><b>Enlace.</b> Una cola sin gestión en el router multiplicó el ping por 4,2 con el servidor al 0,5 % de CPU. Cambiar la cola a <code>fq_codel</code> lo arregló sin tocar el servidor.</li>
+      <li><b>Transporte.</b> Con 3 % de pérdida, CUBIC usó solo el 19 % del enlace; BBR, el 89 %.</li>
+      <li><b>Aplicación sobre transporte.</b> En la red mala, 6 conexiones HTTP/1.1 ganaron a 1 conexión HTTP/2 (5,0 frente a 11,4 s).</li>
+      <li><b>HTTP/3 no es magia.</b> Con nginx 1.31, H3 no mejoró a H2 en la red mala y sin pérdida tardó el doble. La ventaja teórica de QUIC depende de su implementación.</li>
+    </ul>
+    <h3>Lo que aprendimos del método</h3>
+    <p>Escribir la predicción <b>antes</b> de medir obliga a explicar cada número. Tres predicciones fallaron y se reportan tal cual: eso también es un resultado.</p>
+    <h3>Pendiente para el 11/12</h3>
+    <p>E4 (TIME_WAIT), E3 (puertos del NAT), E8 (pico de visitas y límite de tasa), E9 (<i>coordinated omission</i>) y E1 (calibración con un VPS real).</p>
+  </div>
+
+  <!-- Contraportada -->
+  <div class="panel">
+    <h2>Integrantes — Grupo G2</h2>
+    <table>
+      <tr><th>Integrante</th><th>Capa que explica</th></tr>
+      <tr><td>[Integrante 1]</td><td>Enlace (E2)</td></tr>
+      <tr><td>[Integrante 2]</td><td>Red / NAT (E3, E1)</td></tr>
+      <tr><td>[Integrante 3]</td><td>Transporte (E5, E4)</td></tr>
+      <tr><td>[Integrante 4]</td><td>Seguridad / handshakes (E6)</td></tr>
+      <tr><td>[Integrante 5]</td><td>Aplicación (E7, E8, E9)</td></tr>
+    </table>
+    <h3>Tecnologías</h3>
+    <p>Docker Compose (20 servicios) · Linux <code>tc</code>: netem, HTB, pfifo, fq_codel · NAT con iptables y conntrack · Nginx 1.31 (TLS 1.3, HTTP/1.1, /2, /3) · API en Go + PostgreSQL 16 · CHASKI en Go con quic-go · Prometheus + Grafana · Wireshark/TShark · Python (pandas, SciPy) · LaTeX.</p>
+    <h3>Reproducirlo</h3>
+    <div class="caja" style="font-family: Consolas, monospace; font-size: 7.4pt; line-height: 1.5;">
+      docker compose up -d --wait<br>
+      python lab.py e0 &nbsp;&nbsp;# 21 comprobaciones<br>
+      python lab.py e5 &nbsp;&nbsp;# un experimento<br>
+      python demo/menu.py # «Profesor, elija la capa»
+    </div>
+    <p>Cada número de este tríptico sale de un archivo de <code>resultados/</code>; la lista está en <code>articulo/cifras.md</code>.</p>
+    <h3>Estándares principales</h3>
+    <p style="font-size:7.6pt">RFC 9293 (TCP) · 9000/9001/9002 (QUIC) · 8446 (TLS 1.3) · 9110/9112/9113/9114 (HTTP) · 9438 (CUBIC) · 8289/8290 (CoDel, FQ-CoDel) · 3022 y 4787 (NAT) · 6298 (RTO) · 1034/1035 (DNS).</p>
+    <div class="pie">Curso de Redes y Comunicaciones · FISI · UNMSM · 2026-II</div>
+  </div>
+
+  <!-- Portada -->
+  <div class="panel portada">
+    <div class="marca">CHASKI</div>
+    <div class="sub">Radiografía por capas de un servidor web bajo carga</div>
+    <div class="capas-bar"><div>Enlace</div><div>Red</div><div>Transp.</div><div>Segur.</div><div>Aplic.</div></div>
+    <p style="margin-top:6mm; font-size:8.6pt; color:#e3dbd2">Un generador de tráfico web hecho por nosotros, un laboratorio con tres redes emuladas (fibra, 4G y una red mala) y diez experimentos, uno o dos por capa.</p>
+    <div class="pregunta">Cuando llega mucho tráfico web a un servidor, ¿en qué capa TCP/IP aparece primero el problema y cómo se demuestra con paquetes?</div>
+    <div class="inst">Universidad Nacional Mayor de San Marcos<br>Facultad de Ingeniería de Sistemas e Informática<br>Redes y Comunicaciones · Grupo G2 · Diciembre 2026</div>
+  </div>
+</section>
+
+<!-- ============ CARA 2: INTERIOR ============ -->
+<section class="hoja">
+
+  <!-- Panel 1: problema, método, esquema -->
+  <div class="panel">
+    <h2>El problema</h2>
+    <p>Cuando una web se pone lenta, se suele culpar al servidor. Pero cada visita atraviesa el <b>DNS</b>, la conexión <b>TCP o QUIC</b>, la negociación <b>TLS</b> y la petición <b>HTTP</b>. Además pasa por enlaces con colas y por routers con <b>NAT</b>. Las herramientas de carga solo dicen «tardó 2 s», pero no dicen <b>en qué capa</b> se fue el tiempo.</p>
+    <h3>Nuestra herramienta: CHASKI</h3>
+    <p>Generador en Go que mide por separado DNS, TCP/QUIC, TLS y primer byte, con HTTP/1.1, HTTP/2 y HTTP/3. Usa carga abierta (no se frena si el servidor se frena) y clasifica cada error por capa.</p>
+    <h3>El método, en cada experimento</h3>
+    <p><b>1</b> predicción teórica, escrita en Git antes de medir → <b>2</b> medición repetida (IC 95 %) → <b>3</b> evidencia en paquetes (pcap, <code>ss</code>, <code>tc</code>, conntrack) → <b>4</b> el RFC que lo explica.</p>
+    <h3>Esquema de la red</h3>
+    <svg viewBox="0 0 330 205" width="100%" aria-label="Esquema de red">
+      <defs><marker id="f" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1c1c1c"/></marker></defs>
+      <g font-size="8">
+        <!-- agentes -->
+        <g fill="#fff" stroke="#1c1c1c" stroke-width=".8">
+          <rect x="2" y="18" width="70" height="30" rx="2"/><rect x="2" y="66" width="70" height="30" rx="2"/><rect x="2" y="114" width="70" height="30" rx="2"/>
+        </g>
+        <text x="37" y="31" text-anchor="middle" font-weight="700">agente fibra</text><text x="37" y="42" text-anchor="middle" fill="#555">10 ms · 100 Mbit/s</text>
+        <text x="37" y="79" text-anchor="middle" font-weight="700">agente 4G</text><text x="37" y="90" text-anchor="middle" fill="#555">60 ms · 0,5 % · 20 Mbit/s</text>
+        <text x="37" y="127" text-anchor="middle" font-weight="700">agente mala</text><text x="37" y="138" text-anchor="middle" fill="#555">200 ms · 3 % · 2 Mbit/s</text>
+        <!-- routers -->
+        <g fill="#f1e3dc" stroke="#8a2b0e" stroke-width=".8">
+          <rect x="96" y="18" width="62" height="30" rx="2"/><rect x="96" y="66" width="62" height="30" rx="2"/><rect x="96" y="114" width="62" height="30" rx="2"/>
+        </g>
+        <text x="127" y="31" text-anchor="middle" font-weight="700">router ISP</text><text x="127" y="42" text-anchor="middle" fill="#555">NAT · netem · cola</text>
+        <text x="127" y="79" text-anchor="middle" font-weight="700">router ISP</text><text x="127" y="90" text-anchor="middle" fill="#555">NAT · netem · cola</text>
+        <text x="127" y="127" text-anchor="middle" font-weight="700">router ISP</text><text x="127" y="138" text-anchor="middle" fill="#555">NAT · netem · cola</text>
+        <g stroke="#1c1c1c" stroke-width=".8" marker-end="url(#f)">
+          <line x1="72" y1="33" x2="95" y2="33"/><line x1="72" y1="81" x2="95" y2="81"/><line x1="72" y1="129" x2="95" y2="129"/>
+          <line x1="158" y1="33" x2="181" y2="72"/><line x1="158" y1="81" x2="181" y2="81"/><line x1="158" y1="129" x2="181" y2="90"/>
+          <line x1="250" y1="81" x2="263" y2="81"/>
+        </g>
+        <!-- core -->
+        <rect x="182" y="56" width="68" height="50" rx="2" fill="#1c1c1c"/>
+        <text x="216" y="72" text-anchor="middle" fill="#fff" font-weight="700">edge (Nginx)</text>
+        <text x="216" y="83" text-anchor="middle" fill="#e3dbd2">TLS 1.3 · H1/H2/H3</text>
+        <text x="216" y="94" text-anchor="middle" fill="#e3dbd2">balanceo · límite</text>
+        <rect x="182" y="10" width="68" height="22" rx="2" fill="#fff" stroke="#1c1c1c" stroke-width=".8"/>
+        <text x="216" y="24" text-anchor="middle">CoreDNS g2.lab</text>
+        <!-- dc -->
+        <g fill="#fff" stroke="#1c1c1c" stroke-width=".8">
+          <rect x="264" y="44" width="62" height="16" rx="2"/><rect x="264" y="64" width="62" height="16" rx="2"/><rect x="264" y="84" width="62" height="16" rx="2"/>
+          <rect x="264" y="112" width="62" height="20" rx="2"/>
+        </g>
+        <text x="295" y="55" text-anchor="middle">app-1 (Go)</text><text x="295" y="75" text-anchor="middle">app-2 (Go)</text><text x="295" y="95" text-anchor="middle">app-3 (Go)</text>
+        <text x="295" y="125" text-anchor="middle">PostgreSQL</text>
+        <line x1="295" y1="100" x2="295" y2="111" stroke="#1c1c1c" stroke-width=".8"/>
+        <!-- etiquetas de redes -->
+        <text x="37" y="10" text-anchor="middle" fill="#8a2b0e" font-weight="700">usuarios (10.20.x)</text>
+        <text x="216" y="122" text-anchor="middle" fill="#8a2b0e" font-weight="700">net-core 10.30.0</text>
+        <text x="295" y="38" text-anchor="middle" fill="#8a2b0e" font-weight="700">net-dc 10.40.0</text>
+        <!-- mgmt -->
+        <rect x="2" y="166" width="324" height="34" rx="2" fill="none" stroke="#999" stroke-dasharray="3 2"/>
+        <text x="10" y="180" fill="#555" font-weight="700">net-mgmt 10.50.0 (no pasa por los enlaces emulados)</text>
+        <text x="10" y="192" fill="#555">chaski-ctl lanza la carga · Prometheus cada 2 s · Grafana «Radiografía por capas»</text>
+      </g>
+    </svg>
+    <p>Todo corre en una laptop con Docker; el laboratorio completo usa ≈ 300 MB de RAM. Perfiles medidos (fibra / 4G / mala): RTT 10,5 / 60,5 / 200,5 ms; bajada 95 / 19 / 1,9 Mbit/s.</p>
+  </div>
+
+  <!-- Panel 2: experimentos por capa + E5 -->
+  <div class="panel">
+    <h2>Diez experimentos, por capa</h2>
+    <table>
+      <tr><th>Capa</th><th>Exp.</th><th>Qué se provoca</th></tr>
+      <tr><td><span class="capa">Enlace</span></td><td>E2</td><td>Descargas que llenan la cola del 4G: <i>bufferbloat</i></td></tr>
+      <tr><td><span class="capa">Red</span></td><td>E3</td><td>Agotar los puertos del NAT</td></tr>
+      <tr><td><span class="capa">Red</span></td><td>E1</td><td>Calibrar perfiles con un VPS real</td></tr>
+      <tr><td><span class="capa">Transp.</span></td><td>E5</td><td>Pérdida: CUBIC frente a BBR</td></tr>
+      <tr><td><span class="capa">Transp.</span></td><td>E4</td><td>TIME_WAIT y cola de aceptación llena</td></tr>
+      <tr><td><span class="capa">Segur.</span></td><td>E6</td><td>Costo de los handshakes TCP + TLS / QUIC</td></tr>
+      <tr><td><span class="capa">Aplic.</span></td><td>E7</td><td>Página de 31 objetos: H1, H2 y H3</td></tr>
+      <tr><td><span class="capa">Aplic.</span></td><td>E8</td><td>Pico de visitas, límite 429, balanceo</td></tr>
+      <tr><td><span class="capa">Aplic.</span></td><td>E9</td><td><i>Coordinated omission</i>: medir mal</td></tr>
+      <tr><td><span class="capa">Todas</span></td><td>E0</td><td>Verificación funcional: <b>21/21</b></td></tr>
+    </table>
+    <h3>E6 · Cuánto cuesta abrir una conexión</h3>
+    <p>En la red mala (200 ms), la primera petición cuesta <span class="num"><b>804,5 ms ≈ 4 RTT</b></span> con H1/H2 (DNS + TCP + TLS + petición) y <span class="num"><b>622,4 ms ≈ 3 RTT</b></span> con H3: QUIC junta transporte y TLS. Reutilizando la conexión: <span class="num">201,0 ms = 1 RTT</span>.</p>
+    <h3>E5 · Pérdida de 3 %: CUBIC frente a BBR</h3>
+    <figure><img src="../analisis/figuras/e5-throughput.png" alt="E5 throughput"><figcaption>Descarga de 5 MiB, red mala, 5 repeticiones por caso.</figcaption></figure>
+    <p><span class="dato">4,7×</span> <small>BBR (1,79 Mbit/s) frente a CUBIC (0,38). La fórmula de Mathis predecía 0,41 para CUBIC.</small></p>
+  </div>
+
+  <!-- Panel 3: E2 y E7 -->
+  <div class="panel">
+    <h2>Resultados</h2>
+    <h3>E2 · <i>Bufferbloat</i>: la cola del router, no el servidor</h3>
+    <figure><img src="../analisis/figuras/e2-latencia.png" alt="E2 latencia"></figure>
+    <p>Con 4 descargas llenando el 4G, el ping pasa de <b>60,5 a 255 ms</b>; con <code>fq_codel</code> vuelve a <b>60,5 ms</b> con casi el mismo throughput (19,1 frente a 19,6 Mbit/s). CPU del servidor: 0,5 %.</p>
+    <div class="falla"><b>Predicción fallida:</b> esperábamos ≥ 5× (cola de 1000 paquetes llena ≈ 606 ms); la cola solo llegó a ≈ 300 paquetes.</div>
+    <h3>E7 · H1 frente a H2 y H3 con 3 % de pérdida</h3>
+    <figure><img src="../analisis/figuras/e7-objetos.png" alt="E7 objetos"></figure>
+    <p><b>H1 5,0 s</b> · H2 11,4 s · H3 14,8 s (10 cargas cada uno). Seis conexiones TCP resisten mejor la pérdida que una (Mann-Whitney p = 0,003); H2 y H3 no se distinguen (p = 0,21).</p>
+  </div>
+</section>
+
+</body>
+</html>
