@@ -18,7 +18,7 @@
 - [ ] `python lab.py demo restaurar` → «perfiles, algoritmo de congestión y edge restaurados».
 
 ## 15 minutos antes
-- [ ] `python demo/menu.py` y abrir http://127.0.0.1:8765. Cada tarjeta debe mostrar «Resultado grabado el …».
+- [ ] `python demo/menu.py` y abrir http://127.0.0.1:8765. Toca las 5 paradas del camino: cada una debe mostrar su animación y el resultado grabado. Prueba también la vista «Lo que medimos». Si la interfaz nueva falla, el menú anterior sigue en http://127.0.0.1:8765/clasico.
 - [ ] Probar **un** botón corto (Seguridad, ≈ 7 s) para calentar.
 - [ ] Grafana en http://127.0.0.1:3000, panel «Radiografía por capas».
 - [ ] Wireshark abierto con un pcap ya descifrado (keylog en *Preferencias → Protocols → TLS*).

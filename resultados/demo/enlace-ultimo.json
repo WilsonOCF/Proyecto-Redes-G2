@@ -13,14 +13,14 @@
  "unidad": "ms",
  "capa": "enlace",
  "ok": true,
- "valor_antes": 286.0,
+ "valor_antes": 305.0,
  "valor_despues": 60.5,
  "detalle": [
-  "ping sin carga: 60.5 ms",
-  "pfifo: 286.0 ms (4.7×), backlog 420669b 278p",
-  "fq_codel: 60.5 ms (1.0×), backlog 9084b 6p"
+  "ping sin carga: 60.4 ms",
+  "pfifo: 305.0 ms (5.0×), backlog 696440b 460p",
+  "fq_codel: 60.5 ms (1.0×), backlog 0b 0p"
  ],
- "fecha": "03/12/2026 23:57:01",
- "duracion_s": 45.5,
- "carpeta": "resultados\\demo\\2026-12-03_23-56-15"
+ "fecha": "04/12/2026 00:06:10",
+ "duracion_s": 43.9,
+ "carpeta": "resultados\\demo\\2026-12-04_00-05-27"
 }

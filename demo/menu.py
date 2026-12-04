@@ -19,6 +19,13 @@ RAIZ = Path(__file__).resolve().parent.parent
 CAPAS = ["enlace", "red", "transporte", "seguridad", "aplicacion", "restaurar"]
 PUERTO = 8765
 candado = threading.Lock()          # una demo a la vez
+WEB = Path(__file__).resolve().parent / "web"
+ARCHIVOS = {                        # lo único que se sirve como archivo (nada de rutas libres)
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/estilo.css": ("estilo.css", "text/css; charset=utf-8"),
+    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/escenas.js": ("escenas.js", "text/javascript; charset=utf-8"),
+}
 
 
 def ejecutar(capa):
@@ -47,15 +54,22 @@ class Manejador(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(cuerpo)
 
+    def _archivo(self, ruta, tipo):
+        cuerpo = ruta.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", tipo)
+        self.send_header("Content-Length", str(len(cuerpo)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(cuerpo)
+
     def do_GET(self):
         u = urlparse(self.path)
-        if u.path == "/":
-            cuerpo = (Path(__file__).parent / "menu.html").read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(cuerpo)))
-            self.end_headers()
-            self.wfile.write(cuerpo)
+        if u.path in ARCHIVOS:                       # interfaz nueva (demo/web): lista fija de archivos
+            nombre, tipo = ARCHIVOS[u.path]
+            self._archivo(WEB / nombre, tipo)
+        elif u.path == "/clasico":                   # menú anterior, de respaldo
+            self._archivo(Path(__file__).parent / "menu.html", "text/html; charset=utf-8")
         elif u.path == "/api/grabado":
             capa = parse_qs(u.query).get("capa", [""])[0]
             if capa not in CAPAS:

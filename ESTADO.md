@@ -151,7 +151,7 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - E1: no ejecutado (necesita fibra y 4G reales del humano; script `experimentos/e1/medir_vps.py`, análisis `analisis/e1.py`). Sin verificar: origen de los HTTP 500 de E8.
 
 ### F13 (03/12/2026)
-- `python demo/menu.py` (127.0.0.1:8765) + `python lab.py demo <capa>`. Criterio cumplido: 3 rondas × 5 botones = **15/15 ok** sin reiniciar; tiempos 43–46 / 13 / 30–33 / 7 / 53 s (enlace / red / transporte / seguridad / aplicación), todos ≤ 60 s. Tabla completa en `docs/explicaciones/F13.md`.
+- `python demo/menu.py` (127.0.0.1:8765) + `python lab.py demo <capa>`. Desde el 04/12 la página es la interfaz visual de `demo/web/` (camino con 5 paradas, animaciones, medición en vivo, vista «Lo que medimos»); el menú anterior sigue en `/clasico`. Criterio cumplido: 3 rondas × 5 botones = **15/15 ok** sin reiniciar; tiempos 43–46 / 13 / 30–33 / 7 / 53 s (enlace / red / transporte / seguridad / aplicación), todos ≤ 60 s. Tabla completa en `docs/explicaciones/F13.md`.
 - `demo restaurar` deja perfiles de fábrica, CUBIC y edge. Zona `demo` de nginx = 315 r/s (0,9·C de E8).
 - Pendiente humano: video de respaldo de cada botón y ensayos.
 
