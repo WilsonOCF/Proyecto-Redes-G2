@@ -13,8 +13,8 @@
 | F06 | Agentes + control + Prometheus + Grafana | hecho | 30/11/2026 |
 | F07 | lab.py + capturas + E0 + E6 | hecho | 30/11/2026 |
 | F08 | E5 + E2 | hecho (E2 pfifo bajo lo predicho) | 03/12/2026 |
-| F09 | E7 + análisis | pendiente | |
-| F10 | Avance del artículo + repaso (HITO 04/12) | pendiente | |
+| F09 | E7 + análisis | hecho (2 predicciones fallidas) | 03/12/2026 |
+| F10 | Avance del artículo + repaso (HITO 04/12) | hecho (faltan nombres) | 03/12/2026 |
 | F11 | E4 + E3 | pendiente | |
 | F12 | E8 + E1 + E9 | pendiente | |
 | F13 | Menú "Profesor, elija la capa" | pendiente | |
@@ -129,3 +129,14 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - E2 (`resultados/e2/2026-12-03_22-43-50/`, 4G con pérdida 0 %, 5 reps): ping 60,5 / **255,0** / 60,5 ms (sin carga / pfifo / fq_codel). **Predicción pfifo falló** (400–700 ms y ≥ 5×; medido 4,2×): backlog mediana 306, máx. 532, 0 descartes. fq_codel: 421–572 descartes CoDel, throughput 19,1 frente a 19,6 Mbit/s. CPU edge ≈ 0,5 %.
 - Hipótesis sin verificar (E2): descargas de 5 MiB cortas + HyStart → la cola no se llena. Cambio en el edge: `/healthz` en 8081 y servidor 8082 `backlog=8` (para E4), zona `demo` (F13).
 - Notas: BBR exige `modprobe tcp_bbr` tras cada arranque de WSL (`lab.py e5` lo hace). Análisis con `analisis/.venv` (pandas, scipy, matplotlib). Commits y push como WilsonOCF (`gh auth switch -u WilsonOCF`; remoto `destino`).
+
+### F09 (03/12/2026; predicción en `experimentos/e7/ficha.md`, commiteada antes)
+- E7 (`resultados/e7/2026-12-03_22-52-56/`, 120/120 cargas, orden aleatorio, semilla 2026): fibra H1/H2/H3 160 / 129 / 132 ms; 4g 948 / 749 / 771; mala 0 % 4430 / 3870 / **7814**; mala 3 % **4999** / 11 368 / 14 809 ms.
+- Cumplido: H1 < H2 en mala 3 % (p = 0,0028, Cliff −0,80); H2 ≈ H3 en mala 3 % (p = 0,21). Fuera de rango: 4g H1 y H3, mala 0 % H1 y H3.
+- **Fallidas:** HOL (15.º/total H3 0,82 > H2 0,56, p = 0,0017; se predijo lo contrario) y H3 en mala 0 % el doble que H2 (9/10 cargas con HTML en ≈ 1226 ms frente a 820). Hipótesis sin verificar: CC de nginx QUIC. pcap + keylog en mala 3 % guardados localmente (no en Git).
+
+### F10 (03/12/2026)
+- `articulo/main.pdf` 5 págs. (IEEEtran, `chaski/tex:1`): resumen, E0, E6, E5, E2, E7, discusión preliminar; `cifras.md` = cifra → archivo. `docs/repaso-test.md` 34 preguntas; `docs/demo-0412.md` con números medidos.
+- Pendiente humano: nombres de integrantes en `main.tex`, verificar la referencia de Mathis y los títulos de RFC, capturas de Wireshark.
+- Ojo al editar: el Bash de Claude Code convierte `\\` en `\` en comandos (rompió filas de tablas LaTeX); usar archivos escritos con Write.
+
