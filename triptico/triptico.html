@@ -64,17 +64,17 @@
   <!-- Solapa interior: conclusiones -->
   <div class="panel">
     <h2>Conclusiones</h2>
-    <p>En los cinco experimentos del avance, <b>el problema apareció primero en la red, no en el servidor</b>.</p>
+    <p>En accesos lentos o con pérdida, <b>el problema apareció antes en la red que en el servidor</b>.</p>
     <ul>
-      <li><b>Enlace.</b> Una cola sin gestión en el router multiplicó el ping por 4,2 con el servidor al 0,5 % de CPU. Cambiar la cola a <code>fq_codel</code> lo arregló sin tocar el servidor.</li>
-      <li><b>Transporte.</b> Con 3 % de pérdida, CUBIC usó solo el 19 % del enlace; BBR, el 89 %.</li>
-      <li><b>Aplicación sobre transporte.</b> En la red mala, 6 conexiones HTTP/1.1 ganaron a 1 conexión HTTP/2 (5,0 frente a 11,4 s).</li>
-      <li><b>HTTP/3 no es magia.</b> Con nginx 1.31, H3 no mejoró a H2 en la red mala y sin pérdida tardó el doble. La ventaja teórica de QUIC depende de su implementación.</li>
+      <li><b>Enlace.</b> Una cola sin gestión multiplicó el ping por 4,2 con el servidor al 0,5 % de CPU; <code>fq_codel</code> lo devolvió a 60,5 ms.</li>
+      <li><b>Red.</b> Un NAT con 1000 puertos admitió exactamente 1000 conexiones; la siguiente no recibe error: su SYN se pierde.</li>
+      <li><b>Transporte.</b> Un cliente no pasa de 471 conexiones nuevas/s por el TIME_WAIT. Con 3 % de pérdida, CUBIC usó el 19 % del enlace y BBR el 89 %.</li>
+      <li><b>Aplicación.</b> En la red mala, 6 conexiones HTTP/1.1 ganaron a 1 de HTTP/2 (5,0 frente a 11,4 s), y HTTP/3 no mejoró a HTTP/2.</li>
+      <li><b>Servidor.</b> Solo en un pico de 3 veces su capacidad (350 pet/s) el servidor fue el problema. La mejor ayuda fue rechazar pronto: con el límite 429, el p99 fue de 71 ms frente a 9,9 s.</li>
     </ul>
     <h3>Lo que aprendimos del método</h3>
-    <p>Escribir la predicción <b>antes</b> de medir obliga a explicar cada número. Tres predicciones fallaron y se reportan tal cual: eso también es un resultado.</p>
-    <h3>Pendiente para el 11/12</h3>
-    <p>E4 (TIME_WAIT), E3 (puertos del NAT), E8 (pico de visitas y límite de tasa), E9 (<i>coordinated omission</i>) y E1 (calibración con un VPS real).</p>
+    <p>Escribir la predicción <b>antes</b> de medir obliga a explicar cada número. Siete predicciones fallaron total o parcialmente y se reportan tal cual: eso también es un resultado.</p>
+    <p style="font-size:7.6pt; color:#555">Pendiente: E1, la calibración con un VPS desde fibra y 4G reales.</p>
   </div>
 
   <!-- Contraportada -->
@@ -99,7 +99,7 @@
     </div>
     <p>Cada número de este tríptico sale de un archivo de <code>resultados/</code>; la lista está en <code>articulo/cifras.md</code>.</p>
     <h3>Estándares principales</h3>
-    <p style="font-size:7.6pt">RFC 9293 (TCP) · 9000/9001/9002 (QUIC) · 8446 (TLS 1.3) · 9110/9112/9113/9114 (HTTP) · 9438 (CUBIC) · 8289/8290 (CoDel, FQ-CoDel) · 3022 y 4787 (NAT) · 6298 (RTO) · 1034/1035 (DNS).</p>
+    <p style="font-size:7.6pt">RFC 9293 (TCP) · 9000/9001/9002 (QUIC) · 8446 (TLS 1.3) · 9110/9112/9113/9114 (HTTP) · 9438 (CUBIC) · 8289/8290 (CoDel, FQ-CoDel) · 3022 y 5382 (NAT) · 6585 (429) · 6298 (RTO) · 1034/1035 (DNS).</p>
     <div class="pie">Curso de Redes y Comunicaciones · FISI · UNMSM · 2026-II</div>
   </div>
 
