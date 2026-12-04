@@ -130,8 +130,13 @@ func (e *Escenario) porDefecto() {
 // Validar revisa combinaciones imposibles antes de generar carga.
 func (e *Escenario) Validar() error {
 	u, err := url.Parse(e.URL)
-	if err != nil || u.Scheme != "https" || u.Host == "" {
-		return fmt.Errorf("url %q: debe ser https://host", e.URL)
+	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
+		return fmt.Errorf("url %q: debe ser https://host (o http://host solo con h1)", e.URL)
+	}
+	// http:// en claro solo tiene sentido con HTTP/1.1 (E4 y E9: puertos 8081/8082 del edge,
+	// sin TLS, para medir TCP puro). H2 y H3 en este laboratorio siempre van con TLS.
+	if u.Scheme == "http" && e.Proto != "h1" {
+		return fmt.Errorf("url %q: http:// en claro solo con proto h1", e.URL)
 	}
 	switch e.Proto {
 	case "h1", "h2", "h3":

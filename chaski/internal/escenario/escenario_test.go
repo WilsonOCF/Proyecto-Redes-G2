@@ -65,8 +65,11 @@ func TestEscenariosInvalidos(t *testing.T) {
 			t.Errorf("%s: debería fallar", nombre)
 		}
 	}
-	if _, err := Leer([]byte(strings.Replace(base, "https", "http", 1))); err == nil {
-		t.Error("http sin TLS debería fallar")
+	if _, err := Leer([]byte(strings.Replace(base, "https", "http", 1) + "proto: h2\n")); err == nil {
+		t.Error("http sin TLS con h2 debería fallar")
+	}
+	if _, err := Leer([]byte(strings.Replace(base, "https", "http", 1) + "proto: h1\n")); err != nil {
+		t.Errorf("http en claro con h1 debería aceptarse (E4/E9): %v", err)
 	}
 	if e, err := Leer([]byte(base + "conexion: nueva\n")); err != nil || e.Cierre != "cliente" {
 		t.Errorf("nueva sin cierre debe quedar en cierre: cliente (err=%v)", err)
