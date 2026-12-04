@@ -1,0 +1,4 @@
+CHASKI pagina  https://tienda.g2.lab/pagina/  proto=h3  reps=1  (1 HTML + 30 objetos)
+rep  total_ms  html_ms  objetos_ok  conexiones  bytes  primer_obj_ms  ultimo_obj_ms
+  1   13727.9   1226.5       31/31           1  630953         2634.1        13727.9
+página completa: 1 de 1 repeticiones; total_ms mín 13727.9  mediana 13727.9  máx 13727.9
