@@ -15,7 +15,7 @@
 | F08 | E5 + E2 | hecho (E2 pfifo bajo lo predicho) | 03/12/2026 |
 | F09 | E7 + análisis | hecho (2 predicciones fallidas) | 03/12/2026 |
 | F10 | Avance del artículo + repaso (HITO 04/12) | hecho (faltan nombres) | 03/12/2026 |
-| F11 | E4 + E3 | pendiente | |
+| F11 | E4 + E3 | hecho (2 predicciones fallidas) | 03/12/2026 |
 | F12 | E8 + E1 + E9 | pendiente | |
 | F13 | Menú "Profesor, elija la capa" | pendiente | |
 | F14 | Artículo final, tríptico, entregables, demo | pendiente | |
@@ -139,4 +139,9 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - `articulo/main.pdf` 5 págs. (IEEEtran, `chaski/tex:1`): resumen, E0, E6, E5, E2, E7, discusión preliminar; `cifras.md` = cifra → archivo. `docs/repaso-test.md` 34 preguntas; `docs/demo-0412.md` con números medidos.
 - Pendiente humano: nombres de integrantes en `main.tex`, verificar la referencia de Mathis y los títulos de RFC, capturas de Wireshark.
 - Ojo al editar: el Bash de Claude Code convierte `\\` en `\` en comandos (rompió filas de tablas LaTeX); usar archivos escritos con Write.
+
+### F11 (03/12/2026; predicciones en `experimentos/e4/ficha.md` y `e3/ficha.md`, commiteadas antes)
+- E4 (`resultados/e4/2026-12-03_23-18-02/`): cliente-cierra **471/s** (28 232 TIME_WAIT, 95 308 `sin_puertos` en 5,8 ms, bloques de 30 s); servidor-cierra 1000/s, 0 errores, edge **14 005** TW (predicho ≈ 60 000: falló; hipótesis RFC 6191 sin verificar); reutilizar 1000/s. E4b: escalones 1/3 s (lineal 0) y 1/2 s (lineal 4); 39 % afectadas; ListenOverflows = SYN retransmitidos (1570).
+- E3 (`resultados/e3/2026-12-03_23-31-30/`): 1100 conexiones → **1000 ESTABLISHED** (puertos 20000–20999) + 100 en SYN-SENT (`insert_failed`/`drop` > 0). Tasa 20/s: **3000/3000 sin fallos** con 1000 entradas TIME_WAIT en conntrack (predicho tope 8,3/s: falló; el kernel 6.18 reutiliza el TW de conntrack, era la «posible sorpresa» escrita antes).
+- Arreglos: CHASKI acepta `http://` solo con h1 (imagen `chaski/agente:f06` reconstruida y agentes y ctl recreados); `chaski_junto_a` monta el volumen `chaski_certs`; `E3_SOCKETS` usa `poll()`. Dos corridas fallidas sin datos (E4 ×2, E3 ×1) se borraron.
 
