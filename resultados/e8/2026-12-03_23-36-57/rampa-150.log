@@ -1,0 +1,5 @@
+filas=3000 planificadas=3000 enviadas=3000 ok=3000 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=15.58 p90=16.62 p99=18.34 p99.9=53.82 max=62.91 ms
+retraso del despachador (envío − plan): p99=1.148 max=6.271 ms
+salida: /resultados/e8/2026-12-03_23-36-57/rampa-150.csv y /resultados/e8/2026-12-03_23-36-57/rampa-150.json
+chaski run "rampa-150": 3000 peticiones en 20s (constante, h2, reutilizar)

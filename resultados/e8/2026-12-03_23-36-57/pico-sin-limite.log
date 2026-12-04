@@ -1,0 +1,5 @@
+filas=28000 planificadas=28000 enviadas=28000 ok=12052 errores=map[http_5xx:8580 otro:11 reset:2 timeout_respuesta:7355] esperas_por_maximo=0
+latencia desde el plan: p50=2707.45 p90=8527.87 p99=9904.13 p99.9=10002.43 max=10002.43 ms
+retraso del despachador (envío − plan): p99=1.228 max=22.271 ms
+salida: /resultados/e8/2026-12-03_23-36-57/pico-sin-limite.csv y /resultados/e8/2026-12-03_23-36-57/pico-sin-limite.json
+chaski run "pico-sin-limite": 28000 peticiones en 1m0s (pico, h2, reutilizar)

@@ -21,3 +21,4 @@ Dato previo (F02): un backend con 0,5 CPU da ≈ 97 pet/s en `/api/buscar`; los 
 | Balanceo con app-3 lenta (≈ 0,6·C) | `round_robin` da 1/3 a cada una; app-3 con 0,2 CPU (≈ 40 pet/s) recibe más de lo que puede → su cola crece → **p99 global > 1 s**. `least_conn` le manda menos (≈ 20–25 % en vez de 33 %) → **p99 < 300 ms** |
 
 - El cuello de botella **no** es el enlace (fibra, 100 Mbit/s; cada respuesta pesa poco) ni la CPU del agente: se mostrará con `docker stats`.
+

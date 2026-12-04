@@ -1,0 +1,17 @@
+chaski-chaski-ctl-1 0.00%
+chaski-agente-fibra-1 21.90%
+chaski-agente-4g-1 0.18%
+chaski-agente-mala-1 0.00%
+chaski-isp-fibra-1 0.00%
+chaski-isp-mala-1 0.00%
+chaski-isp-4g-1 0.00%
+chaski-nginx-exporter-1 0.00%
+chaski-edge-1 12.33%
+chaski-grafana-1 0.19%
+chaski-bench-1 3.08%
+chaski-coredns-1 2.25%
+chaski-app-1-1 51.62%
+chaski-app-3-1 48.51%
+chaski-prometheus-1 0.14%
+chaski-app-2-1 48.89%
+chaski-postgres-1 0.00%

@@ -1,0 +1,14 @@
+nombre: rampa-400
+url: https://tienda.g2.lab
+proto: h2
+conexion: reutilizar
+perfil: fibra
+max_en_vuelo: 20000
+timeout: 10s
+rutas:
+  - { ruta: /api/buscar, peso: 1 }
+carga:
+  tipo: constante
+  tasa: 400
+  duracion: 20s
+salida: /resultados/e8/2026-12-03_23-36-57/rampa-400

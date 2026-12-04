@@ -1,0 +1,5 @@
+filas=28000 planificadas=28000 enviadas=28000 ok=13349 errores=map[http_429:14651] esperas_por_maximo=0
+latencia desde el plan: p50=15.10 p90=15.89 p99=70.85 p99.9=104.13 max=163.71 ms
+retraso del despachador (envío − plan): p99=1.132 max=6.903 ms
+salida: /resultados/e8/2026-12-03_23-36-57/pico-con-limite.csv y /resultados/e8/2026-12-03_23-36-57/pico-con-limite.json
+chaski run "pico-con-limite": 28000 peticiones en 1m0s (pico, h2, reutilizar)

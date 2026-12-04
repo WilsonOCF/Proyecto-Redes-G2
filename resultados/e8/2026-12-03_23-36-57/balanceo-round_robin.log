@@ -1,0 +1,5 @@
+filas=8400 planificadas=8400 enviadas=8400 ok=7091 errores=map[timeout_respuesta:1309] esperas_por_maximo=0
+latencia desde el plan: p50=15.58 p90=5275.65 p99=8593.41 p99.9=9895.93 max=9977.85 ms
+retraso del despachador (envío − plan): p99=1.307 max=10.719 ms
+salida: /resultados/e8/2026-12-03_23-36-57/balanceo-round_robin.csv y /resultados/e8/2026-12-03_23-36-57/balanceo-round_robin.json
+chaski run "balanceo-round_robin": 8400 peticiones en 40s (constante, h2, reutilizar)

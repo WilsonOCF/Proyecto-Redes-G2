@@ -1,0 +1,5 @@
+filas=8400 planificadas=8400 enviadas=8400 ok=8400 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=15.08 p90=15.78 p99=61.50 p99.9=82.05 max=105.73 ms
+retraso del despachador (envío − plan): p99=1.118 max=8.255 ms
+salida: /resultados/e8/2026-12-03_23-36-57/balanceo-least_conn.csv y /resultados/e8/2026-12-03_23-36-57/balanceo-least_conn.json
+chaski run "balanceo-least_conn": 8400 peticiones en 40s (constante, h2, reutilizar)
