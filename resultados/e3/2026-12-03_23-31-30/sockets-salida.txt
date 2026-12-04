@@ -1,0 +1,1 @@
+{"pedidas": 1100, "establecidas": 1000, "fallidas": 0, "sin_respuesta": 100, "segundos": 22.4}

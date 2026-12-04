@@ -1,0 +1,16 @@
+nombre: e3-tasa-nueva
+url: http://10.30.0.80:8081
+proto: h1
+perfil: fibra
+max_en_vuelo: 2000
+timeout: 10s
+timeout_conexion: 10s
+rutas:
+  - { ruta: /healthz, peso: 1 }
+conexion: nueva
+cierre: cliente
+carga:
+  tipo: constante
+  tasa: 20
+  duracion: 150s
+salida: /resultados/e3/2026-12-03_23-31-30/e3-tasa-nueva

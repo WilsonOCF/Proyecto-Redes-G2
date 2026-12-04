@@ -1,0 +1,5 @@
+filas=1200 planificadas=1200 enviadas=1200 ok=1200 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=11.49 p90=11.95 p99=14.12 p99.9=22.09 max=23.55 ms
+retraso del despachador (envío − plan): p99=2.535 max=12.783 ms
+salida: /resultados/e3/2026-12-03_23-31-30/e3-tasa-reutilizar.csv y /resultados/e3/2026-12-03_23-31-30/e3-tasa-reutilizar.json
+chaski run "e3-tasa-reutilizar": 1200 peticiones en 1m0s (constante, h1, reutilizar)

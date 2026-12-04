@@ -1,0 +1,32 @@
+## conntrack -C
+1000
+## conntrack ESTABLISHED a :8081
+1000
+## puertos traducidos (mín, máx, distintos)
+20000 20999 1000
+## conntrack -S
+cpu=0   	found=1138 invalid=0 insert=0 insert_failed=8 drop=8 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=1   	found=0 invalid=0 insert=0 insert_failed=0 drop=0 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=2   	found=10822 invalid=0 insert=0 insert_failed=84 drop=84 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=3   	found=1920 invalid=0 insert=0 insert_failed=15 drop=15 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=4   	found=15379 invalid=0 insert=0 insert_failed=120 drop=120 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=5   	found=768 invalid=0 insert=0 insert_failed=6 drop=6 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=6   	found=3 invalid=0 insert=0 insert_failed=0 drop=0 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=7   	found=310 invalid=0 insert=0 insert_failed=0 drop=0 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=8   	found=5009 invalid=0 insert=0 insert_failed=31 drop=31 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=9   	found=768 invalid=0 insert=0 insert_failed=6 drop=6 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=10  	found=846 invalid=0 insert=0 insert_failed=1 drop=1 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=11  	found=2307 invalid=0 insert=0 insert_failed=18 drop=18 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=12  	found=9116 invalid=0 insert=0 insert_failed=42 drop=42 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=13  	found=30493 invalid=0 insert=0 insert_failed=189 drop=189 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=14  	found=25184 invalid=0 insert=0 insert_failed=190 drop=190 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=15  	found=4282 invalid=0 insert=0 insert_failed=33 drop=33 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=16  	found=2227 invalid=0 insert=0 insert_failed=15 drop=15 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=17  	found=15104 invalid=0 insert=0 insert_failed=118 drop=118 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=18  	found=12930 invalid=0 insert=0 insert_failed=54 drop=54 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0 
+cpu=19  	found=8960 invalid=0 insert=0 insert_failed=70 drop=70 early_drop=0 error=0 search_restart=0 clash_resolve=0 chaintoolong=0
+## agente: ESTAB / SYN-SENT
+1000 / 100
+
+## salida de sockets.py
+{"pedidas": 1100, "establecidas": 1000, "fallidas": 0, "sin_respuesta": 100, "segundos": 22.4}

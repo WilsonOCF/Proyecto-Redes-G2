@@ -1,0 +1,119 @@
+{
+  "escenario": "e3-tasa-nueva",
+  "perfil": "fibra",
+  "proto": "h1",
+  "conexion": "nueva",
+  "cierre": "cliente",
+  "carga": {
+    "tipo": "constante",
+    "tasa": 20,
+    "duracion_ns": 150000000000,
+    "semilla": 0,
+    "base": 0,
+    "max": 0,
+    "inicio_ns": 0,
+    "duracion_pico_ns": 0
+  },
+  "despacho": {
+    "planificadas": 3000,
+    "enviadas": 3000,
+    "esperas_por_maximo": 0,
+    "no_enviadas": 0
+  },
+  "max_en_vuelo": 2000,
+  "filas_csv": 3000,
+  "correctas": 3000,
+  "reutilizadas": 0,
+  "errores": {},
+  "estados_http": {
+    "200": 3000
+  },
+  "duracion_real_s": 149.976826752,
+  "tasa_real_pet_s": 20.003090243806575,
+  "bytes_cuerpo": 9000,
+  "latencia_desde_plan": {
+    "n": 3000,
+    "media_ms": 22.233914666666667,
+    "p50_ms": 22.095,
+    "p90_ms": 22.655,
+    "p99_ms": 27.599,
+    "p99_9_ms": 31.903,
+    "max_ms": 35.071
+  },
+  "latencia_desde_envio": {
+    "n": 3000,
+    "media_ms": 21.530546666666666,
+    "p50_ms": 21.423,
+    "p90_ms": 21.807,
+    "p99_ms": 26.287,
+    "p99_9_ms": 31.295,
+    "max_ms": 34.143
+  },
+  "retraso_despacho": {
+    "n": 3000,
+    "media_ms": 0.7027466666666666,
+    "p50_ms": 0.707,
+    "p90_ms": 1.076,
+    "p99_ms": 1.501,
+    "p99_9_ms": 8.043,
+    "max_ms": 10.599
+  },
+  "fases": {
+    "dns": {
+      "n": 0,
+      "media_ms": 0,
+      "p50_ms": 0,
+      "p90_ms": 0,
+      "p99_ms": 0,
+      "p99_9_ms": 0,
+      "max_ms": 0
+    },
+    "tcp": {
+      "n": 3000,
+      "media_ms": 10.759553333333333,
+      "p50_ms": 10.711,
+      "p90_ms": 10.935,
+      "p99_ms": 13.671,
+      "p99_9_ms": 19.375,
+      "max_ms": 20.943
+    },
+    "tls": {
+      "n": 3000,
+      "media_ms": 0.001,
+      "p50_ms": 0.001,
+      "p90_ms": 0.001,
+      "p99_ms": 0.001,
+      "p99_9_ms": 0.001,
+      "max_ms": 0.001
+    },
+    "transf": {
+      "n": 3000,
+      "media_ms": 0.07008966666666668,
+      "p50_ms": 0.064,
+      "p90_ms": 0.086,
+      "p99_ms": 0.192,
+      "p99_9_ms": 0.327,
+      "max_ms": 1.441
+    },
+    "ttfb": {
+      "n": 3000,
+      "media_ms": 10.572090666666666,
+      "p50_ms": 10.511,
+      "p90_ms": 10.695,
+      "p99_ms": 12.807,
+      "p99_9_ms": 20.239,
+      "max_ms": 23.135
+    }
+  },
+  "por_ruta_desde_plan": {
+    "/healthz": {
+      "n": 3000,
+      "media_ms": 22.233914666666667,
+      "p50_ms": 22.095,
+      "p90_ms": 22.655,
+      "p99_ms": 27.599,
+      "p99_9_ms": 31.903,
+      "max_ms": 35.071
+    }
+  }
+}

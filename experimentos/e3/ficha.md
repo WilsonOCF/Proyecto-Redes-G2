@@ -23,7 +23,24 @@
 - **Mitigación:** con `reutilizar`, 20 peticiones/s usan 1 sola conexión → 1 sola traducción → 0 fallos.
 
 ## Resultado medido
-pendiente
+Corrida `resultados/e3/2026-12-03_23-31-30/` (`resumen.md`, `principal.txt`, `sockets-salida.txt`, `conntrack-*.txt`; pcap de los SYN en `isp-fibra`, no se sube). Router `isp-fibra` con NAT limitado a los puertos 20000–20999.
+
+**Principal (1100 conexiones simultáneas que se quedan abiertas):**
+- `sockets.py`: pedidas 1100, **establecidas 1000**, fallidas (RST) **0**, **sin respuesta tras 20 s: 100**.
+- `conntrack` en `isp-fibra`: **1000** entradas ESTABLISHED hacia :8081, con puertos traducidos **20000 a 20999 (1000 distintos)**; `conntrack -C` = 1000.
+- En el agente: 1000 ESTABLISHED / **100 SYN-SENT** (el SYN sigue reintentándose).
+- `conntrack -S`: `insert_failed` = 1000 y `drop` = 1000 (contadores acumulados desde que arrancó el router; incluyen un intento anterior que falló por un error del script, sin datos).
+
+**Variante de tasa (20 conexiones nuevas/s, 150 s) y mitigación:**
+
+| Caso | Peticiones | Éxitos | Errores | Éxitos/s desde t = 60 s | conntrack máx. | TIME_WAIT máx. en conntrack |
+|---|---|---|---|---|---|---|
+| tasa-nueva | 3000 | **3000** | **0** | **20,0** | 1000 | 1000 |
+| tasa-reutilizar | 1200 | 1200 | 0 | — | 3 | 2 |
 
 ## ¿Se cumplió?
-pendiente
+- **Principal: SÍ, exacto.** Caben 1000 conexiones (una por puerto) y las 100 restantes no fallan con RST: el router descarta su SYN (`insert_failed`/`drop` > 0) y el cliente se queda reintentando (SYN-SENT), como se predijo. El servidor no tiene ningún problema: el límite está en la **capa de red del router**.
+- **Variante de tasa: la predicción principal NO se cumplió; pasó la «posible sorpresa» escrita antes de medir.** Se predijo un tope de ≈ 8,3/s y ≈ 58 % de fallos después de t ≈ 50 s. Se midió **20/s sin un solo fallo durante 150 s**, aunque conntrack llegó a **1000 entradas, todas en TIME_WAIT**: los 1000 puertos estaban «ocupados» por conexiones cerradas y aun así las nuevas salían. Conclusión: el kernel 6.18 **reutiliza** (desaloja) una entrada TIME_WAIT de conntrack cuando hace falta su puerto para una conexión nueva, así que el TIME_WAIT de conntrack **no** limita la tasa. No se identificó con paquetes qué parte de netfilter lo hace (queda como explicación pendiente).
+- **Mitigación `reutilizar`: SÍ** (1200/1200 con 3 entradas de conntrack como máximo).
+- Lección para la demo: **lo que agota el NAT son las conexiones abiertas a la vez, no la tasa de conexiones cortas** (en este kernel).
+

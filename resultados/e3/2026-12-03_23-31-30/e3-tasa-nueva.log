@@ -1,0 +1,5 @@
+filas=3000 planificadas=3000 enviadas=3000 ok=3000 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=22.09 p90=22.66 p99=27.60 p99.9=31.90 max=35.07 ms
+retraso del despachador (envío − plan): p99=1.501 max=10.599 ms
+salida: /resultados/e3/2026-12-03_23-31-30/e3-tasa-nueva.csv y /resultados/e3/2026-12-03_23-31-30/e3-tasa-nueva.json
+chaski run "e3-tasa-nueva": 3000 peticiones en 2m30s (constante, h1, nueva)
