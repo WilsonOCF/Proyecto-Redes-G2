@@ -16,7 +16,7 @@
 | F09 | E7 + análisis | hecho (2 predicciones fallidas) | 03/12/2026 |
 | F10 | Avance del artículo + repaso (HITO 04/12) | hecho (faltan nombres) | 03/12/2026 |
 | F11 | E4 + E3 | hecho (2 predicciones fallidas) | 03/12/2026 |
-| F12 | E8 + E1 + E9 | pendiente | |
+| F12 | E8 + E1 + E9 | hecho E8 y E9; E1 lo hace el humano | 03/12/2026 |
 | F13 | Menú "Profesor, elija la capa" | pendiente | |
 | F14 | Artículo final, tríptico, entregables, demo | pendiente | |
 
@@ -144,4 +144,9 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - E4 (`resultados/e4/2026-12-03_23-18-02/`): cliente-cierra **471/s** (28 232 TIME_WAIT, 95 308 `sin_puertos` en 5,8 ms, bloques de 30 s); servidor-cierra 1000/s, 0 errores, edge **14 005** TW (predicho ≈ 60 000: falló; hipótesis RFC 6191 sin verificar); reutilizar 1000/s. E4b: escalones 1/3 s (lineal 0) y 1/2 s (lineal 4); 39 % afectadas; ListenOverflows = SYN retransmitidos (1570).
 - E3 (`resultados/e3/2026-12-03_23-31-30/`): 1100 conexiones → **1000 ESTABLISHED** (puertos 20000–20999) + 100 en SYN-SENT (`insert_failed`/`drop` > 0). Tasa 20/s: **3000/3000 sin fallos** con 1000 entradas TIME_WAIT en conntrack (predicho tope 8,3/s: falló; el kernel 6.18 reutiliza el TW de conntrack, era la «posible sorpresa» escrita antes).
 - Arreglos: CHASKI acepta `http://` solo con h1 (imagen `chaski/agente:f06` reconstruida y agentes y ctl recreados); `chaski_junto_a` monta el volumen `chaski_certs`; `E3_SOCKETS` usa `poll()`. Dos corridas fallidas sin datos (E4 ×2, E3 ×1) se borraron.
+
+### F12 (03/12/2026; predicciones en `experimentos/e8|e9|e1/ficha.md`, commiteadas antes)
+- E8 (`resultados/e8/2026-12-03_23-36-57/`): **C = 350** (predicho 250–300: falló). Pico ×3 sin límite: 69,8 % de errores en el pico (8580 HTTP 500 + 7355 timeouts), p99 9,9 s, 36,6 % de errores después; colapso (atiende < C). Con límite: 69,8 % de 429 (11,8 ms), p99 71 ms, 0 % 5xx. Balanceo: round_robin p99 8,6 s (31,6 % a app-3) frente a least_conn p99 61 ms (21,3 %). Apps ≈ 50 % CPU (su tope).
+- E9 (`resultados/e9/2026-12-03_23-47-32/`): CHASKI p99 0,92 s (cumple). wrk 4.2.0 p99 830 ms (predicho < 20 ms: **falló**, 1,1× y no ≥ 10×); wrk incoherente con Little (media 39,4 ms frente a ≈ 1,3 ms). Causa sin verificar. La demo no dirá «wrk miente».
+- E1: no ejecutado (necesita fibra y 4G reales del humano; script `experimentos/e1/medir_vps.py`, análisis `analisis/e1.py`). Sin verificar: origen de los HTTP 500 de E8.
 
