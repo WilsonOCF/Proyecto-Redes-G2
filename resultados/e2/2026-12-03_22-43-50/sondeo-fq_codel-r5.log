@@ -1,0 +1,5 @@
+chaski run "e2-sondeo": 150 peticiones en 30s (constante, h2, reutilizar)
+filas=150 planificadas=150 enviadas=150 ok=150 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=61.66 p90=62.30 p99=64.35 p99.9=245.12 max=245.12 ms
+retraso del despachador (envío − plan): p99=1.221 max=1.244 ms
+salida: /resultados/e2/2026-12-03_22-43-50/sondeo-fq_codel-r5.csv y /resultados/e2/2026-12-03_22-43-50/sondeo-fq_codel-r5.json

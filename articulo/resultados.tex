@@ -44,6 +44,32 @@ Caso & Mbit/s (IC 95\,\%) & \% nominal & Predicción \\
 \label{fig:e5}
 \end{figure}
 
-%%E2%%
+\subsection{E2: \emph{bufferbloat} en el 4G (enlace)}
+\textbf{Predicción.} Con cuatro descargas simultáneas saturando los 20~Mbit/s del 4G (sin pérdida, para aislar la cola), una cola \texttt{pfifo} de 1000 paquetes llena añadiría $1000 \cdot 1514 \cdot 8 / 20\,\text{Mbit/s} \approx 606$~ms de espera: ping de 400--700~ms, al menos 5 veces el valor sin carga. Con \texttt{fq\_codel}~\cite{rfc8290} el ping debería volver cerca de 60~ms sin perder throughput.
+
+\textbf{Medición.} Ping cada 0,2~s y peticiones H2 pequeñas a 5/s durante 30~s, 5 repeticiones por caso (Tabla~\ref{tab:e2}, Fig.~\ref{fig:e2}). Con \texttt{pfifo} la mediana del ping subió de \num{60.5} a \num{255.0}~ms (\num{4.2} veces), y las peticiones pequeñas sufrieron lo mismo (\num{252.8}~ms). \textbf{La predicción de magnitud falló}: la cola nunca se llenó (mediana de 306 paquetes, máximo 532, cero descartes). La espera medida sí corresponde a la cola observada ($\approx 300$ paquetes $\approx 182$~ms), así que el error estuvo en suponer una cola llena. Nuestra hipótesis, no verificada, es que las descargas de 5~MiB son cortas y se reinician, y CUBIC sale de \emph{slow start} antes de llenar el búfer; en E5, con un flujo largo, el RTT sí llegó a $\approx 5$~s. Con \texttt{fq\_codel} el ping volvió exactamente a \num{60.5}~ms, CoDel descartó 421--572 paquetes por repetición y el throughput casi no cambió (\num{19.1} frente a \num{19.6}~Mbit/s). La CPU del edge se mantuvo en $\approx 0{,}5\,\%$: el problema estaba en la cola del router, no en el servidor.
+
+\begin{table}[t]
+\centering
+\caption{E2: latencia con el 4G saturado (mediana de 5 repeticiones de 30~s; IC~95\,\% por bootstrap).}
+\label{tab:e2}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Caso & Ping (ms) & $\times$ & Cola (paq.) & Predicción \
+\midrule
+sin carga & \num{60.5} (\num{60.5}--\num{60.5}) & 1,0 & 0 & 60--63 \
+\texttt{pfifo} & \num{255.0} (\num{248.0}--\num{260.0}) & 4,2 & 306 & 400--700 \
+\texttt{fq\_codel} & \num{60.5} (\num{60.4}--\num{60.5}) & 1,0 & 5 & 60--80 \
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{e2-latencia.pdf}
+\caption{E2: distribución del RTT del ping con 4 descargas simultáneas. Con \texttt{fq\_codel} la curva coincide con la de sin carga.}
+\label{fig:e2}
+\end{figure}
 
 %%E7%%

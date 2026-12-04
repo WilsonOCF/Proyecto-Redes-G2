@@ -96,20 +96,23 @@ def main(carpeta):
     print("\n".join(md))
 
     # Figura 1: CDF del RTT del ping
-    fig, ax = plt.subplots(figsize=(3.4, 2.4))
+    fig, ax = plt.subplots(figsize=(3.4, 2.8))
     for i, c in enumerate(CASOS):
         v = sorted(res[c]["ping"])
         if v:
             ax.plot(v, [(k + 1) / len(v) for k in range(len(v))], ls=TRAZOS[i], color=COLORES[i], lw=1.3, label=NOMBRE[c])
     ax.set_xscale("log")
+    ax.set_xticks([50, 100, 200, 400])
+    ax.set_xticklabels(["50", "100", "200", "400"])
+    ax.minorticks_off()
     ax.set_xlabel("RTT del ping (ms, escala log)")
     ax.set_ylabel("fracción acumulada")
     ax.set_title("E2: latencia con el 4G saturado")
-    ax.legend(frameon=False, loc="lower right")
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=2, fontsize=7)
     guardar(fig, carpeta, "e2-latencia")
 
     # Figura 2: backlog de la cola en el tiempo (repetición 1)
-    fig, ax = plt.subplots(figsize=(3.4, 2.2))
+    fig, ax = plt.subplots(figsize=(3.4, 2.7))
     for i, c in enumerate(CASOS):
         tc = leer_tc(carpeta / f"tc-{c}-r1.txt")
         if tc:
@@ -117,7 +120,7 @@ def main(carpeta):
     ax.set_xlabel("tiempo (s)")
     ax.set_ylabel("paquetes en cola (backlog)")
     ax.set_title("E2: cola del router isp-4g (tc -s qdisc)")
-    ax.legend(frameon=False)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=2, fontsize=7)
     guardar(fig, carpeta, "e2-cola")
 
 

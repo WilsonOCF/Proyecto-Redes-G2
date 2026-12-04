@@ -1,0 +1,5 @@
+chaski run "e2-sondeo": 150 peticiones en 30s (constante, h2, reutilizar)
+filas=150 planificadas=150 enviadas=150 ok=150 errores=map[] esperas_por_maximo=0
+latencia desde el plan: p50=260.35 p90=338.18 p99=1182.72 p99.9=1382.40 max=1382.40 ms
+retraso del despachador (envío − plan): p99=1.266 max=1.901 ms
+salida: /resultados/e2/2026-12-03_22-43-50/sondeo-pfifo-r1.csv y /resultados/e2/2026-12-03_22-43-50/sondeo-pfifo-r1.json

@@ -1,0 +1,140 @@
+t=63215.23
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+t=63216.24
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 1551445 bytes 1051 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 227100b 150p requeues 0
+t=63217.25
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 4052573 bytes 2703 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 366388b 242p requeues 0
+t=63218.25
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 6550673 bytes 4353 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 479938b 317p requeues 0
+t=63219.26
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 9065545 bytes 6022 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 591Kb 404p requeues 0
+t=63220.27
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 11574719 bytes 7692 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 731891b 489p requeues 0
+t=63221.27
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 14088785 bytes 9394 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 457956b 308p requeues 0
+t=63222.28
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 16602758 bytes 11078 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 601341b 399p requeues 0
+t=63223.28
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 19104009 bytes 12743 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 496953b 331p requeues 0
+t=63224.29
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 21623627 bytes 14422 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 654108b 434p requeues 0
+t=63225.30
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 24097236 bytes 16083 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 151400b 100p requeues 0
+t=63226.31
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 26616433 bytes 17756 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 280090b 185p requeues 0
+t=63227.32
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 29115948 bytes 19416 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 404238b 267p requeues 0
+t=63228.32
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 31630320 bytes 21084 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 528669b 351p requeues 0
+t=63229.33
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 34143461 bytes 22753 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 655845b 435p requeues 0
+t=63230.34
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 36636697 bytes 24409 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 453414b 305p requeues 0
+t=63231.34
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 39152140 bytes 26088 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 607397b 403p requeues 0
+t=63232.35
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 41644590 bytes 27749 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 460256b 304p requeues 0
+t=63233.35
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 44163847 bytes 29425 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 333102b 223p requeues 0
+t=63234.36
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 46651085 bytes 31095 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 318125b 211p requeues 0
+t=63235.37
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 49171796 bytes 32769 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 443787b 294p requeues 0
+t=63236.38
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 51671213 bytes 34428 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 566519b 376p requeues 0
+t=63237.39
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 54170543 bytes 36087 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 478767b 320p requeues 0
+t=63238.39
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 56686046 bytes 37768 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 386353b 257p requeues 0
+t=63239.40
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 59183949 bytes 39426 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 563589b 375p requeues 0
+t=63240.41
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 61691428 bytes 41097 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 335922b 226p requeues 0
+t=63241.41
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 64207866 bytes 42772 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 569547b 378p requeues 0
+t=63242.42
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 66717696 bytes 44437 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 661961b 441p requeues 0
+t=63243.43
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 69234028 bytes 46129 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 199946b 133p requeues 0
+t=63244.43
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 71728816 bytes 47785 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 325793b 217p requeues 0
+t=63245.45
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 74232873 bytes 49448 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 451455b 300p requeues 0
+t=63246.45
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 76745791 bytes 51117 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 250538b 171p requeues 0
+t=63247.46
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 79261235 bytes 52796 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 427231b 284p requeues 0
+t=63248.47
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 81762264 bytes 54457 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 516236b 342p requeues 0
+t=63249.47
+qdisc pfifo 10: parent 1:10 limit 1000p
+ Sent 84276994 bytes 56131 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 327209b 217p requeues 0

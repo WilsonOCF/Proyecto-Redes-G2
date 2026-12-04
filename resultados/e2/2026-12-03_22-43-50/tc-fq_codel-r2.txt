@@ -1,0 +1,204 @@
+t=62944.90
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 0 drop_overlimit 0 new_flow_count 0 ecn_mark 0
+  new_flows_len 0 old_flows_len 0
+t=62945.90
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 1579228 bytes 1070 pkt (dropped 37, overlimits 0 requeues 0) 
+ backlog 172596b 114p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 36 ecn_mark 0 memory_used 274512
+  new_flows_len 0 old_flows_len 4
+t=62946.91
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 3947124 bytes 2634 pkt (dropped 73, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 498 ecn_mark 0
+  new_flows_len 0 old_flows_len 2
+t=62947.92
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 6396776 bytes 4252 pkt (dropped 81, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 749 ecn_mark 0
+  new_flows_len 0 old_flows_len 2
+t=62948.92
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 8824716 bytes 5880 pkt (dropped 84, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 1153 ecn_mark 0
+  new_flows_len 0 old_flows_len 3
+t=62949.93
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 11286381 bytes 7515 pkt (dropped 86, overlimits 0 requeues 0) 
+ backlog 10598b 7p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 1593 ecn_mark 0 memory_used 16856
+  new_flows_len 0 old_flows_len 4
+t=62950.93
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 13729878 bytes 9138 pkt (dropped 90, overlimits 0 requeues 0) 
+ backlog 3028b 2p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 1954 ecn_mark 0 memory_used 4816
+  new_flows_len 1 old_flows_len 2
+t=62951.94
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 16149151 bytes 10745 pkt (dropped 93, overlimits 0 requeues 0) 
+ backlog 3028b 2p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 2342 ecn_mark 0 memory_used 4816
+  new_flows_len 0 old_flows_len 2
+t=62952.95
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 18624627 bytes 12390 pkt (dropped 97, overlimits 0 requeues 0) 
+ backlog 25738b 17p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 2608 ecn_mark 0 memory_used 40936
+  new_flows_len 0 old_flows_len 4
+t=62953.95
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 21021190 bytes 13982 pkt (dropped 100, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 2918 ecn_mark 0
+  new_flows_len 0 old_flows_len 1
+t=62954.96
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 22991086 bytes 15327 pkt (dropped 108, overlimits 0 requeues 0) 
+ backlog 405752b 268p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 3152 ecn_mark 0 memory_used 645344
+  new_flows_len 0 old_flows_len 4
+t=62955.97
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 25448209 bytes 16959 pkt (dropped 225, overlimits 0 requeues 0) 
+ backlog 66616b 44p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 3225 ecn_mark 0 memory_used 105952
+  new_flows_len 0 old_flows_len 4
+t=62956.98
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 27929556 bytes 18607 pkt (dropped 264, overlimits 0 requeues 0) 
+ backlog 3028b 2p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 3622 ecn_mark 0 memory_used 4816
+  new_flows_len 1 old_flows_len 1
+t=62957.98
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 30419987 bytes 20261 pkt (dropped 268, overlimits 0 requeues 0) 
+ backlog 10598b 7p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 3942 ecn_mark 0 memory_used 16856
+  new_flows_len 0 old_flows_len 4
+t=62958.99
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 32917988 bytes 21920 pkt (dropped 271, overlimits 0 requeues 0) 
+ backlog 9084b 6p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 4248 ecn_mark 0 memory_used 14448
+  new_flows_len 0 old_flows_len 4
+t=62960.00
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 35422045 bytes 23583 pkt (dropped 274, overlimits 0 requeues 0) 
+ backlog 15140b 10p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 4549 ecn_mark 0 memory_used 24080
+  new_flows_len 1 old_flows_len 3
+t=62961.01
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 37889766 bytes 25222 pkt (dropped 278, overlimits 0 requeues 0) 
+ backlog 1514b 1p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 4883 ecn_mark 0 memory_used 2408
+  new_flows_len 1 old_flows_len 1
+t=62962.01
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 40365057 bytes 26866 pkt (dropped 282, overlimits 0 requeues 0) 
+ backlog 9084b 6p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 5227 ecn_mark 0 memory_used 14448
+  new_flows_len 1 old_flows_len 3
+t=62963.02
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 42819152 bytes 28496 pkt (dropped 284, overlimits 0 requeues 0) 
+ backlog 6056b 4p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 5649 ecn_mark 0 memory_used 9632
+  new_flows_len 1 old_flows_len 2
+t=62964.03
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 45057491 bytes 30018 pkt (dropped 288, overlimits 0 requeues 0) 
+ backlog 207Kb 140p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 5941 ecn_mark 0 memory_used 337120
+  new_flows_len 0 old_flows_len 3
+t=62965.04
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 47558812 bytes 31681 pkt (dropped 367, overlimits 0 requeues 0) 
+ backlog 21196b 14p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 6113 ecn_mark 0 memory_used 33712
+  new_flows_len 0 old_flows_len 5
+t=62966.04
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 50055299 bytes 33339 pkt (dropped 381, overlimits 0 requeues 0) 
+ backlog 13626b 9p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 6490 ecn_mark 0 memory_used 21672
+  new_flows_len 1 old_flows_len 3
+t=62967.05
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 52535132 bytes 34986 pkt (dropped 388, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 6888 ecn_mark 0
+  new_flows_len 0 old_flows_len 2
+t=62968.06
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 54974087 bytes 36606 pkt (dropped 392, overlimits 0 requeues 0) 
+ backlog 9084b 6p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 7223 ecn_mark 0 memory_used 14448
+  new_flows_len 1 old_flows_len 3
+t=62969.06
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 57452406 bytes 38252 pkt (dropped 395, overlimits 0 requeues 0) 
+ backlog 9084b 6p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 7567 ecn_mark 0 memory_used 14448
+  new_flows_len 0 old_flows_len 3
+t=62970.07
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 59894389 bytes 39874 pkt (dropped 400, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 7907 ecn_mark 0
+  new_flows_len 0 old_flows_len 2
+t=62971.08
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 62337886 bytes 41497 pkt (dropped 402, overlimits 0 requeues 0) 
+ backlog 7570b 5p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 8400 ecn_mark 0 memory_used 12040
+  new_flows_len 0 old_flows_len 4
+t=62972.09
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 64711969 bytes 43078 pkt (dropped 405, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 8799 ecn_mark 0
+  new_flows_len 0 old_flows_len 2
+t=62973.09
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 67060137 bytes 44664 pkt (dropped 413, overlimits 0 requeues 0) 
+ backlog 145344b 96p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 9093 ecn_mark 0 memory_used 231168
+  new_flows_len 0 old_flows_len 3
+t=62974.10
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 69547987 bytes 46321 pkt (dropped 482, overlimits 0 requeues 0) 
+ backlog 118092b 78p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 9195 ecn_mark 0 memory_used 187824
+  new_flows_len 1 old_flows_len 3
+t=62975.11
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 72056586 bytes 47987 pkt (dropped 553, overlimits 0 requeues 0) 
+ backlog 13626b 9p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 9499 ecn_mark 0 memory_used 21672
+  new_flows_len 0 old_flows_len 4
+t=62976.11
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 74519765 bytes 49623 pkt (dropped 560, overlimits 0 requeues 0) 
+ backlog 4542b 3p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 9948 ecn_mark 0 memory_used 7224
+  new_flows_len 0 old_flows_len 4
+t=62977.12
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 77002626 bytes 51272 pkt (dropped 565, overlimits 0 requeues 0) 
+ backlog 6056b 4p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 10300 ecn_mark 0 memory_used 9632
+  new_flows_len 1 old_flows_len 3
+t=62978.13
+qdisc fq_codel 10: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 79482361 bytes 52918 pkt (dropped 567, overlimits 0 requeues 0) 
+ backlog 13626b 9p requeues 0
+  maxpacket 1514 drop_overlimit 0 new_flow_count 10686 ecn_mark 0 memory_used 21672
+  new_flows_len 0 old_flows_len 4

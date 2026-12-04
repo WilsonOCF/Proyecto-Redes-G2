@@ -18,3 +18,9 @@ Regla del proyecto: ninguna cifra sin origen. Si una cifra no está aquí, no va
 | E5 | 19 % y 89 % del nominal; BBR/CUBIC = 4,7× | `resultados/e5/2026-12-03_22-26-42/resumen.md` |
 | E5 | ≈ 110 retransmisiones por descarga; cwnd 6–8 (CUBIC 3 %) | `resultados/e5/2026-12-03_22-26-42/resumen.md` y `ss-p3-*.txt` (cálculo en `experimentos/e5/ficha.md`) |
 | E5 | RTT de `ss` hasta ≈ 5,3 s con CUBIC sin pérdida | `resultados/e5/2026-12-03_22-26-42/ss-p0-cubic-r*.txt` |
+| E2 | cola llena ≈ 606 ms; predicción 400–700 ms y ≥ 5× | cálculo en `experimentos/e2/ficha.md` |
+| E2 | ping 60,5 / 255,0 / 60,5 ms, IC 95 %, 4,2× | `resultados/e2/2026-12-03_22-43-50/resumen.md` |
+| E2 | petición H2 252,8 ms con pfifo | `resultados/e2/2026-12-03_22-43-50/resumen.md` |
+| E2 | backlog 306 / 532 paquetes, 0 descartes (pfifo); 421–572 descartes (fq_codel) | `resultados/e2/2026-12-03_22-43-50/resumen.md` (de `tc-*.txt`) |
+| E2 | ≈ 300 paq. ≈ 182 ms | cálculo: 300 × 1514 × 8 / 20 Mbit/s |
+| E2 | throughput 19,1 frente a 19,6 Mbit/s; CPU del edge ≈ 0,5 % | `resultados/e2/2026-12-03_22-43-50/resumen.md` (de `descargas-*.txt` y `cpu-*.txt`) |

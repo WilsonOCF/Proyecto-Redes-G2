@@ -27,7 +27,19 @@ Cola pfifo llena: 1000 paquetes × 1514 B × 8 / 20 Mbit/s ≈ **606 ms** de esp
 - El throughput total casi no cambia entre pfifo y fq_codel: fq_codel no quita ancho de banda, solo quita **espera**.
 
 ## Resultado medido
-pendiente
+Corrida `resultados/e2/2026-12-03_22-43-50/` (5 repeticiones de 30 s; tabla completa en `resumen.md`, figuras `e2-latencia` y `e2-cola`).
+
+| Caso | Ping mediana (IC 95 %) | p90 | × sin carga | Petición H2 mediana | backlog mediana / máx. | descartes por rep. | bajada |
+|---|---|---|---|---|---|---|---|
+| sin carga | 60,5 ms (60,5–60,5) | 60,7 | 1,0× | 61,0 ms | 0 / 0 | 0 | — |
+| pfifo + 4 descargas | **255,0 ms** (248,0–260,0) | 335,0 | **4,2×** | 252,8 ms | 306 / 532 paq. | **0** | 19,3–19,7 Mbit/s |
+| fq_codel + 4 descargas | **60,5 ms** (60,4–60,5) | 60,9 | 1,0× | 61,0 ms | 5 / 299 paq. | 421–572 | 19,0–19,2 Mbit/s |
+
+CPU del edge durante la carga: ≈ 0,5 % (`docker stats`); 0 errores en las peticiones pequeñas.
 
 ## ¿Se cumplió?
-pendiente
+- **pfifo: NO se cumplió.** Se predijo ≈ 660 ms (400–700) y ≥ 5×; se midió 255 ms (4,2×). La cola **nunca se llenó**: backlog máximo 532 de 1000 paquetes y 0 descartes. La espera añadida (≈ 195 ms) sí corresponde a ≈ 300 paquetes en cola (300 × 1514 B × 8 / 20 Mbit/s ≈ 182 ms), así que la fórmula es correcta; lo que falló fue suponer que la cola llegaría a 1000.
+- **Hipótesis (no verificada):** cada descarga es de solo 5 MiB (≈ 8 s a ≈ 5 Mbit/s por flujo) y luego se reinicia en una conexión nueva; CUBIC sale de *slow start* por HyStart al ver subir el RTT, y los flujos nunca llegan a la ventana necesaria para llenar 1000 paquetes. En E5, con un solo flujo largo sin pérdida, el RTT sí llegó a ≈ 5 s. Comprobarlo exigiría repetir con descargas largas (no se hizo).
+- **fq_codel: SÍ se cumplió.** El ping vuelve exactamente al valor sin carga (60,5 ms) y CoDel descarta 421–572 paquetes por repetición, con casi el mismo throughput (≈ 19,1 frente a ≈ 19,6 Mbit/s).
+- **Servidor no es el problema: SÍ** (CPU del edge ≈ 0,5 %).
+- Conclusión honesta: el bufferbloat aparece (×4,2 en la latencia) y fq_codel lo elimina por completo, pero la magnitud fue menor que la predicha.
