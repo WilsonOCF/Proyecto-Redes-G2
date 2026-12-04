@@ -1098,6 +1098,35 @@ def cmd_demo(a):
     print(texto)
 
 
+# ---------------------------------------------------------------- F14: imágenes comprimidas (entregable f)
+
+def imagenes_del_lab():
+    texto = compose("config", "--images", capturar=True)
+    return sorted({l.strip() for l in texto.splitlines() if l.strip()} | {"alpine:3.23", "python:3.12-alpine"})
+
+
+def cmd_empaquetar(_):
+    destino = RAIZ / "entregables" / "imagenes"
+    destino.mkdir(parents=True, exist_ok=True)
+    for img in imagenes_del_lab():
+        archivo = destino / (img.replace("/", "_").replace(":", "_") + ".tar.gz")
+        print(f"  {img} → {archivo.name}", flush=True)
+        save = subprocess.Popen(["docker", "save", img], stdout=subprocess.PIPE)
+        import gzip
+        with gzip.open(archivo, "wb", compresslevel=6) as g:
+            shutil.copyfileobj(save.stdout, g)
+        save.wait()
+    print(f"listo: {destino.relative_to(RAIZ)}")
+
+
+def cmd_cargar(_):
+    import gzip
+    for archivo in sorted((RAIZ / "entregables" / "imagenes").glob("*.tar.gz")):
+        print(f"  docker load < {archivo.name}", flush=True)
+        with gzip.open(archivo, "rb") as g:
+            subprocess.run(["docker", "load"], stdin=g, check=True)
+
+
 def main():
     for flujo in (sys.stdout, sys.stderr):          # consolas de Windows en cp1252: que ✓ y las tildes no rompan
         flujo.reconfigure(encoding="utf-8", errors="replace")
@@ -1143,6 +1172,8 @@ def main():
     e3.set_defaults(func=cmd_e3)
     sub.add_parser("e8", help="pico ×3, límite de tasa (429) y balanceo").set_defaults(func=cmd_e8)
     sub.add_parser("e9", help="coordinated omission: wrk frente a CHASKI").set_defaults(func=cmd_e9)
+    sub.add_parser("empaquetar", help="docker save | gzip de todas las imágenes → entregables/imagenes").set_defaults(func=cmd_empaquetar)
+    sub.add_parser("cargar", help="docker load de entregables/imagenes/*.tar.gz").set_defaults(func=cmd_cargar)
     dm = sub.add_parser("demo", help="versión corta (≤ 60 s) de una capa, para el menú de F13")
     dm.add_argument("capa", choices=[*DEMO_INFO, "restaurar"])
     dm.set_defaults(func=cmd_demo)
