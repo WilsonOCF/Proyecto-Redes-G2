@@ -1,0 +1,4 @@
+rep,proto,conexion,dns_ms,tcp_ms,tls_ms,primer_byte_ms,transf_ms,total_ms,estado,error
+1,h2,nueva,201.427,200.896,202.477,201.129,0.091,806.284,200,
+2,h2,nueva,201.066,200.710,202.154,201.033,0.062,805.232,200,
+3,h2,nueva,200.793,200.680,202.048,200.707,0.067,804.500,200,

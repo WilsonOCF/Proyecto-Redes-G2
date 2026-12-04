@@ -1,0 +1,123 @@
+{
+  "escenario": "pico-sin",
+  "perfil": "fibra",
+  "proto": "h2",
+  "conexion": "reutilizar",
+  "carga": {
+    "tipo": "pico",
+    "tasa": 0,
+    "duracion_ns": 15000000000,
+    "semilla": 0,
+    "base": 175,
+    "max": 1050,
+    "inicio_ns": 3000000000,
+    "duracion_pico_ns": 10000000000
+  },
+  "despacho": {
+    "planificadas": 11375,
+    "enviadas": 11375,
+    "esperas_por_maximo": 0,
+    "no_enviadas": 0
+  },
+  "max_en_vuelo": 20000,
+  "filas_csv": 11375,
+  "correctas": 6690,
+  "reutilizadas": 6661,
+  "errores": {
+    "http_5xx": 2943,
+    "otro": 14,
+    "timeout_respuesta": 1728
+  },
+  "estados_http": {
+    "200": 6690,
+    "500": 2943
+  },
+  "duracion_real_s": 24.691760636,
+  "tasa_real_pet_s": 460.67998826359593,
+  "bytes_cuerpo": 401400,
+  "latencia_desde_plan": {
+    "n": 6690,
+    "media_ms": 4611.7919402092675,
+    "p50_ms": 4505.599,
+    "p90_ms": 9019.391,
+    "p99_ms": 9773.055,
+    "p99_9_ms": 9961.471,
+    "max_ms": 10002.431
+  },
+  "latencia_desde_envio": {
+    "n": 6690,
+    "media_ms": 4611.263467862481,
+    "p50_ms": 4505.599,
+    "p90_ms": 9019.391,
+    "p99_ms": 9773.055,
+    "p99_9_ms": 9961.471,
+    "max_ms": 10002.431
+  },
+  "retraso_despacho": {
+    "n": 11375,
+    "media_ms": 0.5247457582417583,
+    "p50_ms": 0.416,
+    "p90_ms": 0.998,
+    "p99_ms": 1.266,
+    "p99_9_ms": 21.583,
+    "max_ms": 31.279
+  },
+  "fases": {
+    "dns": {
+      "n": 27,
+      "media_ms": 5.3197777777777775,
+      "p50_ms": 3.417,
+      "p90_ms": 9.399,
+      "p99_ms": 36.863,
+      "p99_9_ms": 36.863,
+      "max_ms": 36.863
+    },
+    "tcp": {
+      "n": 29,
+      "media_ms": 12.133448275862069,
+      "p50_ms": 11.351,
+      "p90_ms": 13.087,
+      "p99_ms": 42.943,
+      "p99_9_ms": 42.943,
+      "max_ms": 42.943
+    },
+    "tls": {
+      "n": 29,
+      "media_ms": 12.140344827586206,
+      "p50_ms": 11.919,
+      "p90_ms": 14.775,
+      "p99_ms": 27.263,
+      "p99_9_ms": 27.263,
+      "max_ms": 27.263
+    },
+    "transf": {
+      "n": 6690,
+      "media_ms": 0.043492675635276534,
+      "p50_ms": 0.032,
+      "p90_ms": 0.066,
+      "p99_ms": 0.188,
+      "p99_9_ms": 1.595,
+      "max_ms": 2.083
+    },
+    "ttfb": {
+      "n": 6690,
+      "media_ms": 4609.840404185351,
+      "p50_ms": 4505.599,
+      "p90_ms": 9019.391,
+      "p99_ms": 9773.055,
+      "p99_9_ms": 9961.471,
+      "max_ms": 10002.431
+    }
+  },
+  "por_ruta_desde_plan": {
+    "/api/buscar": {
+      "n": 6690,
+      "media_ms": 4611.7919402092675,
+      "p50_ms": 4505.599,
+      "p90_ms": 9019.391,
+      "p99_ms": 9773.055,
+      "p99_9_ms": 9961.471,
+      "max_ms": 10002.431
+    }
+  }
+}

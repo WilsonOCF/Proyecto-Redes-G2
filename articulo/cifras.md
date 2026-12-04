@@ -29,3 +29,14 @@ Regla del proyecto: ninguna cifra sin origen. Si una cifra no está aquí, no va
 | E7 | fracción 15.º objeto/total 0,82 frente a 0,56 | `resultados/e7/2026-12-03_22-52-56/resumen.md` |
 | E7 | HTML 1226 frente a 820 ms en H3 mala; 9 de 10 cargas lentas | `resultados/e7/2026-12-03_22-52-56/cargas.csv` (columna `html_ms`) |
 | Resumen | 21/21; ≈ 4 y ≈ 3 RTT; 4,7×; 4,2×; 5,0 frente a 11,4 s | `resultados/e0/checklist.md`, E6, E5, E2, E7 (filas de arriba) |
+| E4 | 471 conexiones/s; 84 692 éxitos; 95 308 `sin_puertos` en 5,8 ms; 28 232 TIME_WAIT | `resultados/e4/2026-12-03_23-18-02/resumen.md`; 5,8 ms = mediana de `total_envio_ms` de las filas `sin_puertos` de `e4a-cliente-cierra.csv` |
+| E4 | escalones 1/3 s y 1/2 s; 39 % afectadas; ListenOverflows 1570 | `resultados/e4/2026-12-03_23-18-02/resumen.md` |
+| E4 | edge 14 005 TIME_WAIT | `resultados/e4/2026-12-03_23-18-02/tw-edge-servidor-cierra.txt` |
+| E3 | 1000 establecidas, puertos 20000–20999, 100 SYN-SENT | `resultados/e3/2026-12-03_23-31-30/resumen.md` y `principal.txt` |
+| E3 | 3000/3000 a 20/s con 1000 TIME_WAIT en conntrack | `resultados/e3/2026-12-03_23-31-30/resumen.md` |
+| E8 | C = 350; p99 88 ms y 3591 ms | `resultados/e8/2026-12-03_23-36-57/resumen.md` |
+| E8 | 69,8 % de errores / de 429 en el pico; 36,6 % después; 429 en 11,8 ms | cálculo por ventanas (0–20, 20–40, 40–60 s de `t_plan`) en `pico-sin-limite.csv` y `pico-con-limite.csv`, descrito en `experimentos/e8/ficha.md` |
+| E8 | p99 9,9 s y 71 ms; least_conn 61 ms (21,3 %) frente a 8,6 s (31,6 %); CPU apps ≈ 50 % | `resultados/e8/2026-12-03_23-36-57/resumen.md` |
+| E9 | CHASKI p99 0,92 s; wrk p99 830 ms, media 39,4 ms, 7901 pet/s | `resultados/e9/2026-12-03_23-47-32/resumen.md` y `wrk.txt` |
+| Tabla por capa | todas sus cifras | filas de arriba |
+

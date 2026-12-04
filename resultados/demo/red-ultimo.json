@@ -1,0 +1,26 @@
+{
+ "titulo": "Red: el NAT se queda sin puertos (E3)",
+ "pregunta": "Si el router NAT solo tiene 100 puertos, ¿cuántas conexiones simultáneas caben?",
+ "prediccion": "Exactamente 100. Las demás: el router descarta el SYN y el usuario ve un timeout (no un rechazo).",
+ "evidencia": [
+  "conntrack -L / conntrack -S en isp-fibra",
+  "Wireshark en el agente: tcp.flags.syn==1 && tcp.analysis.retransmission"
+ ],
+ "rfc": "RFC 3022 (NAT), RFC 5382 (NAT y TCP), RFC 6888 (CGN)",
+ "mitigacion": "Reutilizar la conexión (HTTP/2): muchas peticiones, una sola traducción",
+ "antes": "conexiones establecidas (de 130)",
+ "despues": "peticiones correctas por 1 conexión H2 (de 130)",
+ "unidad": "",
+ "capa": "red",
+ "ok": true,
+ "valor_antes": 100,
+ "valor_despues": 130,
+ "detalle": [
+  "130 conexiones con 100 puertos: 100 establecidas, 30 SYN sin respuesta",
+  "conntrack -C en isp-fibra: 100",
+  "130 peticiones por 1 conexión H2: 130 correctas"
+ ],
+ "fecha": "03/12/2026 23:52:11",
+ "duracion_s": 13.2,
+ "carpeta": "resultados\\demo\\2026-12-03_23-51-57"
+}

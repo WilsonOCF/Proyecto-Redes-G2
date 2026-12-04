@@ -1,0 +1,26 @@
+{
+ "titulo": "Aplicación: pico ×3 y límite de tasa (E8)",
+ "pregunta": "Si llega un pico de 3 veces la capacidad, ¿qué ven los usuarios que sí entran?",
+ "prediccion": "Sin límite: colas y p99 de varios segundos. Con limit_req (≈ 0,9·C): el exceso recibe 429 al instante y el p99 de los atendidos baja de 300 ms.",
+ "evidencia": [
+  "Grafana: panel «429 y 5xx» y latencia",
+  "Wireshark (descifrado): http2.headers.status == 429"
+ ],
+ "rfc": "RFC 6585 §4 (429), RFC 9110",
+ "mitigacion": "limit_req en el borde (y más backends)",
+ "antes": "p99 sin límite",
+ "despues": "p99 con límite",
+ "unidad": "ms",
+ "capa": "aplicacion",
+ "ok": true,
+ "valor_antes": 9770.06,
+ "valor_despues": 93.007,
+ "detalle": [
+  "capacidad C = 350 pet/s (E8); pico de 1050 pet/s durante 10 s; límite 315 r/s",
+  "sin límite: p99 atendidos 9770 ms, errores 41.2 % (429: 0.0 %)",
+  "con límite: p99 atendidos 93 ms, errores 64.1 % (429: 64.1 %)"
+ ],
+ "fecha": "03/12/2026 23:53:45",
+ "duracion_s": 53.1,
+ "carpeta": "resultados\\demo\\2026-12-03_23-52-52"
+}

@@ -100,3 +100,28 @@ mala 3\,\% & \num{5.00} & \num{11.37} & \num{14.81} \\
 \caption{E7: objetos terminados en el tiempo, red mala con 3\,\% de pérdida (carga de mediana de cada protocolo).}
 \label{fig:e7}
 \end{figure}
+
+\subsection{E4: TIME\_WAIT y cola de aceptación (transporte)}
+\textbf{Predicción.} Quien cierra primero una conexión TCP deja su par de puertos 60~s en TIME\_WAIT~\cite{rfc9293}. Con 28\,232 puertos efímeros, un cliente que abre conexiones nuevas hacia un mismo destino no puede pasar de $28\,232/60 \approx 470$ por segundo. Si la cola de aceptación del servidor se llena, el SYN se descarta y se repite a 1 y 3~s~\cite{rfc6298}, o a 1 y 2~s con los reintentos lineales de Linux $\geq 6{,}5$.
+
+\textbf{Medición.} A 1000 conexiones nuevas/s durante 180~s, el cliente logró \num{471} por segundo: \num{84692} éxitos, \num{95308} errores de puerto agotado (que fallan en 5,8~ms, sin enviar ningún SYN) y \num{28232} sockets en TIME\_WAIT, exactamente todo el rango. El patrón fue a bloques: unos 30~s a 1000/s y 30~s en cero, hasta que vencen los primeros TIME\_WAIT. Reutilizando la conexión, 1000/s sin errores. Con el servidor congelado 2~s de cada 5 y \texttt{backlog = 8}, el 39\,\% de las conexiones se retrasó en escalones de 1 y 3~s (clásico) o de 1 y 2~s (lineal), sin ningún error; los SYN retransmitidos del pcap coinciden con \texttt{ListenOverflows} (1570). Falló una predicción: cuando cierra el servidor, este acumuló \num{14005} TIME\_WAIT y no $\approx 60\,000$; atribuimos la diferencia, sin verificarlo, a que un SYN nuevo con el mismo par de puertos reemplaza al TIME\_WAIT~\cite{rfc6191}.
+
+\subsection{E3: puertos del NAT (red)}
+\textbf{Predicción.} Un NAT con 1000 puertos hacia un mismo destino admite 1000 conexiones simultáneas; la siguiente no recibe RST: su SYN se descarta en el router~\cite{rfc5382}.
+
+\textbf{Medición.} De 1100 conexiones, \num{1000} quedaron establecidas con los puertos 20000 a 20999 y 100 se quedaron en SYN-SENT, con descartes registrados por \texttt{conntrack}. El servidor no tuvo ningún problema: el límite estaba en la capa de red del router. La segunda predicción falló: esperábamos un tope de 8,3 conexiones cortas por segundo (1000 puertos entre 120~s de TIME\_WAIT en \texttt{conntrack}), pero a 20/s hubo 3000 éxitos de 3000 aun con las 1000 entradas en TIME\_WAIT. El kernel reutiliza esas entradas, así que lo que agota el NAT son las conexiones \emph{simultáneas}, no la tasa.
+
+\subsection{E8: pico de visitas, límite de tasa y balanceo (aplicación)}
+\textbf{Predicción.} Un pico de tres veces la capacidad~$C$ acumula una cola que dispara la latencia hasta el timeout. Con un límite de tasa de $0{,}9\,C$, el exceso recibe un 429~\cite{rfc6585} en un RTT y los atendidos mantienen un p99 menor que 300~ms. Con un backend lento, \texttt{least\_conn} debería repartir mejor que \texttt{round\_robin}.
+
+\textbf{Medición.} La rampa dio $C = 350$~pet/s (predicho 250--300). Durante el pico de 1050~pet/s sin límite, el 69,8\,\% de las peticiones falló (HTTP 500 y timeouts), el p99 de las correctas llegó a 9,9~s y los errores siguieron 20~s después del pico. Las respuestas correctas por segundo cayeron por debajo de $C$: la sobrecarga reduce lo que el servidor alcanza a atender (Fig.~\ref{fig:e8}). Con el límite, el 69,8\,\% recibió un 429 en 11,8~ms, los atendidos tuvieron un p99 de 71~ms y no hubo ningún 5xx. Con una app a 0,2~CPU, \texttt{round\_robin} le envió el 31,6\,\% del tráfico y el p99 fue de 8,6~s; \texttt{least\_conn} le envió el 21,3\,\% y el p99 fue de 61~ms. Aquí el cuello de botella sí fue el servidor (cada app al 50\,\% de CPU, su límite), y la mitigación más eficaz fue rechazar pronto.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{e8-pico.pdf}
+\caption{E8: pico de tres veces la capacidad (zona gris), sin límite y con límite de tasa. Arriba, respuestas por segundo; abajo, p99 por segundo.}
+\label{fig:e8}
+\end{figure}
+
+\subsection{E9: medir desde el instante planificado}
+Con las apps congeladas 1~s de cada 10, CHASKI (carga abierta a 200/s) midió un p99 de \num{0.92}~s, como se predijo. Esperábamos que \texttt{wrk} (modelo cerrado, 10 conexiones) ocultara las pausas, con un p99 menor que 20~ms. Midió 830~ms, y sus propias cifras son incoherentes con la ley de Little: una media de 39~ms frente a $\approx 1{,}3$~ms esperados para 10 conexiones a 7901~pet/s. No pudimos explicar el resultado de \texttt{wrk} y no lo usamos como evidencia de \emph{coordinated omission}.

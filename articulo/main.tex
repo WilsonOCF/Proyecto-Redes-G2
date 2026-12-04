@@ -1,4 +1,4 @@
-% CHASKI — Avance del artículo (hito 04/12/2026). Plantilla IEEEtran (Overleaf: subir esta carpeta y compilar con pdfLaTeX).
+% CHASKI — Artículo final (11/12/2026); el avance del 04/12 está en avance-0412.pdf. Plantilla IEEEtran (Overleaf: subir esta carpeta y compilar con pdfLaTeX).
 % Toda cifra de este texto sale de un archivo de resultados/ (ver articulo/cifras.md).
 \documentclass[conference]{IEEEtran}
 \usepackage[utf8]{inputenc}
@@ -16,7 +16,7 @@
 \begin{document}
 
 \title{CHASKI: radiografía por capas de un servidor web bajo carga con HTTP/1.1, HTTP/2 y HTTP/3 sobre redes emuladas\\
-\large Avance del artículo}
+\large Artículo final}
 
 \author{\IEEEauthorblockN{Grupo G2: [Integrante 1], [Integrante 2], [Integrante 3], [Integrante 4], [Integrante 5]}
 \IEEEauthorblockA{Facultad de Ingeniería de Sistemas e Informática, Universidad Nacional Mayor de San Marcos\\
@@ -25,7 +25,7 @@ Curso de Redes y Comunicaciones, 2026-II. Lima, Perú}}
 \maketitle
 
 \begin{abstract}
-Cuando un sitio web responde lento se suele culpar al servidor, pero el problema puede nacer en el enlace, en la red, en el transporte o en la aplicación. Presentamos CHASKI, un generador de tráfico web en Go que separa el tiempo de cada capa (DNS, TCP o QUIC, TLS y HTTP), y un laboratorio en Docker con un servidor de tres niveles y tres redes de acceso emuladas. Cada experimento parte de una predicción teórica registrada en Git antes de medir. En este avance, la verificación funcional pasó 21 de 21 comprobaciones; los handshakes en frío costaron $\approx 4$~RTT con HTTP/1.1 y HTTP/2 y $\approx 3$ con HTTP/3; con 3\,\% de pérdida, BBR obtuvo \num{4.7} veces el throughput de CUBIC (\num{1.79} frente a \num{0.38}~Mbit/s, cerca de lo que predice la fórmula de Mathis); una cola \texttt{pfifo} saturada multiplicó por \num{4.2} el ping en el 4G con el servidor al 0,5\,\% de CPU, y \texttt{fq\_codel} lo devolvió a su valor sin carga; y en la red mala, HTTP/1.1 con 6 conexiones cargó una página en \num{5.0}~s frente a \num{11.4}~s de HTTP/2, mientras que HTTP/3 no mejoró a HTTP/2. Tres predicciones fallaron y se reportan sin ajustar. Los datos indican que, en redes de acceso lentas o con pérdida, el problema aparece antes en el enlace y en el transporte que en el servidor.
+Cuando un sitio web responde lento se suele culpar al servidor, pero el problema puede nacer en el enlace, en la red, en el transporte o en la aplicación. Presentamos CHASKI, un generador de tráfico web en Go que separa el tiempo de cada capa (DNS, TCP o QUIC, TLS y HTTP) y mide desde el instante planificado, y un laboratorio en Docker con un servidor de tres niveles y tres redes de acceso emuladas. Cada uno de nueve experimentos parte de una predicción registrada en Git antes de medir. En las redes de acceso, el problema apareció antes en la red que en el servidor: una cola \texttt{pfifo} saturada multiplicó por \num{4.2} el ping con el servidor al 0,5\,\% de CPU (\texttt{fq\_codel} lo devolvió a su valor sin carga); con 3\,\% de pérdida, CUBIC aprovechó el 19\,\% del enlace y BBR el 89\,\%; un cliente quedó limitado a \num{471} conexiones/s por el TIME\_WAIT y un NAT de 1000 puertos admitió exactamente 1000 conexiones; y en la red mala HTTP/1.1, con seis conexiones, superó a HTTP/2 y a HTTP/3. Cuando la carga sí llegó al servidor, un pico de tres veces su capacidad hizo caer las respuestas correctas por debajo de esa capacidad, y un límite de tasa con respuestas 429 mantuvo el p99 de los atendidos en 71~ms. Siete predicciones fallaron total o parcialmente y se reportan sin ajustar.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -37,7 +37,7 @@ Cuando un sitio web recibe muchas visitas y responde lento, lo habitual es culpa
 
 Las herramientas de prueba de carga más usadas reportan sobre todo tiempos de respuesta y peticiones por segundo, pero no indican en qué capa se origina el problema. Por eso este trabajo plantea la pregunta: \emph{cuando llega mucho tráfico web a un servidor, ¿en qué capa TCP/IP aparece primero el problema y cómo se demuestra con paquetes?}
 
-Para responderla construimos CHASKI, un generador de tráfico web escrito en Go que mide por separado el tiempo de cada capa, y un laboratorio en Docker con un servidor de tres niveles y tres redes de acceso emuladas (fibra, 4G y una red de mala calidad). Cada experimento sigue el mismo método: una predicción teórica escrita y registrada en Git \emph{antes} de medir, la medición, la evidencia en paquetes y el estándar (RFC) que lo explica. Este avance presenta la arquitectura y los resultados de cinco experimentos: verificación funcional (E0), costo de los handshakes (E6), pérdida y control de congestión (E5), bufferbloat (E2) y HTTP/1.1 frente a HTTP/2 y HTTP/3 (E7).
+Para responderla construimos CHASKI, un generador de tráfico web escrito en Go que mide por separado el tiempo de cada capa, y un laboratorio en Docker con un servidor de tres niveles y tres redes de acceso emuladas (fibra, 4G y una red de mala calidad). Cada experimento sigue el mismo método: una predicción teórica escrita y registrada en Git \emph{antes} de medir, la medición, la evidencia en paquetes y el estándar (RFC) que lo explica. Este artículo presenta la arquitectura y los resultados de nueve experimentos, ordenados por capa: verificación funcional (E0), costo de los handshakes (E6), pérdida y control de congestión (E5), bufferbloat (E2), HTTP/1.1 frente a HTTP/2 y HTTP/3 (E7), TIME\_WAIT y cola de aceptación (E4), puertos del NAT (E3), pico de visitas (E8) y error de medición por modelo cerrado (E9).
 
 \section{Trabajos relacionados}
 Curiel y Pont~\cite{curiel2018} clasifican los generadores de carga para sistemas web, sus modelos de usuario y los retos abiertos; es la base de nuestro estado del arte. Jiang y Hassan~\cite{jiang2015} revisan el diseño, la ejecución y el análisis de pruebas de carga, lo que justifica nuestro protocolo de pruebas (detección de saturación y validez de los resultados). Adeleke \emph{et al.}~\cite{adeleke2023} proponen una metodología para elegir o diseñar un generador de tráfico según sus comportamientos funcionales, que usamos para justificar la construcción de uno propio. Botta \emph{et al.}~\cite{botta2012} presentan D-ITG, un generador académico con distribuciones estocásticas de inter-llegada y tamaño, antecedente de los modelos de llegada de CHASKI (constante, Poisson y pico).
@@ -93,11 +93,33 @@ CHASKI está escrito en Go. Usa \texttt{net/http} para HTTP/1.1 y HTTP/2, y \tex
 \section{Método}
 Cada experimento tiene una ficha con la capa, la pregunta, el comando que lo provoca, la evidencia esperada, el RFC y la mitigación. La predicción numérica se escribe y se registra en Git \emph{antes} de medir; si falla, se reporta y se explica, pero no se corrige. Todos los experimentos se lanzan con un solo comando (\texttt{python lab.py eN}), que restaura los perfiles de red antes y después y guarda el entorno (versiones, kernel, colas \texttt{tc}) junto a los datos. Los tiempos se resumen con la mediana y su intervalo de confianza del 95\,\% por \emph{bootstrap}; las comparaciones entre protocolos usan la prueba de Mann-Whitney y el tamaño del efecto con la delta de Cliff. Todas las cifras de este texto se pueden rastrear a un archivo en \texttt{resultados/} (tabla \texttt{articulo/cifras.md}).
 
-\section{Resultados preliminares}
+\section{Resultados}
 \input{resultados}
 
-\section{Discusión preliminar}
-Con cinco experimentos, la respuesta a la pregunta central es parcial pero consistente: en ninguno el problema apareció primero en el servidor (en E2, la única corrida donde se midió su CPU con carga, el edge estuvo en $\approx 0{,}5$\,\%). La latencia nació en la cola del router (E2) y el throughput se perdió en el control de congestión (E5, E7). Tres predicciones fallaron y no se ajustaron. (1) E2: la cola \texttt{pfifo} no llegó a llenarse y el ping subió 4,2 veces, no las 5 esperadas. (2) E7: HTTP/3 no repartió mejor los objetos que HTTP/2. (3) E7: en la red mala sin pérdida, HTTP/3 tardó el doble que HTTP/2. Las hipótesis de cada fallo están en las fichas del repositorio y quedan por verificar con capturas.
+\section{Discusión}
+La Tabla~\ref{tab:capas} resume en qué capa apareció cada problema, cómo se vio y qué lo mitigó. En las seis pruebas que estresan la red de acceso o el cliente (E2, E3, E4, E5, E6, E7), el servidor no fue el cuello de botella: el tiempo se perdió en la cola del router, en el control de congestión, en el TIME\_WAIT, en los puertos del NAT o en los RTT de los handshakes. Solo cuando la carga llegó al servidor (E8) la CPU de las apps llegó a su límite; allí la respuesta útil también fue de red y aplicación (rechazar pronto con 429 y balancear con \texttt{least\_conn}), no agregar CPU. Por tanto, la respuesta a la pregunta central depende de dónde esté el cuello: en accesos lentos o con pérdida, el problema aparece primero en las capas de enlace, red y transporte, y cada una deja una huella distinta y medible en los paquetes.
+
+Siete predicciones fallaron total o parcialmente, y lo dejamos explícito porque es parte del resultado: E2 (la cola no se llenó: 4,2 veces y no 5); E7 (H3 no redujo el bloqueo de cabeza de línea y sin pérdida tardó el doble que H2); E4 (el servidor acumuló 14\,005 TIME\_WAIT, no 60\,000); E3 (el kernel reutiliza el TIME\_WAIT de \texttt{conntrack} y no hubo tope de tasa); E8 (la capacidad fue 350 y no 250--300~pet/s); y E9 (\texttt{wrk} no ocultó las pausas). Varios fallos se explican por detalles de implementación que la teoría de libro no considera: HyStart en CUBIC, el control de congestión propio de nginx QUIC, y la reutilización de entradas en el kernel. Las hipótesis que no comprobamos con paquetes están marcadas como tales en las fichas.
+
+\begin{table*}[t]
+\centering
+\caption{Resumen por capa: síntoma, evidencia, estándar y mitigación medida.}
+\label{tab:capas}
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Capa (exp.) & Síntoma medido & Evidencia & RFC & Mitigación (medida) \\
+\midrule
+Enlace (E2) & ping 60,5 $\rightarrow$ 255~ms con CPU 0,5\,\% & \texttt{tc -s qdisc}: 306 paquetes en cola & 8289, 8290 & \texttt{fq\_codel}: 60,5~ms \\
+Red (E3) & conexión 1001 sin respuesta & \texttt{conntrack}: 1000 traducciones; SYN-SENT & 3022, 5382 & reutilizar conexiones \\
+Transporte (E4) & tope de 471 conexiones/s & 28\,232 TIME\_WAIT; SYN a 1--3~s & 9293, 6298 & keep-alive: 1000/s \\
+Transporte (E5) & 19\,\% del enlace con 3\,\% de pérdida & cwnd 6--8 segmentos (\texttt{ss}) & 9438 & BBR: 89\,\% \\
+Seguridad (E6) & 4 RTT antes del primer byte & ClientHello/ServerHello a 200~ms & 8446, 9000 & reutilizar: 1 RTT; H3: 3 RTT \\
+Aplicación (E7) & página 11,4~s con H2 en red mala & 31 objetos en 1 conexión & 9113, 9114 & H1 con 6 conexiones: 5,0~s \\
+Aplicación (E8) & p99 9,9~s y 69,8\,\% de errores en el pico & CPU de las apps al 50\,\% & 6585 & límite 429: p99 71~ms \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \section{Limitaciones}
 \begin{itemize}
@@ -105,11 +127,12 @@ Con cinco experimentos, la respuesta a la pregunta central es parcial pero consi
 \item \textbf{Red emulada.} \texttt{netem} pierde paquetes de forma independiente; en redes reales la pérdida suele llegar en ráfagas. Los perfiles aún no se calibraron con Internet real (E1).
 \item \textbf{Kernel de WSL2} (6.18): incluye BBR v1, no la versión más reciente; el módulo \texttt{tcp\_bbr} se carga a mano en cada arranque.
 \item \textbf{HTTP/3 en nginx} usa un control de congestión propio en espacio de usuario (CUBIC), distinto del CUBIC del kernel que usan HTTP/1.1 y HTTP/2. Las comparaciones H2/H3 mezclan ese efecto con el bloqueo de cabeza de línea.
-\item \textbf{Tamaño de muestra.} 5 repeticiones en E5 y E2 y 10 en E7: los intervalos de confianza son anchos cuando la dispersión es grande (red mala).
+\item \textbf{Tamaño de muestra.} 5 repeticiones en E5 y E2, 10 en E7 y una corrida larga en E3, E4, E8 y E9: los intervalos de confianza son anchos cuando la dispersión es grande (red mala).
+\item \textbf{Sin calibrar con Internet real.} E1 (ping, traceroute y HTTPS hacia un VPS desde fibra y 4G reales) quedó a cargo del grupo y sus resultados no están en este texto.
 \end{itemize}
 
-\section{Trabajo pendiente}
-Para la entrega final (11/12) quedan: E4 (TIME\_WAIT y cola de aceptación llena), E3 (agotamiento de puertos del NAT), E8 (pico de visitas con límite de tasa y balanceo), E1 (calibración de los perfiles con un VPS desde fibra y 4G reales) y E9 (\emph{coordinated omission}); el menú ``Profesor, elija la capa'' para la demostración; y la versión final de este artículo con la discusión completa. Las predicciones de E3, E4, E8 y E9 ya están escritas y registradas en Git.
+\section{Conclusiones}
+CHASKI y el laboratorio permiten provocar, medir y explicar con paquetes un problema por capa en menos de un minuto por experimento, siempre con una predicción previa. En nuestras mediciones, ``el servidor no aguanta'' fue la explicación correcta solo en un caso (E8). En los demás, el problema estuvo en la cola del router, en el control de congestión, en el TIME\_WAIT, en el NAT o en los RTT de los handshakes. Las mitigaciones más eficaces tampoco tocaron el servidor: una cola \texttt{fq\_codel}, reutilizar conexiones, BBR y un límite de tasa. Como trabajo futuro quedan calibrar los perfiles con mediciones reales (E1) y verificar con capturas las hipótesis de las predicciones fallidas, en especial el comportamiento de HTTP/3 en nginx.
 
 \begin{thebibliography}{10}
 \bibitem{curiel2018} M. Curiel and A. Pont, ``Workload generators for web-based systems: Characteristics, current status, and challenges,'' \emph{IEEE Commun. Surveys Tuts.}, vol. 20, no. 2, pp. 1526--1546, 2018, doi: 10.1109/COMST.2018.2798641.
@@ -127,6 +150,11 @@ Para la entrega final (11/12) quedan: E4 (TIME\_WAIT y cola de aceptación llena
 \bibitem{rfc8290} T. Hoeiland-Joergensen, P. McKenney, D. Taht, J. Gettys, and E. Dumazet, ``The Flow Queue CoDel Packet Scheduler and Active Queue Management Algorithm,'' RFC 8290, IETF, 2018.
 \bibitem{rfc9113} M. Thomson and C. Benfield, ``HTTP/2,'' RFC 9113, IETF, 2022.
 \bibitem{rfc9114} M. Bishop, ``HTTP/3,'' RFC 9114, IETF, 2022.
+\bibitem{rfc9293} W. Eddy, Ed., ``Transmission Control Protocol (TCP),'' RFC 9293, IETF, 2022.
+\bibitem{rfc6298} V. Paxson, M. Allman, J. Chu, and M. Sargent, ``Computing TCP's Retransmission Timer,'' RFC 6298, IETF, 2011.
+\bibitem{rfc6191} F. Gont, ``Reducing the TIME-WAIT State Using TCP Timestamps,'' RFC 6191, IETF, 2011.
+\bibitem{rfc5382} S. Guha, Ed., K. Biswas, B. Ford, S. Sivakumar, and P. Srisuresh, ``NAT Behavioral Requirements for TCP,'' RFC 5382, IETF, 2008.
+\bibitem{rfc6585} M. Nottingham and R. Fielding, ``Additional HTTP Status Codes,'' RFC 6585, IETF, 2012.
 \end{thebibliography}
 
 \end{document}
