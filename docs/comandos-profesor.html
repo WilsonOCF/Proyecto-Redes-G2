@@ -1,0 +1,147 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Comandos para probar la red</title><style>
+@page{size:A4;margin:15mm 15mm 16mm}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",sans-serif;font-size:10.3pt;line-height:1.5;color:#26231F;margin:0}
+h1,h2,h3{font-family:Bahnschrift,"Segoe UI",sans-serif;font-weight:600;color:#1F1D1A;line-height:1.2}
+h2{font-size:19pt;margin:0 0 4mm;padding-top:1mm;border-bottom:2.5px solid #1F1D1A;padding-bottom:2mm;break-after:avoid}
+h3{font-size:13pt;margin:5mm 0 2mm;break-after:avoid}
+.sec{break-before:page}
+p{margin:0 0 2.6mm}
+code,.mono{font-family:Consolas,monospace;font-size:9.4pt;background:#F2EDE4;border-radius:3px;padding:0 3px}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:9.4pt}
+tr{break-inside:avoid}
+th code{background:#3B3833;color:#fff}
+th{background:#1F1D1A;color:#fff;text-align:left;padding:4px 7px;font-weight:600;font-family:Bahnschrift,sans-serif}
+td{border-bottom:1px solid #E3DCCF;padding:4px 7px;vertical-align:top}
+tr:nth-child(even) td{background:#FBF8F2}
+.fig{width:100%;display:block;margin:2mm 0 1mm;font-family:"Segoe UI",sans-serif}
+.fig .n{font-size:12px;font-weight:600;text-anchor:middle;fill:#1F1D1A;font-family:Bahnschrift,sans-serif}
+.fig .ip{font-size:10.5px;text-anchor:middle;fill:#5E584F;font-family:Consolas,monospace}
+.fig .if{font-size:10px;fill:#B06F12;font-family:Consolas,monospace;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.fig .z{font-size:11px;fill:#8A8377;font-family:Consolas,monospace}
+.fig .z2{font-size:13px;fill:#3B3833;font-family:Bahnschrift,sans-serif}
+.pie{font-size:9pt;color:#8A8377;margin:0 0 4mm;text-align:center}
+.term{background:#1F1D1A;color:#EDE6D8;font-family:Consolas,monospace;font-size:8.6pt;line-height:1.4;padding:3mm 4mm;border-radius:6px;white-space:pre-wrap;margin:1.5mm 0 3mm;break-inside:avoid}
+.caja{border:1.5px solid #E3DCCF;border-left:5px solid var(--c,#3D6FB6);border-radius:6px;padding:2.5mm 4mm;margin:2mm 0 3.5mm;background:#FFFDF9;break-inside:avoid}
+.caja b.t{display:block;font-family:Bahnschrift,sans-serif;color:var(--c,#3D6FB6);letter-spacing:.06em;font-size:9.5pt;margin-bottom:1mm}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.eq td:first-child{width:36%;font-weight:600}
+.img{width:100%;border:1px solid #E3DCCF;border-radius:6px;margin:2mm 0 1mm}
+.portada{height:255mm;display:flex;flex-direction:column;justify-content:center;padding:0 8mm}
+.portada .k{font-family:Bahnschrift,sans-serif;letter-spacing:.3em;color:#8A8377;font-size:11pt}
+.portada h1{font-size:34pt;margin:4mm 0 5mm}
+.portada .sub{font-size:14pt;color:#5E584F;max-width:150mm}
+.portada .pie2{margin-top:auto;font-size:10pt;color:#8A8377;border-top:1px solid #E3DCCF;padding-top:4mm}
+.ind li{margin:1mm 0}
+.qa p{margin:0 0 1mm}.qa .q{font-weight:600;font-family:Bahnschrift,sans-serif;font-size:11pt;margin-top:3mm}
+
+h1{font-size:23pt;margin:0 0 2mm}.sub{color:#5E584F;font-size:11pt;margin:0 0 4mm}
+.k{font-family:Bahnschrift,sans-serif;letter-spacing:.25em;color:#8A8377;font-size:9pt}
+h2{font-size:15pt;margin:6mm 0 3mm}.sec h2{margin-top:0}
+td:first-child code{white-space:nowrap}
+.ok{color:#2F7A52;font-weight:600}.no{color:#B23A47;font-weight:600}
+</style></head><body><div class="k">CHASKI · GRUPO G2 · REDES Y COMUNICACIONES · UNMSM</div>
+<h1>Comandos para probar la red</h1>
+<p class="sub">Lo que se hacía en Packet Tracer, escrito para nuestro laboratorio. Todos los comandos de este documento se probaron el 11/12/2026 con el laboratorio encendido.</p>
+<h2>0. Cómo se escribe un comando</h2>
+<p>Abre <b>PowerShell dentro de la carpeta del proyecto</b> (<code>proyecto-g2</code>) con el laboratorio encendido (<code>python lab.py up</code>). Hay 3 formas; todas hacen lo mismo:</p><table class="eq"><tr><th>Forma</th><th>Cómo</th><th>Cuándo usarla</th></tr><tr><td><b>A. Entrar al equipo</b><br>(como abrir la CLI del router)</td><td><code>docker compose exec agente-4g sh</code><br>Ahora escribes los comandos normales.<br><code>exit</code> para salir.</td><td>cuando vas a escribir varios comandos</td></tr><tr><td><b>B. Un solo comando</b></td><td><code>docker compose exec agente-4g ping -c 4 10.30.0.80</code></td><td>cuando es uno solo</td></tr><tr><td><b>C. Docker Desktop</b></td><td>Contenedores → el equipo → pestaña <b>Exec</b></td><td>si prefieres hacer clic</td></tr></table><div class="caja" style="--c:#D9971E"><b class="t">DOS REGLAS QUE EVITAN LOS PROBLEMAS</b><b>1.</b> Escribe siempre <code>ping -c 4 …</code>. En Linux el ping <b>no se detiene solo</b>; si no responde parece que se quedó pegado (Ctrl+C lo corta).<br><b>2.</b> Los comandos de red (<code>ping</code>, <code>ip</code>, <code>tc</code>…) se escriben <b>en el equipo</b>, no en Windows: antes pones <code>docker compose exec &lt;equipo&gt;</code>. Los equipos son: <code>agente-fibra</code>, <code>agente-4g</code>, <code>agente-mala</code> (PCs), <code>isp-fibra</code>, <code>isp-4g</code>, <code>isp-mala</code> (routers), <code>edge</code>, <code>coredns</code>, <code>app-1</code>…</div><h2>1. Pings</h2><p>Desde <code>agente-fibra</code> (la PC de la casa con fibra). La columna de tiempo es lo que se midió.</p><table class=""><tr><th>Comando (después de <code>ping -c 4</code>)</th><th>Resultado</th><th>Qué es</th></tr><tr><td><code>10.20.1.254</code></td><td><span class='ok'>✔ 5 ms</span></td><td>su router (el gateway)</td></tr><tr><td><code>10.30.0.80</code> o <code>tienda.g2.lab</code></td><td><span class='ok'>✔ 10 ms</span></td><td>la tienda: pasa por el router y su perfil</td></tr><tr><td><code>10.30.0.53</code> o <code>ns.g2.lab</code></td><td><span class='ok'>✔ 10 ms</span></td><td>el DNS</td></tr><tr><td><code>10.30.0.70</code></td><td><span class='ok'>✔ 10 ms</span></td><td>bench</td></tr><tr><td><code>10.30.0.12</code> · <code>10.30.0.13</code></td><td><span class='ok'>✔ 41 · 111 ms</span></td><td>los routers de las otras casas, por su lado de internet (con su retardo)</td></tr><tr><td><code>10.50.0.x</code> (<code>.5 .21 .22 .30 .41 .80 .90 .91</code>)</td><td><span class='ok'>✔ 0,1 ms</span></td><td>la red de gestión: directa, sin routers</td></tr><tr><td><code>agente-4g</code> · <code>agente-mala</code> (por nombre)</td><td><span class='ok'>✔ 0,1 ms</span></td><td>otro agente, <b>por la red de gestión</b></td></tr><tr><td><code>10.40.0.11</code> (app-1) · <code>.12</code> · <code>.13</code> · <code>10.40.0.20</code> (postgres)</td><td><span class='no'>✘ sin respuesta</span></td><td>están escondidas detrás de la puerta (edge)</td></tr><tr><td><code>10.20.2.10</code> · <code>10.20.3.10</code> · <code>10.20.2.254</code></td><td><span class='no'>✘ sin respuesta</span></td><td>otra casa: no hay ruta entre casas</td></tr></table><p><b>Por qué falla lo de la lista roja:</b> una casa solo llega a su router y a «internet»; no hay ninguna ruta hacia el centro de datos (<code>10.40.x</code>) ni hacia las otras casas. Pasa igual en la vida real: desde tu casa no puedes hacer ping a la IP privada de la casa de un vecino. Para llegar a la tienda se usa la puerta: <code>10.30.0.80</code>.</p><h3>Pings con nombres (usa el DNS)</h3><table class=""><tr><th>Nombre</th><th>Funciona</th><th>Quién lo traduce</th></tr><tr><td><code>tienda.g2.lab</code> → 10.30.0.80 · <code>ns.g2.lab</code> → 10.30.0.53</td><td><span class='ok'>✔</span></td><td><b>nuestro DNS</b> (CoreDNS, <code>dns/db.g2.lab</code>): solo conoce estos 2</td></tr><tr><td><code>isp-4g</code> · <code>edge</code> · <code>app-1</code> · <code>prometheus</code> · <code>agente-4g</code></td><td><span class='ok'>✔</span></td><td>el DNS interno de Docker: traduce nombres de equipos con los que <b>comparten red</b></td></tr><tr><td><code>coredns</code> · <code>bench</code> · <code>postgres</code> · <code>isp-fibra</code> (desde agente-4g)</td><td><span class='no'>✘</span></td><td>no comparten red con ese agente</td></tr><tr><td><code>google.com</code> · <code>app-1.g2.lab</code></td><td><span class='no'>✘</span></td><td>no existen: NXDOMAIN</td></tr></table><p>Ojo: <code>ping app-1</code> funciona pero va por la red de gestión (<code>10.50.0.41</code>, 0,1 ms), no por el camino de la casa. Para probar el camino real usa <code>tienda.g2.lab</code>.</p><p><b>Prueba rápida del perfil de cada casa:</b></p><pre class="term">docker compose exec agente-fibra ping -c 4 10.30.0.80     # ≈ 10 ms
+docker compose exec agente-4g    ping -c 4 10.30.0.80     # ≈ 60 ms
+docker compose exec agente-mala  ping -c 4 10.30.0.80     # ≈ 200 ms, y a veces pierde</pre><div class="sec"><h2>2. Interfaces, IP, rutas y tablas</h2><p>Dentro de un equipo (forma A), o con <code>docker compose exec &lt;equipo&gt; …</code>.</p><table class=""><tr><th>Quiero ver…</th><th>Packet Tracer</th><th>Aquí</th></tr><tr><td>interfaces e IP</td><td><code>show ip interface brief</code> · <code>ipconfig</code></td><td><code>ip -br addr</code></td></tr><tr><td>la tabla de rutas</td><td><code>show ip route</code></td><td><code>ip route</code></td></tr><tr><td>vecinos (ARP)</td><td><code>show arp</code> · <code>arp -a</code></td><td><code>ip neigh</code></td></tr><tr><td>el camino hasta un destino</td><td><code>tracert</code> · <code>traceroute</code></td><td><code>tracepath -n 10.30.0.80</code></td></tr><tr><td>el DNS que usa la PC</td><td><code>ipconfig /all</code></td><td><code>cat /etc/resolv.conf</code></td></tr></table><p><b>PC (agente-4g):</b></p><pre class="term">$ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 
+isp0@if21        UP             10.20.2.10/24 
+mgmt0@if37       UP             10.50.0.22/24 
+
+$ ip route
+default via 10.20.2.254 dev isp0 
+10.20.2.0/24 dev isp0 proto kernel scope link src 10.20.2.10 
+10.50.0.0/24 dev mgmt0 proto kernel scope link src 10.50.0.22 
+
+$ ip neigh
+10.50.0.21 dev mgmt0 lladdr e2:b6:44:18:4b:bb STALE 
+10.50.0.80 dev mgmt0 lladdr ea:23:6d:ad:3c:de STALE 
+10.50.0.90 dev mgmt0 lladdr 4a:98:b3:4e:eb:e4 REACHABLE 
+
+$ cat /etc/resolv.conf
+nameserver 127.0.0.11      (el DNS interno de Docker; reenvía las preguntas a nuestro CoreDNS, 10.30.0.53)</pre><p>Se lee así: la PC tiene <code>isp0</code> (su casa, 10.20.2.10) y <code>mgmt0</code> (gestión). Su <b>ruta por defecto</b> es el router <code>10.20.2.254</code>; la red 10.50.0.0/24 es directa.</p><p><b>Router (isp-4g):</b></p><pre class="term">$ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 
+usr0@if16        UP             10.20.2.254/24 
+core0@if29       UP             10.30.0.12/24 
+
+$ ip route
+default via 10.30.0.1 dev core0 
+10.20.2.0/24 dev usr0 proto kernel scope link src 10.20.2.254 
+10.30.0.0/24 dev core0 proto kernel scope link src 10.30.0.12 
+
+$ cat /proc/sys/net/ipv4/ip_forward
+1
+
+$ iptables -t nat -L POSTROUTING -n -v
+Chain POSTROUTING (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+   38  4024 MASQUERADE  all  --  *      core0   0.0.0.0/0            0.0.0.0/0</pre><p><code>ip_forward = 1</code> es lo que lo convierte en router. La regla <code>MASQUERADE</code> es el NAT: todo lo que sale por <code>core0</code> lleva la IP del router. Las columnas <code>pkts</code> y <code>bytes</code> cuentan cuántos paquetes tradujo.</p></div><div><h2>3. Dentro del router: NAT, velocidad, retardo y filas</h2><table class=""><tr><th>Quiero ver…</th><th>Packet Tracer</th><th>Aquí (en <code>isp-4g</code>, <code>isp-fibra</code>, <code>isp-mala</code>)</th></tr><tr><td>la regla de NAT</td><td><code>show run | include nat</code></td><td><code>iptables -t nat -S</code></td></tr><tr><td>las traducciones NAT activas</td><td><code>show ip nat translations</code></td><td><code>conntrack -L</code></td></tr><tr><td>cuántas hay</td><td><code>show ip nat statistics</code></td><td><code>conntrack -C</code></td></tr><tr><td>colas, velocidad y retardo</td><td><code>show policy-map interface</code></td><td><code>tc qdisc show</code> · <code>tc class show dev usr0</code></td></tr><tr><td>paquetes encolados / descartados</td><td>—</td><td><code>tc -s qdisc show dev usr0</code></td></tr><tr><td>ver los paquetes pasar</td><td>modo simulación</td><td><code>tcpdump -ni usr0</code> (casa) · <code>tcpdump -ni core0</code> (internet)</td></tr></table><pre class="term">$ conntrack -L        (traducciones NAT activas)
+udp      17 25 src=10.20.2.10 dst=10.30.0.53 sport=53021 dport=53 src=10.30.0.53 dst=10.30.0.12 sport=53 dport=53021 mark=0 use=1
+udp      17 28 src=10.20.2.10 dst=10.30.0.53 sport=52833 dport=53 src=10.30.0.53 dst=10.30.0.12 sport=53 dport=52833 mark=0 use=1
+udp      17 26 src=10.20.2.10 dst=10.30.0.53 sport=53855 dport=53 src=10.30.0.53 dst=10.30.0.12 sport=53 dport=53855 mark=0 use=1
+udp      17 26 src=10.20.2.10 dst=10.30.0.53 sport=46570 dport=53 src=10.30.0.53 dst=10.30.0.12 sport=53 dport=46570 mark=0 use=1
+
+$ conntrack -C        (cuántas hay)
+7
+
+$ tc qdisc show dev usr0
+qdisc htb 1: root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000
+qdisc pfifo 10: parent 1:10 limit 1000p
+qdisc ingress ffff: parent ffff:fff1 ---------------- 
+
+$ tc class show dev usr0
+class htb 1:10 root leaf 10: prio 0 rate 20Mbit ceil 20Mbit burst 1600b cburst 1600b
+
+$ tc qdisc show dev ifb0
+qdisc netem 8015: root limit 20000 delay 30ms loss 0.5%</pre><p>Cómo leerlo: <b>HTB 1:10 rate 20Mbit</b> = velocidad máxima hacia la casa; <b>pfifo limit 1000p</b> = la fila de 1000 paquetes; <b>netem delay 30ms loss 0.5%</b> (en <code>ifb0</code>) = el retardo y la pérdida del 4G. Cada traducción NAT de <code>conntrack -L</code> tiene el origen <code>src=10.20.2.10</code> (la casa) y la respuesta dirigida a <code>10.30.0.12</code> (el router).</p><p><b>Captura de paquetes</b> en el router, mientras la PC hace ping (se ve el <code>10.20.2.10 → 10.30.0.80</code> y 60 ms entre pedido y respuesta):</p><pre class="term">docker compose exec isp-4g tcpdump -ni usr0 icmp
+13:19:19.541 IP 10.20.2.10 &gt; 10.30.0.80: ICMP echo request, seq 1
+13:19:19.601 IP 10.30.0.80 &gt; 10.20.2.10: ICMP echo reply,   seq 1        (60 ms después)</pre><p>Para guardar la captura y abrirla en Wireshark: <code>python lab.py capturar isp-4g</code>.</p></div><div class="sec"><h2>4. DNS</h2><pre class="term">$ nslookup tienda.g2.lab 10.30.0.53
+Name:	tienda.g2.lab
+Address: 10.30.0.80
+
+
+$ dig tienda.g2.lab @10.30.0.53
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 24384
+;; ANSWER SECTION:
+tienda.g2.lab.		60	IN	A	10.30.0.80
+;; Query time: 60 msec
+;; SERVER: 10.30.0.53#53(10.30.0.53) (UDP)
+
+$ dig +short google.com @10.30.0.53  (no existe)
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 41398</pre><table class=""><tr><th>Quiero…</th><th>Comando (desde un agente)</th></tr><tr><td>preguntar a nuestro DNS</td><td><code>nslookup tienda.g2.lab 10.30.0.53</code> · <code>dig +short tienda.g2.lab @10.30.0.53</code></td></tr><tr><td>ver el estado de la respuesta</td><td><code>dig tienda.g2.lab @10.30.0.53</code> → <code>NOERROR</code> (existe) o <code>NXDOMAIN</code> (no existe)</td></tr><tr><td>ping con nombre</td><td><code>ping -c 4 tienda.g2.lab</code></td></tr></table><h3>Agregar un nombre al DNS (probado)</h3><pre class="term">1) Edita dns/db.g2.lab y agrega al final una línea:
+       web     IN A    10.30.0.80
+2) docker compose up -d --build coredns        # el archivo va DENTRO de la imagen: hay que reconstruirla
+3) docker compose exec agente-4g ping -c 2 web.g2.lab
+       PING web.g2.lab (10.30.0.80) ... 64 bytes from 10.30.0.80: time=60.6 ms</pre><div class="caja" style="--c:#C0434F"><b class="t">OJO</b>Con <code>docker compose restart coredns</code> <b>no basta</b>: lo probamos y el nombre nuevo no aparecía. Hay que reconstruir con <code>up -d --build</code> (tarda unos segundos). Para deshacerlo, quita la línea y vuelve a ejecutar el mismo comando.</div></div><div><h2>5. La tienda y el servidor web</h2><pre class="term">docker compose exec agente-4g curl -sk https://tienda.g2.lab/healthz                 # → ok
+docker compose exec agente-4g curl -sk -o /dev/null -w &quot;HTTP/%{http_version} %{http_code}\n&quot; https://tienda.g2.lab/api/productos
+       HTTP/2 200
+docker compose exec bench     curl -sk --http3-only -o /dev/null -w &quot;HTTP/%{http_version} %{http_code}\n&quot; https://tienda.g2.lab/api/productos
+       HTTP/3 200
+docker compose exec edge nginx -t                       # revisa la configuración de nginx → syntax is ok</pre><p><code>-k</code> acepta el certificado del laboratorio. <b>HTTP/3 se prueba desde <code>bench</code></b>: es el equipo que trae el curl compilado con QUIC.</p><table class=""><tr><th>Dónde está…</th><th>Archivo</th></tr><tr><td>la configuración de nginx (puertos, TLS, límite de peticiones)</td><td><code>edge/nginx.conf</code></td></tr><tr><td>el reparto entre servidores (<code>least_conn</code>)</td><td><code>edge/upstream/least_conn.conf</code></td></tr><tr><td>las rutas de la tienda y la base de datos</td><td><code>app/</code> · <code>db/init.sql</code> · <code>compose.yml</code> (<code>max_connections=30</code>, línea 285)</td></tr></table></div><div class="sec"><h2>6. Cambios en vivo (todos probados y revertidos)</h2><h3>6.1 Cambiar la conexión de una casa</h3><pre class="term">$ ping -c 3 10.30.0.80          (4G normal)
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms promedio 60.447 ms 
+$ python lab.py perfil 4g --rtt 200 --perdida 3
+perfil isp-4g: rtt=200.0ms (100+100) perdida=3.0%/sentido bajada=20Mbit subida=5Mbit cola=pfifo puertos=todos USR=usr0 CORE=core0
+$ ping -c 3 10.30.0.80          (después del cambio)
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms promedio 200.649 ms 
+$ python lab.py perfil restaurar
+perfil isp-fibra: rtt=10ms (5+5) perdida=0%/sentido bajada=100Mbit subida=50Mbit cola=pfifo puertos=todos USR=usr0 CORE=core0
+perfil isp-4g: rtt=60ms (30+30) perdida=0.5%/sentido bajada=20Mbit subida=5Mbit cola=pfifo puertos=todos USR=usr0 CORE=core0
+perfil isp-mala: rtt=200ms (100+100) perdida=3%/sentido bajada=2Mbit subida=1Mbit cola=pfifo puertos=todos USR=usr0 CORE=core0
+$ ping -c 3 10.30.0.80          (restaurado)
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms promedio 60.508 ms 
+$ python lab.py perfil ver
+--- isp-fibra
+qdisc htb 1: dev core0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000
+qdisc pfifo 10: dev core0 parent 1:10 limit 1000p
+qdisc htb 1: dev usr0 root refcnt 21 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000</pre><table class=""><tr><th>Para…</th><th>Comando</th></tr><tr><td>cambiar retardo, pérdida o velocidad</td><td><code>python lab.py perfil 4g --rtt 200 --perdida 3 --bajada 10 --subida 2</code></td></tr><tr><td>cambiar la cola</td><td><code>python lab.py perfil 4g --cola fq_codel</code> (o <code>pfifo</code>)</td></tr><tr><td>ver cómo está cada router</td><td><code>python lab.py perfil ver</code></td></tr><tr><td>dejar todo como estaba</td><td><code>python lab.py perfil restaurar</code></td></tr></table><h3>6.2 Apagar un servidor de la tienda</h3><pre class="term">$ docker compose stop app-2
+ Container chaski-app-2-1 Stopped 
+$ curl -sk https://tienda.g2.lab/healthz   (desde agente-4g, con app-2 apagada)
+ok
+  -&gt; HTTP 200
+$ curl -sk -o /dev/null -w &quot;%{http_code}&quot; https://tienda.g2.lab/api/productos
+HTTP 200
+$ docker compose start app-2
+ Container chaski-app-2-1 Started</pre><p>La tienda sigue respondiendo (200) porque el edge reparte entre los servidores que quedan.</p><h3>6.3 Otros cambios</h3><table class=""><tr><th>Para…</th><th>Cómo</th><th>Estado</th></tr><tr><td>cambiar un nombre del DNS</td><td>sección 4</td><td>probado</td></tr><tr><td>cambiar la IP de un equipo</td><td>editar <code>ipv4_address</code> en <code>compose.yml</code> y <code>docker compose up -d</code></td><td>documentado en el compose</td></tr><tr><td>cambiar el límite de peticiones</td><td>editar <code>rate=315r/s</code> en <code>edge/nginx.conf</code> y <code>docker compose exec edge nginx -s reload</code></td><td>el reload lo usa la demo de aplicación</td></tr><tr><td>cambiar el reparto entre servidores</td><td><code>$env:UPSTREAM="round_robin"; docker compose up -d edge</code></td><td>documentado en el compose, no probado hoy</td></tr><tr><td>cambiar <code>max_connections</code> de PostgreSQL</td><td>editar <code>compose.yml</code> (línea 285) y <code>docker compose up -d postgres</code></td><td>documentado</td></tr><tr><td>apagar / reiniciar todo</td><td><code>python lab.py down</code> · <code>python lab.py up</code></td><td>se usa siempre</td></tr></table><p><b>Si algo sale mal:</b> <code>python lab.py perfil restaurar</code> devuelve los routers a su estado inicial; <code>git checkout -- &lt;archivo&gt;</code> deshace una edición; y <code>python lab.py down</code> + <code>up</code> reinicia todo.</p></div><div class="sec"><h2>7. Cosas que no se pueden o no existen</h2><table class=""><tr><th>Si el profesor pide…</th><th>Qué pasa y qué responder</th></tr><tr><td>«Ping de una casa a otra»</td><td>Falla por el camino normal: cada casa tiene IP privada detrás de su NAT y los routers no tienen rutas entre casas (igual que dos vecinos). Sí funciona por la red de gestión (<code>10.50.0.x</code>), que existe para controlar los equipos, no para medir.</td></tr><tr><td>«Ping a una app o a la base de datos desde una casa»</td><td>No llega: están en <code>net-dc</code>, detrás de la puerta. Solo se llega a la tienda por <code>edge</code> (<code>10.30.0.80</code>). Se puede hacer ping <b>desde el edge o las apps entre sí</b>.</td></tr><tr><td>«Ping desde el edge»</td><td>El edge (Debian + nginx) no trae <code>ping</code>. Se prueba con <code>curl</code>, o haciendo el ping <b>hacia</b> él desde otro equipo.</td></tr><tr><td>«Entra al switch»</td><td>Los switches no son equipos: son las redes de Docker. No tienen consola. Se ven con <code>docker network ls</code>.</td></tr><tr><td>«Configura OSPF / RIP / VLAN»</td><td>No hay. Son rutas estáticas por defecto; en vez de VLAN, cada red es un switch aparte.</td></tr><tr><td>«Cambia el código de la tienda»</td><td>Está en Go (<code>app/</code>) y se compila dentro de Docker: tarda varios minutos. Mostrar el cambio en la <b>configuración</b>, que es donde medimos, es lo realista.</td></tr><tr><td>«¿Qué sistema operativo tiene el router?»</td><td><b>Alpine Linux 3.23</b>, sobre el kernel Linux 6.18 de WSL2. No es Cisco IOS.</td></tr></table><h3>Comandos de Packet Tracer que no existen aquí</h3><p><code>enable</code>, <code>configure terminal</code>, <code>show running-config</code>, <code>copy run start</code>: en Linux no hay «modo privilegiado» ni se guarda en una NVRAM. La configuración está en los archivos del proyecto (<code>compose.yml</code>, <code>isp/perfil.sh</code>, <code>edge/nginx.conf</code>, <code>dns/db.g2.lab</code>); los cambios con <code>tc</code> o <code>iptables</code> dentro de un equipo se pierden si se reinicia el contenedor.</p></div></body></html>
