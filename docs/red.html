@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHASKI · Vista de red del laboratorio</title>
+<style>
+:root{
+  --navy:#19213A;--navy2:#26314F;--rojo:#B0103A;--tinta:#1E2433;--gris:#5E6679;--suave:#8A92A3;--linea:#D7DCE5;
+  --canvas:#EEF1F6;--blanco:#fff;
+  --usr:#C98A06;--isp:#3F8F5E;--core:#3B6FD1;--edge:#8A55C9;--dc:#C2365E;--mgmt:#6B7385;--win:#2F3646;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tinta);background:#F6F7FA;font-size:14px}
+code,pre,.mono{font-family:Consolas,"Cascadia Mono","SF Mono",monospace}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:0 18px;height:54px;position:sticky;top:0;z-index:20}
+.marca{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.marca b{font-family:Bahnschrift,"Segoe UI",sans-serif;font-size:21px;letter-spacing:1px}
+.marca span{color:#AEB6C6;font-size:13px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:0;color:#C9D0DE;padding:8px 14px;border-radius:7px;font:inherit;font-size:14px;cursor:pointer}
+nav button:hover:not(.on){background:var(--navy2);color:#fff}
+nav button.on{background:#fff;color:var(--navy);font-weight:600}
+.vista{display:none}
+.vista.on{display:block}
+
+/* ---------- topología ---------- */
+#vTopo.on{display:grid;grid-template-columns:minmax(0,1fr) 410px;height:calc(100vh - 54px)}
+.lienzo{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--linea)}
+#mapa{flex:1;width:100%;min-height:0;background:var(--canvas);background-image:radial-gradient(#C6CDDA 1px,transparent 1px);background-size:20px 20px;user-select:none}
+.barra{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-top:1px solid var(--linea);font-size:13px;flex-wrap:wrap}
+.modo{display:flex;border:1px solid var(--linea);border-radius:8px;overflow:hidden}
+.modo button{border:0;background:#fff;padding:7px 14px;font:inherit;cursor:pointer;color:var(--gris)}
+.modo button.on{background:var(--navy);color:#fff}
+.chk{display:flex;align-items:center;gap:6px;margin-left:8px;color:var(--gris);cursor:pointer}
+.leyenda{display:flex;gap:12px;margin-left:auto;color:var(--gris);flex-wrap:wrap}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.zona rect{rx:14;stroke-width:1.2;stroke-dasharray:5 4}
+.zona text{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.enlace{stroke:#7C869A;stroke-width:2.6;fill:none;transition:stroke .2s,stroke-width .2s}
+.enlace.mgmt{stroke:#9BA3B2;stroke-width:1.6;stroke-dasharray:6 5}
+.enlace.pub{stroke:#2F3646;stroke-width:1.8;stroke-dasharray:2 5;stroke-linecap:round}
+.enlace.act{stroke:var(--rojo);stroke-width:4.5}
+.enlace.luz{stroke:#E9A23B;stroke-width:4}
+.etq rect{fill:#fff;stroke:#CBD2DE;rx:4}
+.etq text{font-size:10.5px;fill:#25304A;font-family:Consolas,monospace}
+.etq.act rect{stroke:var(--rojo);fill:#FFF3F5}
+.nodo{cursor:pointer}
+.nodo .halo{fill:none;stroke:var(--rojo);stroke-width:2.5;stroke-dasharray:5 4;opacity:0;transition:opacity .2s}
+.nodo.sel .halo{opacity:1}
+.nodo:hover .ico{filter:drop-shadow(0 3px 6px rgba(25,33,58,.35))}
+.nodo text{paint-order:stroke;stroke:#EEF1F6;stroke-width:4px;stroke-linejoin:round}
+.nodo .nom{font-size:12.5px;font-weight:700;fill:#1E2433}
+.nodo .sub{font-size:10.5px;fill:#5E6679;font-family:Consolas,monospace}
+.nodo .mg{font-size:10px;fill:#8A92A3;font-family:Consolas,monospace}
+.nodo.pulso .ico{animation:pulso .55s ease}
+@keyframes pulso{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.ico{transform-box:fill-box;transform-origin:center}
+.oculto{display:none}
+.sobre text{font-size:10px;font-weight:700;fill:#fff;font-family:Consolas,monospace}
+
+/* ---------- panel derecho ---------- */
+.panel{display:flex;flex-direction:column;min-height:0;background:#fff}
+.pestanas{display:flex;border-bottom:1px solid var(--linea)}
+.pestanas button{flex:1;border:0;background:#F6F7FA;padding:11px;font:inherit;font-weight:600;color:var(--gris);cursor:pointer;border-bottom:3px solid transparent}
+.pestanas button.on{background:#fff;color:var(--navy);border-bottom-color:var(--rojo)}
+.cuerpo{overflow:auto;padding:16px 18px 30px;flex:1}
+.cuerpo h2{margin:0;font-size:19px}
+.cuerpo h3{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--suave);margin:20px 0 8px}
+.disp-cab{display:flex;gap:12px;align-items:center}
+.disp-cab svg{width:64px;height:54px;flex:none}
+.rol{margin:3px 0 0;color:var(--gris);line-height:1.4}
+.chip{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:20px;padding:2px 10px;margin-top:8px;letter-spacing:.4px}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{text-align:left;font-weight:600;color:var(--gris);border-bottom:1px solid var(--linea);padding:5px 6px}
+table.t td{border-bottom:1px solid #EEF0F4;padding:6px;vertical-align:top}
+table.t td.mono{font-family:Consolas,monospace}
+ul.conf{margin:0;padding-left:18px;line-height:1.5}
+ul.conf li{margin-bottom:6px}
+.kv{background:#F4F6FA;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px}
+.arch code,.cuerpo li code,.kv code,p code{background:#EEF1F6;border-radius:4px;padding:1px 5px;font-size:12px}
+.cmd{display:flex;align-items:stretch;background:#141A2C;border-radius:8px 8px 0 0;margin-top:10px}
+.cmd code{flex:1;color:#E6EAF2;padding:8px 10px;font-size:12px;word-break:break-all}
+.cmd code::before{content:"PS> ";color:#7C869A}
+.copiar{border:0;background:#26314F;color:#C9D0DE;font:inherit;font-size:11px;padding:0 10px;cursor:pointer;border-radius:0 8px 0 0}
+.copiar:hover{background:var(--rojo);color:#fff}
+pre.salida{margin:0;background:#1D2438;color:#A9E3B6;padding:8px 10px;font-size:11.5px;border-radius:0 0 8px 8px;white-space:pre-wrap;line-height:1.45}
+pre.salida .lbl{display:block;color:#7C869A;font-size:10px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.intro p{line-height:1.55;margin:8px 0}
+.paso{display:flex;gap:10px;margin:10px 0;line-height:1.45}
+.paso b.n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px}
+
+/* simulación */
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctrl label{font-size:12px;color:var(--gris);display:flex;flex-direction:column;gap:4px}
+.ctrl select{font:inherit;padding:6px 8px;border:1px solid var(--linea);border-radius:6px;background:#fff}
+.botones{display:flex;gap:6px;margin-top:10px}
+.botones button{flex:1;border:1px solid var(--linea);background:#fff;border-radius:7px;padding:8px 6px;font:inherit;font-weight:600;cursor:pointer;color:var(--navy)}
+.botones button.prim{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.botones button:disabled{opacity:.45;cursor:default}
+.ahora{margin-top:12px;background:#FFF7E8;border:1px solid #F1D39A;border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.5;min-height:64px}
+.ahora .q{font-size:11px;font-weight:700;color:#A06A00;text-transform:uppercase;letter-spacing:.7px}
+table.ev{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+table.ev th{text-align:left;color:var(--gris);font-weight:600;padding:5px 4px;border-bottom:1px solid var(--linea);position:sticky;top:-16px;background:#fff}
+table.ev td{padding:6px 4px;border-bottom:1px solid #EEF0F4;cursor:pointer;vertical-align:top}
+table.ev tr:hover td{background:#F6F7FA}
+table.ev tr.cur td{background:#FFF0F3}
+table.ev tr.hecho td{color:var(--tinta)}
+table.ev tr.pend td{color:#A7AEBB}
+.pr{display:inline-block;color:#fff;font-weight:700;font-size:10.5px;border-radius:4px;padding:1px 6px;font-family:Consolas,monospace}
+.nota-sim{font-size:12px;color:var(--gris);margin-top:8px;line-height:1.45}
+
+/* modal PDU */
+#modal{position:fixed;inset:0;background:rgba(15,20,35,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+#modal.on{display:flex}
+.caja{background:#fff;border-radius:14px;max-width:760px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.caja-cab{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--linea);position:sticky;top:0;background:#fff}
+.caja-cab h2{font-size:17px;margin:0;flex:1}
+.caja-cab button{border:0;background:#EEF1F6;border-radius:6px;width:30px;height:30px;font-size:18px;cursor:pointer}
+.caja-cuerpo{padding:14px 18px 22px}
+.osi{display:grid;grid-template-columns:118px 1fr;border:1px solid var(--linea);border-radius:10px;overflow:hidden;margin-top:6px}
+.osi div{padding:9px 11px;border-bottom:1px solid var(--linea);font-size:13px;line-height:1.45}
+.osi div:nth-last-child(-n+2){border-bottom:0}
+.osi .cap{font-weight:700;color:#fff;font-size:12px}
+.osi .mono{font-size:12.5px}
+.salto{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--linea);font-size:13px;line-height:1.5}
+.salto b.q{flex:none;width:118px;font-family:Consolas,monospace;font-size:12px}
+
+/* ---------- páginas de texto ---------- */
+.pagina{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+.pagina h1{font-family:Bahnschrift,"Segoe UI",sans-serif;font-size:30px;margin:0 0 6px;color:var(--navy)}
+.pagina .lead{color:var(--gris);font-size:15.5px;line-height:1.55;max-width:820px;margin:0 0 22px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.tarj{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:16px 18px}
+.tarj h3{margin:0 0 4px;font-size:16px;color:var(--navy)}
+.tarj p{margin:4px 0 6px;color:var(--gris);line-height:1.5}
+.tarj .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--rojo);color:#fff;font-weight:700;font-size:13px;margin-right:6px}
+.aviso{background:#EEF3FF;border:1px solid #C9D7FA;border-radius:10px;padding:12px 14px;line-height:1.55;margin-bottom:18px}
+.capa{display:grid;grid-template-columns:150px 1fr 1fr 1fr;border:1px solid var(--linea);border-radius:12px;overflow:hidden;background:#fff;margin-bottom:12px}
+.capa>div{padding:12px 14px;line-height:1.5;font-size:13.5px;border-left:1px solid #EEF0F4}
+.capa>div:first-child{border-left:0;color:#fff;font-weight:700;font-size:15px;display:flex;flex-direction:column;justify-content:center}
+.capa>div:first-child small{font-weight:400;opacity:.85;font-size:12px}
+.capa h4{margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--suave)}
+.capa code{background:#EEF1F6;border-radius:4px;padding:1px 5px;font-size:12px}
+.res{background:#F6F7FA;border-radius:8px;padding:6px 9px;margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--linea);border-radius:12px;overflow:hidden;font-size:14px}
+table.cmp th,table.cmp td{padding:10px 14px;border-bottom:1px solid #EEF0F4;text-align:left;vertical-align:top;line-height:1.45}
+table.cmp th{background:var(--navy);color:#fff;font-weight:600}
+table.cmp td:first-child{font-weight:600;color:var(--navy);width:24%}
+.si{color:#2E7D4F;font-weight:700}.no{color:var(--rojo);font-weight:700}
+.pilas{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.pila{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px}
+.pila h3{margin:0 0 10px;font-size:15px;color:var(--navy)}
+.cita{border-left:4px solid var(--rojo);background:#fff;padding:12px 16px;border-radius:0 10px 10px 0;margin:12px 0;line-height:1.55;font-size:15px}
+@media (max-width:1000px){#vTopo.on{grid-template-columns:1fr;height:auto}#mapa{height:70vh}.panel{max-height:none}.capa{grid-template-columns:1fr}.pilas{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <svg width="30" height="30" viewBox="0 0 30 30"><rect x="1.5" y="1.5" width="27" height="27" rx="5" fill="none" stroke="#B0103A" stroke-width="3"/><path d="M6 16h5l2-6 4 11 2-5h5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>CHASKI</b><span>Vista de red del laboratorio · G2</span>
+  </div>
+  <nav>
+    <button data-v="vTopo" class="on">Topología y simulación</button>
+    <button data-v="vCmd">Ver la red en Docker</button>
+    <button data-v="vCapas">Capa por capa</button>
+    <button data-v="vVm">¿Docker o VM?</button>
+  </nav>
+</header>
+
+<!-- ================= TOPOLOGÍA ================= -->
+<section id="vTopo" class="vista on">
+  <div class="lienzo">
+    <svg id="mapa" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <filter id="sombra" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".25"/></filter>
+      </defs>
+      <g id="gZonas"></g><g id="gEnl"></g><g id="gEtq"></g><g id="gNod"></g><g id="gPaq"></g>
+    </svg>
+    <div class="barra">
+      <div class="modo">
+        <button id="mReal" class="on">● Tiempo real</button>
+        <button id="mSim">▶ Simulación</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="verMgmt" checked> Red de gestión</label>
+      <label class="chk"><input type="checkbox" id="verEtq" checked> IP en los cables</label>
+      <div class="leyenda">
+        <span><i style="background:#7C869A"></i>cable de datos</span>
+        <span><i style="background:repeating-linear-gradient(90deg,#9BA3B2 0 4px,transparent 4px 7px)"></i>gestión</span>
+        <span><i style="background:repeating-linear-gradient(90deg,#2F3646 0 2px,transparent 2px 5px)"></i>puerto publicado</span>
+      </div>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="pestanas"><button id="pDisp" class="on">Dispositivo</button><button id="pSim">Simulación</button></div>
+    <div class="cuerpo" id="cuerpoDisp"></div>
+    <div class="cuerpo oculto" id="cuerpoSim">
+      <div class="ctrl">
+        <label>Desde
+          <select id="sOrigen">
+            <option value="mala">agente-mala (red mala)</option>
+            <option value="4g">agente-4g</option>
+            <option value="fibra">agente-fibra</option>
+            <option value="bench">bench (sin ISP)</option>
+          </select>
+        </label>
+        <label>Qué enviar
+          <select id="sTipo">
+            <option value="h2">Visita HTTPS (TCP + TLS + HTTP/2)</option>
+            <option value="h3">Visita HTTP/3 (QUIC por UDP)</option>
+            <option value="dns">Solo DNS</option>
+            <option value="ping">Ping (ICMP)</option>
+          </select>
+        </label>
+        <label>Velocidad
+          <select id="sVel"><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select>
+        </label>
+        <label>Paquetes
+          <select id="sAuto"><option value="1">Todos seguidos</option><option value="0">De uno en uno</option></select>
+        </label>
+      </div>
+      <div class="botones">
+        <button id="bPlay" class="prim">▶ Enviar</button>
+        <button id="bPaso">⏭ Siguiente</button>
+        <button id="bReset">↺ Reiniciar</button>
+      </div>
+      <div class="ahora" id="ahora"><div class="q">Qué está pasando</div>Elige desde dónde y qué enviar, y pulsa <b>Enviar</b>. El sobre se mueve por los cables y cada equipo cuenta qué le hace al paquete.</div>
+      <h3>Lista de eventos <span style="text-transform:none;letter-spacing:0;font-weight:400">· clic en uno para abrirlo por capas</span></h3>
+      <table class="ev"><thead><tr><th>#</th><th>Retardo</th><th>Paquete</th><th>Prot.</th></tr></thead><tbody id="tEv"></tbody></table>
+      <p class="nota-sim">“Retardo” es el que <b>pusimos con netem</b> en cada router (la mitad del RTT por sentido), sumado. No es una medición: los tiempos medidos están en <code>resultados/</code>. Los puertos de origen (41234, 50123…) son de ejemplo.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ================= COMANDOS ================= -->
+<section id="vCmd" class="vista"><div class="pagina">
+  <h1>Ver la red de verdad, dentro de Docker</h1>
+  <p class="lead">Packet Tracer <b>simula</b> los paquetes. Este laboratorio los <b>emula</b>: cada contenedor es un Linux con sus propias interfaces, rutas, firewall y colas, y los paquetes son reales (se pueden capturar con tcpdump y abrir en Wireshark). Estos comandos te dejan mostrar cada parte. Todos se corren en PowerShell, en la carpeta <code>proyecto-g2</code>, con Docker Desktop abierto.</p>
+  <div class="aviso"><b>Antes de nada:</b> <code>python lab.py up</code> levanta todo el laboratorio (espera a que todos estén “healthy”). Para apagarlo: <code>python lab.py down</code>. Las salidas que ves abajo son las <b>esperadas según <code>compose.yml</code></b>; en tu pantalla puede variar el número que aparece tras la <code>@</code> de cada interfaz y el orden de las líneas.</div>
+  <div class="grid2" id="gridCmd"></div>
+</div></section>
+
+<!-- ================= CAPAS ================= -->
+<section id="vCapas" class="vista"><div class="pagina">
+  <h1>Capa por capa: qué configuramos y dónde</h1>
+  <p class="lead">Cada fila es una capa del modelo de red. Dice qué hay en el laboratorio, en qué archivo está la configuración, cómo verlo y qué experimento la rompe a propósito (con el resultado medido, sacado de <code>resultados/</code>).</p>
+  <div id="listaCapas"></div>
+</div></section>
+
+<!-- ================= VM ================= -->
+<section id="vVm" class="vista"><div class="pagina">
+  <h1>¿Por qué contenedores y no máquinas virtuales?</h1>
+  <p class="lead">La respuesta corta: <b>la configuración de red sería exactamente la misma</b>. Lo que cambia es cuánto pesa cada equipo, no cómo se configura su red.</p>
+  <div class="cita">“Cada equipo del laboratorio es un <i>network namespace</i> de Linux: tiene sus propias interfaces, su tabla de rutas, su iptables y sus colas de tc. Es el mismo mecanismo que usan Mininet o los routers virtuales. Lo configuramos con los mismos comandos que en una VM o en un router Linux real. Con VMs solo nos entraban 3 o 4 equipos; con contenedores tenemos 17 equipos en 6 subredes, y toda la red está escrita en archivos que se pueden revisar.”</div>
+  <div class="pilas">
+    <div class="pila"><h3>Con máquinas virtuales</h3><svg viewBox="0 0 420 230" width="100%" id="svgVm"></svg></div>
+    <div class="pila"><h3>Este laboratorio (contenedores)</h3><svg viewBox="0 0 420 230" width="100%" id="svgCt"></svg></div>
+  </div>
+  <div class="aviso"><b>Dato que sorprende:</b> en Windows, Docker ya corre dentro de <b>una</b> máquina virtual Linux (WSL2). Todo el laboratorio vive en esa VM, y dentro de ella cada contenedor es un equipo con su propia red. O sea: sí usamos una VM, pero una sola, en lugar de 17.</div>
+  <table class="cmp">
+    <tr><th>Qué se compara</th><th>17 máquinas virtuales</th><th>Este laboratorio</th></tr>
+    <tr><td>Interfaces, IP y rutas propias</td><td><span class="si">Sí</span></td><td><span class="si">Sí</span>: <code>ip addr</code> y <code>ip route</code> en cada contenedor</td></tr>
+    <tr><td>NAT, firewall, colas (iptables, tc)</td><td><span class="si">Sí</span></td><td><span class="si">Sí</span>, con los mismos comandos (<code>isp/perfil.sh</code>)</td></tr>
+    <tr><td>Paquetes reales (Wireshark)</td><td><span class="si">Sí</span></td><td><span class="si">Sí</span>: tcpdump en cualquier interfaz</td></tr>
+    <tr><td>Kernel propio en cada equipo</td><td><span class="si">Sí</span></td><td><span class="no">No</span>: comparten uno, pero cada uno tiene su propia pila de red (rutas, iptables, colas y ajustes TCP)</td></tr>
+    <tr><td>Memoria</td><td>Unos 0,5–1 GB por VM → <b>8,5 a 17 GB</b></td><td>Límites de 64 a 512 MB por equipo → <b>3,4 GB como máximo</b> sumando todos (<code>mem_limit</code> en compose.yml). La VM de WSL2 de esta laptop tiene 7,6 GB.</td></tr>
+    <tr><td>Levantarlo</td><td>Instalar y configurar cada VM a mano</td><td><code>python lab.py up</code></td></tr>
+    <tr><td>Repetirlo en otra laptop</td><td>Copiar discos de varios GB</td><td>Clonar el repositorio: la red está en texto (compose.yml + scripts)</td></tr>
+    <tr><td>Lo que no se puede</td><td>—</td><td>Mezclar sistemas (p. ej. un router con Cisco IOS). Para medir TCP, colas, NAT y HTTP no hace falta.</td></tr>
+  </table>
+  <h2 style="margin-top:28px;color:var(--navy);font-size:20px">Si el profesor pregunta…</h2>
+  <div class="grid2">
+    <div class="tarj"><h3>“¿Dónde está la parte de redes?”</h3><p>En tres sitios: <code>compose.yml</code> (6 subredes y la IP fija de cada equipo), <code>isp/perfil.sh</code> (router: netem, HTB, NAT) y <code>edge/nginx.conf</code> (TLS, HTTP/1.1, 2 y 3, balanceo, límite de tasa). Y en vivo, con <code>docker compose exec isp-mala ip route</code>, <code>tc -s qdisc</code> e <code>iptables -t nat -L</code>.</p></div>
+    <div class="tarj"><h3>“¿Esto no es solo programación?”</h3><p>No. Los routers son Linux reenviando paquetes (<code>ip_forward=1</code>), con NAT de verdad y colas de verdad. El experimento de la red mala tira el 3 % de los paquetes reales, y se ve en tcpdump.</p></div>
+    <div class="tarj"><h3>“¿Por qué no Packet Tracer o GNS3?”</h3><p>Packet Tracer simula y no deja medir TCP real, TLS 1.3 ni HTTP/3. Nosotros necesitábamos tráfico web real para medir tiempos. GNS3 usa VMs: no entraba en la RAM.</p></div>
+    <div class="tarj"><h3>“¿Cómo sale un agente a Internet?”</h3><p>Agente → su router ISP (ruta por defecto puesta en <code>isp/agente.sh</code>) → NAT a la IP del router en el núcleo → edge 10.30.0.80. Usa la pestaña <b>Simulación</b> para verlo paso a paso.</p></div>
+  </div>
+</div></section>
+
+<!-- modal PDU -->
+<div id="modal"><div class="caja"><div class="caja-cab"><span class="pr" id="mPr"></span><h2 id="mTit"></h2><button id="mCerrar" aria-label="Cerrar">×</button></div><div class="caja-cuerpo" id="mCuerpo"></div></div></div>
+
+<script>
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* ====================== DATOS (de compose.yml, isp/*.sh, edge/nginx.conf, dns/) ====================== */
+const COL = {usr:"#C98A06", isp:"#3F8F5E", core:"#3B6FD1", edge:"#8A55C9", dc:"#C2365E", mgmt:"#6B7385", win:"#2F3646"};
+const ZONA_NOM = {usr:"Usuarios", isp:"ISP", core:"Núcleo (Internet del lab)", edge:"Borde", dc:"Datacenter", mgmt:"Gestión", win:"Tu Windows"};
+const ISP = {
+  fibra:{rtt:10, loss:0,   down:100, up:50, net:"10.20.1", core:"10.30.0.11", n:1},
+  "4g": {rtt:60, loss:0.5, down:20,  up:5,  net:"10.20.2", core:"10.30.0.12", n:2},
+  mala: {rtt:200,loss:3,   down:2,   up:1,  net:"10.20.3", core:"10.30.0.13", n:3},
+};
+
+const NODOS = [
+  {id:"agente-fibra", t:"pc", x:95,  y:150, z:"usr", sub:"CHASKI"},
+  {id:"agente-4g",    t:"pc", x:95,  y:340, z:"usr", sub:"CHASKI"},
+  {id:"agente-mala",  t:"pc", x:95,  y:530, z:"usr", sub:"CHASKI"},
+  {id:"net-fibra", t:"sw", x:250, y:150, z:"usr", sub:"10.20.1.0/24"},
+  {id:"net-4g",    t:"sw", x:250, y:340, z:"usr", sub:"10.20.2.0/24"},
+  {id:"net-mala",  t:"sw", x:250, y:530, z:"usr", sub:"10.20.3.0/24"},
+  {id:"isp-fibra", t:"rt", x:412, y:150, z:"isp", sub:"10 ms · 100/50 Mb"},
+  {id:"isp-4g",    t:"rt", x:412, y:340, z:"isp", sub:"60 ms · 20/5 Mb"},
+  {id:"isp-mala",  t:"rt", x:412, y:530, z:"isp", sub:"200 ms · 2/1 Mb · 3 %"},
+  {id:"net-core", t:"sw", x:610, y:340, z:"core", sub:"10.30.0.0/24"},
+  {id:"coredns",  t:"dns",x:610, y:160, z:"core", sub:"DNS · 10.30.0.53"},
+  {id:"bench",    t:"pc", x:610, y:530, z:"core", sub:"curl · 10.30.0.70"},
+  {id:"windows",  t:"win",x:805, y:160, z:"win",  sub:"tu navegador"},
+  {id:"edge",     t:"srv",x:805, y:340, z:"edge", sub:"nginx"},
+  {id:"net-dc",   t:"sw", x:990, y:340, z:"dc",   sub:"10.40.0.0/24"},
+  {id:"app-1",    t:"srv",x:1175,y:170, z:"dc",   sub:"API Go"},
+  {id:"app-2",    t:"srv",x:1175,y:340, z:"dc",   sub:"API Go"},
+  {id:"app-3",    t:"srv",x:1175,y:510, z:"dc",   sub:"API Go"},
+  {id:"postgres", t:"db", x:990, y:530, z:"dc",   sub:"PostgreSQL"},
+  {id:"net-mgmt",      t:"sw", x:700, y:722, z:"mgmt", sub:"10.50.0.0/24", g:"m"},
+  {id:"chaski-ctl",    t:"mon",x:300, y:722, z:"mgmt", sub:"10.50.0.5", g:"m"},
+  {id:"grafana",       t:"mon",x:470, y:722, z:"mgmt", sub:"10.50.0.30", g:"m"},
+  {id:"prometheus",    t:"mon",x:930, y:722, z:"mgmt", sub:"10.50.0.90", g:"m"},
+  {id:"nginx-exporter",t:"mon",x:1100,y:722, z:"mgmt", sub:"10.50.0.91", g:"m"},
+];
+const POS = Object.fromEntries(NODOS.map(n => [n.id, n]));
+
+// Interfaces: [nombre, red, IP]
+const IFS = {
+  "coredns":[["eth0","net-core","10.30.0.53"]],
+  "bench":[["eth0","net-core","10.30.0.70"]],
+  "edge":[["core0","net-core","10.30.0.80"],["dc0","net-dc","10.40.0.80"],["mgmt0","net-mgmt","10.50.0.80"]],
+  "postgres":[["eth0","net-dc","10.40.0.20"]],
+  "chaski-ctl":[["eth0","net-mgmt","10.50.0.5"]],
+  "grafana":[["eth0","net-mgmt","10.50.0.30"]],
+  "prometheus":[["eth0","net-mgmt","10.50.0.90"]],
+  "nginx-exporter":[["eth0","net-mgmt","10.50.0.91"]],
+};
+for (const [o, p] of Object.entries(ISP)) {
+  IFS["agente-"+o] = [["isp0","net-"+o,p.net+".10"],["mgmt0","net-mgmt","10.50.0.2"+p.n]];
+  IFS["isp-"+o] = [["usr0","net-"+o,p.net+".254"],["core0","net-core",p.core]];
+}
+for (const n of [1,2,3]) IFS["app-"+n] = [["eth*","net-dc","10.40.0.1"+n],["eth*","net-mgmt","10.50.0.4"+n]];
+const ifDe = (nodo, red) => (IFS[nodo] || []).find(i => i[1] === red);
+
+// Cables: [a, b, etiqueta, fracción donde va la etiqueta]
+const ENL = [];
+for (const [o, p] of Object.entries(ISP)) {
+  ENL.push(["agente-"+o, "net-"+o, `isp0 · .10`, .5]);
+  ENL.push(["net-"+o, "isp-"+o, `usr0 · .254`, .5]);
+  ENL.push(["isp-"+o, "net-core", `core0 · ${p.core}`, .45]);
+}
+ENL.push(["coredns","net-core","10.30.0.53 :53",.5],["bench","net-core","10.30.0.70",.5],
+         ["net-core","edge","core0 · 10.30.0.80",.5],["edge","net-dc","dc0 · 10.40.0.80",.5],
+         ["net-dc","app-1","10.40.0.11 :8000",.55],["net-dc","app-2","10.40.0.12 :8000",.55],
+         ["net-dc","app-3","10.40.0.13 :8000",.55],["net-dc","postgres","10.40.0.20 :5432",.62]);
+const PUB = ["windows","edge","127.0.0.1 :80 :443 → edge"];
+// Gestión: [nodo, IP en net-mgmt, recorrido]
+const MG = [
+  ["agente-fibra","10.50.0.21","izq"],["agente-4g","10.50.0.22","izq"],["agente-mala","10.50.0.23","izq"],
+  ["edge","10.50.0.80","abajo"],["app-1","10.50.0.41","der"],["app-2","10.50.0.42","der"],["app-3","10.50.0.43","der"],
+  ["chaski-ctl","10.50.0.5","sube"],["grafana","10.50.0.30","sube"],["prometheus","10.50.0.90","sube"],["nginx-exporter","10.50.0.91","sube"],["net-mgmt","","sube"],
+];
+const BUS_Y = 662;
+
+/* ====================== FICHAS DE CADA EQUIPO ====================== */
+const C = (cmd, out) => [cmd, out];
+const DEV = {};
+for (const [o, p] of Object.entries(ISP)) {
+  const half = p.rtt / 2;
+  DEV["agente-"+o] = {
+    rol:`Cliente: la “casa” de un usuario con ${o === "mala" ? "una conexión mala" : o === "4g" ? "datos móviles 4G" : "fibra"}. Aquí corre CHASKI, el generador de tráfico.`,
+    gw:`default via ${p.net}.254 (isp-${o})`, dns:"10.30.0.53",
+    conf:[
+      `<code>isp/agente.sh</code> cambia la ruta por defecto: <code>ip route replace default via ${p.net}.254</code>. Sin esto Docker la mandaría a ${p.net}.1 (el host) y el tráfico <b>se saltaría el router</b>: todo parecería rápido.`,
+      `Apaga TSO/GSO/GRO con <code>ethtool</code>, para que netem vea paquetes de verdad y no “súper paquetes” de 64 KB.`,
+      `CHASKI pregunta al DNS del lab (<code>CHASKI_DNS=10.30.0.53:53</code>) y confía en la CA propia (<code>/certs/ca.crt</code>).`,
+      `La red de gestión 10.50.0.0/24 va directa: las órdenes y las métricas no pasan por el router ni sufren netem.`],
+    arch:["compose.yml","isp/agente.sh","chaski/"],
+    cli:[
+      C(`docker compose exec agente-${o} ip -br addr`, `lo        UNKNOWN  127.0.0.1/8\nisp0@ifN  UP       ${p.net}.10/24\nmgmt0@ifN UP       10.50.0.2${p.n}/24`),
+      C(`docker compose exec agente-${o} ip route`, `default via ${p.net}.254 dev isp0\n${p.net}.0/24 dev isp0 proto kernel scope link src ${p.net}.10\n10.50.0.0/24 dev mgmt0 proto kernel scope link src 10.50.0.2${p.n}`),
+      C(`docker compose exec agente-${o} tracepath -n 10.30.0.80`, ` 1:  ${p.net}.254     ← isp-${o}\n 2:  10.30.0.80      ← edge (llegó en 2 saltos)`),
+      C(`docker compose exec agente-${o} ping -c 4 10.30.0.80`, `tiempo ≈ ${p.rtt} ms (el RTT que puso netem)${p.loss ? `\ncon ${p.loss} % de pérdida por sentido, a veces falta alguno` : ""}`),
+      C(`docker compose exec agente-${o} dig +short tienda.g2.lab`, `10.30.0.80`),
+    ]};
+  DEV["isp-"+o] = {
+    rol:`Router del proveedor “${o}”. Es un Linux que reenvía paquetes, hace NAT y emula el enlace: RTT ${p.rtt} ms, pérdida ${p.loss} %, bajada ${p.down} Mbit/s y subida ${p.up} Mbit/s.`,
+    gw:`default via 10.30.0.1 (core0)`, extra:[["ifb0","(virtual)","netem de bajada"],["ifb1","(virtual)","netem de subida"]],
+    conf:[
+      `<code>net.ipv4.ip_forward=1</code> (en compose.yml): el contenedor reenvía paquetes entre usr0 y core0, o sea, <b>es un router</b>.`,
+      `<b>Retardo y pérdida</b> con <code>netem</code>: ${half} ms y ${p.loss} % en cada sentido (en ifb0 y ifb1).`,
+      `<b>Velocidad</b> con <code>HTB</code>: ${p.down} Mbit/s hacia el usuario (sale por usr0) y ${p.up} Mbit/s hacia el núcleo (sale por core0). Cola <code>pfifo</code> de 1000 paquetes o <code>fq_codel</code> (E2).`,
+      `<b>NAT</b>: <code>iptables -t nat -A POSTROUTING -o core0 -j MASQUERADE</code>. Todos los clientes salen con ${p.core}. <code>conntrack</code> recuerda cada traducción. Con <code>--puertos</code> se achica el rango (E3).`,
+      `Se cambia en vivo: <code>python lab.py perfil ${o} --rtt 300 --perdida 5</code>; se vuelve con <code>python lab.py perfil restaurar</code>.`],
+    arch:["compose.yml","isp/router.sh","isp/perfil.sh","isp/comun.sh"],
+    cli:[
+      C(`docker compose exec isp-${o} ip -br addr`, `usr0@ifN   UP       ${p.net}.254/24\ncore0@ifN  UP       ${p.core}/24\nifb0       UNKNOWN\nifb1       UNKNOWN`),
+      C(`docker compose exec isp-${o} ip route`, `default via 10.30.0.1 dev core0\n${p.net}.0/24 dev usr0 proto kernel scope link src ${p.net}.254\n10.30.0.0/24 dev core0 proto kernel scope link src ${p.core}`),
+      C(`docker compose exec isp-${o} sysctl net.ipv4.ip_forward`, `net.ipv4.ip_forward = 1`),
+      C(`docker compose exec isp-${o} tc -s qdisc show`, `qdisc htb 1: dev usr0 root ... default 0x10\nqdisc pfifo 10: dev usr0 parent 1:10 limit 1000p\nqdisc htb 1: dev core0 root ... default 0x10\nqdisc pfifo 10: dev core0 parent 1:10 limit 1000p\nqdisc netem 80xx: dev ifb0 root limit 20000 delay ${half}ms loss ${p.loss}%\nqdisc netem 80xx: dev ifb1 root limit 20000 delay ${half}ms loss ${p.loss}%\n(con -s se ven paquetes enviados, descartados y la cola “backlog”)`),
+      C(`docker compose exec isp-${o} iptables -t nat -L POSTROUTING -n -v`, `Chain POSTROUTING (policy ACCEPT)\n pkts bytes target      prot opt in  out    source     destination\n  ...   ... MASQUERADE  all  --  *   core0  0.0.0.0/0  0.0.0.0/0`),
+      C(`docker compose exec isp-${o} conntrack -L`, `tcp 6 ... ESTABLISHED src=${p.net}.10 dst=10.30.0.80 sport=41234 dport=443\n                     src=10.30.0.80 dst=${p.core} sport=443 dport=41234 [ASSURED]\n(una línea por conexión: la ida original y la vuelta ya traducida)`),
+      C(`docker compose exec isp-${o} tcpdump -n -c 5 -i usr0 host 10.30.0.80`, `IP ${p.net}.10.41234 > 10.30.0.80.443: Flags [S] ...   ← ANTES del NAT`),
+      C(`docker compose exec isp-${o} tcpdump -n -c 5 -i core0 host 10.30.0.80`, `IP ${p.core}.41234 > 10.30.0.80.443: Flags [S] ...   ← DESPUÉS del NAT`),
+    ]};
+}
+DEV["coredns"] = {
+  rol:"Servidor DNS del laboratorio (CoreDNS). Traduce tienda.g2.lab a la IP del edge.",
+  conf:[`Zona <code>g2.lab</code> en <code>dns/db.g2.lab</code>: <b>tienda A 10.30.0.80</b> y <b>ns A 10.30.0.53</b>, TTL 60 s (corto, para poder cambiarlo en los experimentos).`,
+        `Cualquier otro nombre (google.com…) responde <b>NXDOMAIN</b> al instante: el lab no sale a Internet.`,
+        `Salud en :8080 para el healthcheck de Docker.`],
+  arch:["dns/Corefile","dns/db.g2.lab"],
+  cli:[C(`docker compose exec bench dig @10.30.0.53 tienda.g2.lab`, `;; ANSWER SECTION:\ntienda.g2.lab.   60   IN   A   10.30.0.80`),
+       C(`docker compose exec bench dig @10.30.0.53 google.com`, `;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN`)]};
+DEV["bench"] = {
+  rol:"Cliente de pruebas conectado directo al núcleo, sin ISP ni netem: sirve de línea base. Trae curl con HTTP/3 y tcpdump.",
+  gw:"en net-core (sin router de por medio)", dns:"10.30.0.53",
+  conf:[`Está en la misma subred que el edge: sus paquetes no pasan por ningún NAT ni retardo.`,`Su curl está compilado con nghttp2 y ngtcp2: habla HTTP/1.1, HTTP/2 y HTTP/3.`],
+  arch:["compose.yml","bench/Dockerfile"],
+  cli:[C(`docker compose exec bench curl --cacert /certs/ca.crt -sI https://tienda.g2.lab/healthz`, `HTTP/2 200\nalt-svc: h3=":443"; ma=86400`),
+       C(`docker compose exec bench curl --cacert /certs/ca.crt --http3-only -sI https://tienda.g2.lab/healthz`, `HTTP/3 200`),
+       C(`docker compose exec bench curl -s http://10.30.0.80:8081/healthz`, `ok   ← puerto en claro, solo en net-core (E4)`)]};
+DEV["windows"] = {
+  rol:"Tu laptop. Docker Desktop corre todo el laboratorio dentro de UNA máquina virtual Linux (WSL2). Desde Windows solo se ven los puertos publicados.",
+  conf:[`<code>127.0.0.1:80</code> y <code>127.0.0.1:443</code> (TCP y UDP) van al edge. Solo en 127.0.0.1: nadie de tu red Wi-Fi puede entrar.`,
+        `<code>127.0.0.1:3000</code> va a Grafana (paneles de monitoreo).`,
+        `Las redes 10.x del lab no existen en Windows: son bridges dentro de la VM de WSL2.`],
+  arch:["compose.yml (ports:)"],
+  cli:[C(`docker compose ps`, `NAME                 SERVICE      STATUS          PORTS\nchaski-edge-1        edge         Up (healthy)    127.0.0.1:80->80/tcp, 127.0.0.1:443->443/tcp, 127.0.0.1:443->443/udp\nchaski-grafana-1     grafana      Up              127.0.0.1:3000->3000/tcp\n...`)]};
+DEV["edge"] = {
+  rol:"El servidor que da la cara (nginx). Recibe a los clientes, cifra con TLS 1.3, habla HTTP/1.1, 2 y 3, y reparte las peticiones entre las tres apps.",
+  gw:"default via 10.30.0.1 (core0). Las respuestas a los routers (10.30.0.11-13) van directo: misma subred.",
+  conf:[`Escucha <b>TCP 443</b> (TLS 1.3; HTTP/1.1 y HTTP/2 por ALPN) y <b>UDP 443</b> (QUIC → HTTP/3). Anuncia h3 con <code>Alt-Svc</code>. El 80 redirige a 443.`,
+        `Certificado firmado por la CA propia del lab (<code>certs/generar.sh</code>); clave X25519; sin 0-RTT.`,
+        `<b>Balanceador</b>: <code>upstream</code> con <code>least_conn</code> (o <code>round_robin</code>) hacia 10.40.0.11-13:8000, con 32 conexiones keepalive.`,
+        `<b>Límite de tasa</b> <code>limit_req</code>: global 200 pet/s o por IP 50 pet/s → responde <b>429</b> (E8).`,
+        `Puertos de experimento solo en net-core: <code>:8081</code> HTTP en claro y <code>:8082</code> con cola de aceptación de 8 (E4).`,
+        `Gestión: <code>stub_status</code> en 10.50.0.80:8080, solo en net-mgmt.`],
+  arch:["edge/nginx.conf","edge/upstream/*.conf","edge/limite/*.conf","edge/arranque.sh"],
+  cli:[C(`docker compose exec edge nginx -T`, `(imprime toda la configuración que nginx está usando: nginx.conf + upstream + límite)`),
+       C(`docker run --rm --network container:chaski-edge-1 chaski/isp:f03 ip -br addr`, `core0@ifN  UP  10.30.0.80/24\ndc0@ifN    UP  10.40.0.80/24\nmgmt0@ifN  UP  10.50.0.80/24\n(la imagen de nginx no trae “ip”: se presta la del router y se mete en la red del edge)`),
+       C(`docker run --rm --network container:chaski-edge-1 chaski/isp:f03 ss -tlnu`, `udp  UNCONN  0.0.0.0:443         ← QUIC / HTTP/3\ntcp  LISTEN  0.0.0.0:443         ← TLS / HTTP/1.1 y HTTP/2\ntcp  LISTEN  0.0.0.0:80\ntcp  LISTEN  10.30.0.80:8081 · 10.30.0.80:8082 · 10.50.0.80:8080`),
+       C(`docker compose exec edge tail -f /var/log/edge/acceso.log`, `... 10.30.0.13 "GET /api/productos HTTP/2.0" 200 HTTP/2.0 ... up=10.40.0.12:8000 ...\n(el cliente que ve nginx es el ROUTER 10.30.0.13, por el NAT)`)]};
+for (const n of [1,2,3]) DEV["app-"+n] = {
+  rol:`Copia ${n} de la tienda (API en Go). Solo vive en el datacenter: desde fuera únicamente se llega a ella a través del edge.`,
+  conf:[`La API escucha solo en <code>10.40.0.1${n}:8000</code> (net-dc) y las métricas solo en <code>10.50.0.4${n}:9100</code> (net-mgmt).`,
+        `Rutas: <code>/api/productos</code>, <code>/api/buscar</code>, <code>/api/pedido</code>, <code>/healthz</code>.`,
+        `Base de datos: <code>DB_URL</code> → 10.40.0.20:5432. Límite de 0,5 CPU y 128 MB.`],
+  arch:["app/main.go","compose.yml"],
+  cli:[C(`docker compose exec edge curl -s http://10.40.0.1${n}:8000/healthz`, `(responde la app-${n}: el edge sí la alcanza por dc0)`),
+       C(`docker compose exec agente-mala curl -m 3 http://10.40.0.1${n}:8000/healthz`, `curl: (28) timeout   ← un cliente no llega: Docker aísla una red de otra`)]};
+DEV["postgres"] = {
+  rol:"Base de datos de la tienda (PostgreSQL 16). La más protegida: solo está en net-dc y no publica ningún puerto.",
+  conf:[`IP 10.40.0.20, puerto 5432, solo en net-dc.`,`Configuración ligera: 30 conexiones como máximo, 32 MB de búfer.`,`Tablas iniciales en <code>db/init.sql</code>.`],
+  arch:["compose.yml","db/init.sql"],
+  cli:[C(`docker compose exec postgres psql -U tienda -c "select count(*) from productos"`, `(cuenta los productos de la tienda)`)]};
+DEV["chaski-ctl"] = {rol:"Control de CHASKI: da órdenes a los tres agentes por la red de gestión y junta sus resultados.",
+  conf:[`Solo en net-mgmt (10.50.0.5): el control nunca se mezcla con el tráfico que se mide.`], arch:["chaski/","compose.yml"], cli:[]};
+DEV["prometheus"] = {rol:"Guarda las métricas (series de tiempo) de las apps y del edge.",
+  conf:[`Escucha en 10.50.0.90:9090, solo en net-mgmt. Qué lee y cada cuánto: <code>monitoreo/prometheus.yml</code>.`], arch:["monitoreo/prometheus.yml"], cli:[]};
+DEV["grafana"] = {rol:"Paneles de monitoreo. Se abre desde Windows en http://127.0.0.1:3000.",
+  conf:[`10.50.0.30 en net-mgmt, publicado en 127.0.0.1:3000. Solo lectura, sin usuario.`], arch:["monitoreo/grafana/"], cli:[]};
+DEV["nginx-exporter"] = {rol:"Traduce el stub_status de nginx a métricas para Prometheus.",
+  conf:[`Lee http://10.50.0.80:8080/estado y expone 10.50.0.91:9113.`], arch:["compose.yml"], cli:[]};
+const REDDESC = {
+  "net-fibra":"Red de la casa con fibra.", "net-4g":"Red del usuario con 4G.", "net-mala":"Red del usuario con conexión mala.",
+  "net-core":"El “Internet” del laboratorio: aquí se encuentran los routers ISP, el DNS, el bench y el edge.",
+  "net-dc":"Red interna del datacenter: edge, apps y base de datos. Ningún cliente entra directo.",
+  "net-mgmt":"Red de gestión, fuera de banda: control y métricas viajan aparte, sin pasar por los routers ni sufrir netem.",
+};
+for (const r of Object.keys(REDDESC)) {
+  const sub = POS[r].sub;
+  DEV[r] = {red:true, rol:`Switch virtual: un bridge Linux que Docker crea dentro de la VM de WSL2. ${REDDESC[r]}`,
+    conf:[`Subred <b>${sub}</b> declarada en <code>compose.yml</code> (sección <code>networks:</code>), con IP fija para cada equipo.`,
+          `La <b>.1</b> es el propio host (la VM de WSL2); Docker la usa como puerta de enlace por defecto.`,
+          `Es capa 2: entrega cada trama al puerto correcto según la MAC. Las MAC se aprenden con ARP.`],
+    arch:["compose.yml"],
+    cli:[C(`docker network inspect chaski_${r}`, `"Subnet": "${sub}",\n"Gateway": "${sub.replace(/0\/24$/,"1")}",\n"Containers": { ... "IPv4Address": "..." }   ← un bloque por equipo`),
+         C(`docker network ls --filter name=chaski`, `chaski_net-4g   chaski_net-core   chaski_net-dc\nchaski_net-fibra   chaski_net-mala   chaski_net-mgmt   (driver: bridge)`)]};
+}
+
+/* ====================== DIBUJO ====================== */
+function mk(tag, at, padre) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in at) e.setAttribute(k, at[k]);
+  if (padre) padre.appendChild(e);
+  return e;
+}
+function icono(t, c) {
+  const blanco = `fill="#fff"`;
+  switch (t) {
+    case "pc": return `<rect x="-24" y="-24" width="48" height="33" rx="4" fill="${c}"/><rect x="-20" y="-20" width="40" height="25" rx="1.5" fill="#fff" opacity=".92"/><path d="M-12 -10h24M-12 -4h16" stroke="${c}" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M-6 9h12l3 8h-18z" fill="${c}"/><rect x="-15" y="16" width="30" height="4.5" rx="2" fill="${c}"/>`;
+    case "rt": return `<ellipse cx="0" cy="9" rx="28" ry="10" fill="${c}"/><ellipse cx="0" cy="9" rx="28" ry="10" fill="#000" opacity=".22"/><rect x="-28" y="-7" width="56" height="16" fill="${c}"/><ellipse cx="0" cy="-7" rx="28" ry="10" fill="${c}"/><ellipse cx="0" cy="-7" rx="28" ry="10" fill="#fff" opacity=".22"/><g stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-19 -7h11M-11 -10l3 3-3 3M19 -7h-11M11 -10l-3 3 3 3M0 -15v4M0 1v-4"/></g>`;
+    case "sw": return `<rect x="-31" y="-14" width="62" height="28" rx="6" fill="${c}"/><rect x="-31" y="-14" width="62" height="10" rx="6" fill="#fff" opacity=".18"/><g stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-18 -4h30M8 -8l4 4-4 4M18 5h-30M-8 1l-4 4 4 4"/></g>`;
+    case "srv": return `<rect x="-18" y="-27" width="36" height="54" rx="4" fill="${c}"/><g ${blanco} opacity=".88"><rect x="-12" y="-20" width="24" height="5" rx="1.5"/><rect x="-12" y="-10" width="24" height="5" rx="1.5"/><rect x="-12" y="0" width="24" height="5" rx="1.5"/></g><circle cx="8" cy="16" r="3" fill="#7CF29B"/><circle cx="-1" cy="16" r="3" fill="#fff" opacity=".5"/>`;
+    case "dns": return `<rect x="-18" y="-27" width="36" height="54" rx="4" fill="${c}"/><text x="0" y="-4" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Segoe UI">DNS</text><rect x="-12" y="4" width="24" height="5" rx="1.5" fill="#fff" opacity=".8"/><circle cx="8" cy="17" r="3" fill="#7CF29B"/>`;
+    case "db": return `<path d="M-21 -16v32a21 7.5 0 0 0 42 0v-32" fill="${c}"/><ellipse cx="0" cy="-16" rx="21" ry="7.5" fill="${c}"/><ellipse cx="0" cy="-16" rx="21" ry="7.5" fill="#fff" opacity=".3"/><path d="M-21 -4a21 7.5 0 0 0 42 0M-21 7a21 7.5 0 0 0 42 0" stroke="#fff" stroke-width="1.6" opacity=".55" fill="none"/>`;
+    case "win": return `<rect x="-24" y="-20" width="48" height="30" rx="3" fill="${c}"/><g fill="#5EA0FF"><rect x="-10" y="-15" width="9" height="9"/><rect x="1" y="-15" width="9" height="9"/><rect x="-10" y="-4" width="9" height="9"/><rect x="1" y="-4" width="9" height="9"/></g><path d="M-30 12h60l-5 7h-50z" fill="${c}"/>`;
+    case "mon": return `<rect x="-21" y="-17" width="42" height="31" rx="4" fill="${c}"/><polyline points="-14,7 -6,-2 2,4 13,-9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="-9" r="2.6" fill="#7CF29B"/>`;
+  }
+}
+
+const gZ = $("#gZonas"), gE = $("#gEnl"), gT = $("#gEtq"), gN = $("#gNod"), gP = $("#gPaq");
+const ENL_EL = {};   // "a|b" -> path
+const ETQ_EL = {};
+const clave = (a, b) => [a, b].sort().join("|");
+
+function dibujarZonas() {
+  const Z = [
+    ["usr", 18, 70, 314, 548, "Usuarios"], ["isp", 344, 70, 136, 548, "ISP"],
+    ["core", 492, 70, 236, 548, "Núcleo · Internet del lab"], ["edge", 740, 70, 132, 548, "Borde"],
+    ["dc", 884, 70, 498, 548, "Datacenter"], ["mgmt", 18, 636, 1364, 150, "Gestión (fuera de banda)"],
+  ];
+  for (const [z, x, y, w, h, t] of Z) {
+    const g = mk("g", {class:"zona" + (z === "mgmt" ? " g-m" : "")}, gZ);
+    mk("rect", {x, y, width:w, height:h, fill:COL[z], "fill-opacity":.06, stroke:COL[z], "stroke-opacity":.45}, g);
+    mk("text", {x:x + 12, y:y + 20, fill:COL[z]}, g).textContent = t;
+  }
+}
+function linea(a, b, cls, f, txt, grupo) {
+  const A = POS[a], B = POS[b];
+  const p = mk("path", {d:`M${A.x} ${A.y}L${B.x} ${B.y}`, class:"enlace " + cls}, gE);
+  if (grupo) p.classList.add(grupo);
+  ENL_EL[clave(a, b)] = p;
+  if (txt) {
+    const x = A.x + (B.x - A.x) * f, y = A.y + (B.y - A.y) * f;
+    const g = mk("g", {class:"etq" + (grupo ? " " + grupo : "")}, gT);
+    const w = txt.length * 6.1 + 10;
+    mk("rect", {x:x - w / 2, y:y - 9, width:w, height:17}, g);
+    mk("text", {x, y:y + 3.6, "text-anchor":"middle"}, g).textContent = txt;
+    ETQ_EL[clave(a, b)] = g;
+  }
+}
+function dibujarEnlaces() {
+  for (const [a, b, t, f] of ENL) linea(a, b, "", f, t);
+  linea(PUB[0], PUB[1], "pub", .5, PUB[2]);
+  // red de gestión: bus horizontal y bajadas
+  mk("path", {d:`M40 ${BUS_Y}H1362`, class:"enlace mgmt g-m"}, gE);
+  for (const [id, , via] of MG) {
+    const n = POS[id];
+    let d;
+    if (via === "izq") d = `M${n.x - 26} ${n.y}H40V${BUS_Y}`;
+    else if (via === "der") d = `M${n.x + 20} ${n.y}H1362V${BUS_Y}`;
+    else if (via === "abajo") d = `M${n.x} ${n.y + 80}V${BUS_Y}`;
+    else d = `M${n.x} ${n.y - 22}V${BUS_Y}`;
+    mk("path", {d, class:"enlace mgmt g-m"}, gE);
+  }
+}
+function dibujarNodos() {
+  for (const n of NODOS) {
+    const g = mk("g", {class:"nodo" + (n.g === "m" ? " g-m" : ""), transform:`translate(${n.x} ${n.y})`, "data-id":n.id, tabindex:0}, gN);
+    mk("circle", {class:"halo", r:42}, g);
+    mk("rect", {x:-40, y:-34, width:80, height:68, fill:"transparent"}, g);
+    const ic = mk("g", {class:"ico", filter:"url(#sombra)"}, g);
+    ic.innerHTML = icono(n.t, COL[n.z]);
+    const dy = n.t === "sw" ? 30 : n.t === "rt" ? 36 : 44;
+    mk("text", {class:"nom", y:dy, "text-anchor":"middle"}, g).textContent = n.id;
+    mk("text", {class:"sub", y:dy + 14, "text-anchor":"middle"}, g).textContent = n.sub;
+    const mg = MG.find(m => m[0] === n.id && m[1] && n.g !== "m");
+    if (mg) mk("text", {class:"mg g-m", y:dy + 27, "text-anchor":"middle"}, g).textContent = "mgmt " + mg[1];
+    g.addEventListener("click", () => elegir(n.id));
+    g.addEventListener("keydown", e => { if (e.key === "Enter") elegir(n.id); });
+  }
+}
+dibujarZonas(); dibujarEnlaces(); dibujarNodos();
+
+$("#verMgmt").addEventListener("change", e => document.querySelectorAll(".g-m").forEach(el => el.classList.toggle("oculto", !e.target.checked)));
+$("#verEtq").addEventListener("change", e => gT.classList.toggle("oculto", !e.target.checked));
+
+/* ====================== PANEL: DISPOSITIVO ====================== */
+function bloqueCli([cmd, out]) {
+  return `<div class="cmd"><code>${esc(cmd)}</code><button class="copiar" data-c="${esc(cmd)}">Copiar</button></div><pre class="salida"><span class="lbl">salida esperada</span>${esc(out)}</pre>`;
+}
+function intro() {
+  $("#cuerpoDisp").innerHTML = `<div class="intro">
+    <h2>Cómo leer este mapa</h2>
+    <p>Es el laboratorio completo: <b>17 equipos en 6 subredes</b>, todo dentro de Docker. Funciona como Packet Tracer: <b>haz clic en cualquier equipo</b> para ver sus interfaces, sus IP, qué tiene configurado y el comando para comprobarlo en vivo.</p>
+    <div class="paso"><b class="n">1</b><div><b>Usuarios</b>: tres casas (fibra, 4G y una red mala), cada una con un agente CHASKI que genera tráfico web.</div></div>
+    <div class="paso"><b class="n">2</b><div><b>ISP</b>: tres routers Linux que hacen NAT y empeoran la conexión a propósito (retardo, pérdida y velocidad con <code>tc</code>).</div></div>
+    <div class="paso"><b class="n">3</b><div><b>Núcleo</b>: el “Internet” del lab, con su propio DNS.</div></div>
+    <div class="paso"><b class="n">4</b><div><b>Borde y datacenter</b>: nginx recibe, cifra y reparte a tres apps en Go que leen de PostgreSQL.</div></div>
+    <div class="paso"><b class="n">5</b><div><b>Gestión</b>: una red aparte para controlar y medir, sin ensuciar lo que se mide.</div></div>
+    <p>Abajo, cambia a <b>▶ Simulación</b> para mandar un paquete y verlo viajar salto a salto, con el NAT, netem y TLS explicados.</p>
+    <h3>Las 6 subredes</h3>
+    <table class="t"><tr><th>Red</th><th>Subred</th><th>Para qué</th></tr>
+      <tr><td>net-fibra</td><td class="mono">10.20.1.0/24</td><td>casa con fibra</td></tr>
+      <tr><td>net-4g</td><td class="mono">10.20.2.0/24</td><td>usuario 4G</td></tr>
+      <tr><td>net-mala</td><td class="mono">10.20.3.0/24</td><td>conexión mala</td></tr>
+      <tr><td>net-core</td><td class="mono">10.30.0.0/24</td><td>“Internet” del lab</td></tr>
+      <tr><td>net-dc</td><td class="mono">10.40.0.0/24</td><td>datacenter</td></tr>
+      <tr><td>net-mgmt</td><td class="mono">10.50.0.0/24</td><td>gestión</td></tr></table></div>`;
+}
+function elegir(id) {
+  document.querySelectorAll(".nodo").forEach(g => g.classList.toggle("sel", g.dataset.id === id));
+  mostrarPestana("disp");
+  const d = DEV[id], n = POS[id];
+  let h = `<div class="disp-cab"><svg viewBox="-36 -32 72 64">${icono(n.t, COL[n.z])}</svg><div><h2>${id}</h2><p class="rol">${d.rol}</p></div></div>
+    <span class="chip" style="background:${COL[n.z]}">${ZONA_NOM[n.z]}</span>`;
+  if (d.red) {
+    const miembros = [];
+    for (const [nodo, lista] of Object.entries(IFS)) for (const i of lista) if (i[1] === id) miembros.push([nodo, i[0], i[2]]);
+    h += `<h3>Equipos conectados</h3><table class="t"><tr><th>Equipo</th><th>Interfaz</th><th>IP</th></tr>
+      <tr><td><i>host (VM de WSL2)</i></td><td>bridge</td><td class="mono">${n.sub.replace(/0\/24$/, "1")}</td></tr>
+      ${miembros.map(m => `<tr><td>${m[0]}</td><td class="mono">${m[1]}</td><td class="mono">${m[2]}</td></tr>`).join("")}</table>`;
+  } else if (IFS[id]) {
+    const filas = IFS[id].concat(d.extra || []);
+    h += `<h3>Interfaces</h3><table class="t"><tr><th>Interfaz</th><th>Red</th><th>IP / uso</th></tr>
+      ${filas.map(i => `<tr><td class="mono">${i[0]}</td><td>${i[1]}</td><td class="mono">${i[2]}${/^\d/.test(i[2]) ? "/24" : ""}</td></tr>`).join("")}</table>
+      ${id.startsWith("app-") ? `<p class="nota-sim">“eth*”: en las apps Docker no garantiza qué red queda como eth0 y cuál como eth1.</p>` : ""}`;
+  }
+  if (d.gw) h += `<div class="kv"><b>Ruta por defecto:</b> <code>${d.gw}</code>${d.dns ? `<br><b>DNS:</b> <code>${d.dns}</code>` : ""}</div>`;
+  h += `<h3>Qué tiene configurado</h3><ul class="conf">${d.conf.map(c => `<li>${c}</li>`).join("")}</ul>`;
+  h += `<p class="arch" style="font-size:12.5px;color:var(--gris)">Archivos: ${d.arch.map(a => `<code>${a}</code>`).join(" ")}</p>`;
+  if (d.cli.length) h += `<h3>Míralo tú mismo (PowerShell, en proyecto-g2)</h3>${d.cli.map(bloqueCli).join("")}`;
+  $("#cuerpoDisp").innerHTML = h;
+  $("#cuerpoDisp").scrollTop = 0;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copiar");
+  if (!b) return;
+  navigator.clipboard.writeText(b.dataset.c).then(() => { b.textContent = "✓"; setTimeout(() => b.textContent = "Copiar", 1200); });
+});
+
+/* ====================== PESTAÑAS / MODOS ====================== */
+function mostrarPestana(p) {
+  const sim = p === "sim";
+  $("#pDisp").classList.toggle("on", !sim); $("#pSim").classList.toggle("on", sim);
+  $("#cuerpoDisp").classList.toggle("oculto", sim); $("#cuerpoSim").classList.toggle("oculto", !sim);
+  $("#mReal").classList.toggle("on", !sim); $("#mSim").classList.toggle("on", sim);
+}
+$("#pDisp").onclick = $("#mReal").onclick = () => mostrarPestana("disp");
+$("#pSim").onclick = $("#mSim").onclick = () => mostrarPestana("sim");
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".vista").forEach(v => v.classList.toggle("on", v.id === b.dataset.v));
+  window.scrollTo(0, 0);
+});
+
+/* ====================== SIMULACIÓN ====================== */
+const PCOL = {DNS:"#1F9AA6", TCP:"#3B6FD1", TLS:"#8A55C9", HTTP:"#C2365E", QUIC:"#D9730D", ICMP:"#3F8F5E", SQL:"#6B4E2E"};
+const cliIp = o => o === "bench" ? "10.30.0.70" : ISP[o].net + ".10";
+const natIp = o => o === "bench" ? "10.30.0.70" : ISP[o].core;
+const rutaCli = (o, dest) => o === "bench" ? ["bench", "net-core", dest] : ["agente-" + o, "net-" + o, "isp-" + o, "net-core", dest];
+const nomCli = o => o === "bench" ? "bench" : "agente-" + o;
+const SRVIP = {coredns:"10.30.0.53", edge:"10.30.0.80"};
+
+// Mensaje cliente <-> servidor (cruza el ISP)
+function cs(o, m) {   // cliente -> servidor
+  const path = rutaCli(o, m.a);
+  const sp = m.sp ? ":" + m.sp : "", dp = m.dp ? ":" + m.dp : "";
+  const l3 = o === "bench" ? [[`${cliIp(o)}${sp} → ${SRVIP[m.a]}${dp}`, ""]]
+    : [[`${cliIp(o)}${sp} → ${SRVIP[m.a]}${dp}`, `en net-${o} (antes del NAT)`], [`${natIp(o)}${sp} → ${SRVIP[m.a]}${dp}`, `en net-core (después del NAT)`]];
+  return {...m, de:nomCli(o), path, l3, retardo:o === "bench" ? 0 : ISP[o].rtt / 2, dir:"ida", o};
+}
+function sc(o, m) {   // servidor -> cliente
+  const path = rutaCli(o, m.de).reverse();
+  const sp = m.sp ? ":" + m.sp : "", dp = m.dp ? ":" + m.dp : "";
+  const l3 = o === "bench" ? [[`${SRVIP[m.de]}${dp} → ${cliIp(o)}${sp}`, ""]]
+    : [[`${SRVIP[m.de]}${dp} → ${natIp(o)}${sp}`, "en net-core (antes de deshacer el NAT)"], [`${SRVIP[m.de]}${dp} → ${cliIp(o)}${sp}`, `en net-${o} (NAT deshecho)`]];
+  return {...m, a:nomCli(o), path, l3, retardo:o === "bench" ? 0 : ISP[o].rtt / 2, dir:"vuelta", o};
+}
+function interno(m) { return {...m, l3:[[m.l3, ""]], retardo:0, dir:"int"}; }
+
+function flujo(o, tipo) {
+  const L = [], nat = natIp(o), cli = nomCli(o);
+  const salida = o === "bench" ? `Sale por eth0 (10.30.0.70). Está en net-core: llega directo, sin router, sin NAT y sin netem.`
+                               : `Sale por <b>isp0</b> (${cliIp(o)}). Su tabla de rutas dice <code>default via ${ISP[o].net}.254</code>: se lo pasa al router <b>isp-${o}</b>.`;
+  const dns = () => {
+    L.push(cs(o, {a:"coredns", pr:"DNS", t:"¿Cuál es la IP de tienda.g2.lab?", sp:50123, dp:53,
+      l7:"DNS · consulta tipo A: tienda.g2.lab", l4:"UDP · puerto 50123 → 53",
+      nO:`CHASKI necesita la IP del servidor y le pregunta al DNS del lab (10.30.0.53). ${salida}`,
+      nD:`CoreDNS busca en <code>dns/db.g2.lab</code> y encuentra <b>tienda A 10.30.0.80</b> (TTL 60 s).`}));
+    L.push(sc(o, {de:"coredns", pr:"DNS", t:"tienda.g2.lab = 10.30.0.80", sp:50123, dp:53,
+      l7:"DNS · respuesta: A 10.30.0.80, TTL 60", l4:"UDP · puerto 53 → 50123",
+      nO:"CoreDNS responde por eth0 (10.30.0.53).", nD:`${cli} ya sabe a dónde ir: <b>10.30.0.80</b>, el edge.`}));
+  };
+  const backend = (proto) => {
+    L.push(interno({de:"edge", a:"app-2", path:["edge","net-dc","app-2"], pr:"HTTP", t:"edge → app-2: GET /api/productos",
+      l3:"10.40.0.80:52000 → 10.40.0.12:8000", l4:"TCP · conexión keepalive ya abierta (sin saludo)",
+      l7:`HTTP/1.1 GET /api/productos · Host: tienda.g2.lab · X-Real-IP: ${nat}`,
+      nO:`nginx ${proto === "h3" ? "recibió HTTP/3 por QUIC" : "descifró la petición"}, pero hacia dentro habla HTTP/1.1 en claro. <b>least_conn</b> elige la app con menos conexiones (aquí sale app-2, de ejemplo). Sale por <b>dc0</b> (10.40.0.80).`,
+      nD:"app-2 (Go) recibe en 10.40.0.12:8000 y necesita datos: consulta la base."}));
+    L.push(interno({de:"app-2", a:"postgres", path:["app-2","net-dc","postgres"], pr:"SQL", t:"app-2 → postgres: SELECT productos",
+      l3:"10.40.0.12:43000 → 10.40.0.20:5432", l4:"TCP · puerto 5432", l7:"PostgreSQL · SELECT id, nombre, categoria, precio, stock FROM productos ORDER BY id LIMIT $1",
+      nO:"La app usa <code>DB_URL</code> → 10.40.0.20:5432.", nD:"PostgreSQL (solo en net-dc, sin puertos publicados) ejecuta la consulta."}));
+    L.push(interno({de:"postgres", a:"app-2", path:["postgres","net-dc","app-2"], pr:"SQL", t:"postgres → app-2: filas",
+      l3:"10.40.0.20:5432 → 10.40.0.12:43000", l4:"TCP", l7:"PostgreSQL · filas con los productos",
+      nO:"PostgreSQL devuelve las filas.", nD:"La app arma la respuesta en JSON."}));
+    L.push(interno({de:"app-2", a:"edge", path:["app-2","net-dc","edge"], pr:"HTTP", t:"app-2 → edge: 200 OK",
+      l3:"10.40.0.12:8000 → 10.40.0.80:52000", l4:"TCP (la conexión queda abierta para la siguiente)", l7:"HTTP/1.1 200 OK · JSON con los productos",
+      nO:"app-2 responde.", nD:`nginx anota en el registro: cliente <b>${nat}</b>, backend 10.40.0.12:8000, tiempo y código.`}));
+  };
+
+  if (tipo === "ping") {
+    L.push(cs(o, {a:"edge", pr:"ICMP", t:"Ping: echo request a 10.30.0.80", l7:"—", l4:"ICMP echo request · id 7, seq 1 (no tiene puertos)",
+      nO:`El usuario hace <code>ping 10.30.0.80</code>. ${salida}`, nD:"El kernel del edge responde solo; nginx ni se entera."}));
+    L.push(sc(o, {de:"edge", pr:"ICMP", t:"Ping: echo reply", l7:"—", l4:"ICMP echo reply · id 7, seq 1",
+      nO:"El edge sale por core0 hacia la IP que vio (la del router, si hubo NAT).", nD:`Llega la respuesta. El tiempo total ≈ el RTT de netem${o === "bench" ? " (aquí casi cero)" : ` (${ISP[o].rtt} ms)`}.`}));
+    return L;
+  }
+  dns();
+  if (tipo === "dns") return L;
+
+  const P = {sp:tipo === "h3" ? 50555 : 41234, dp:443};
+  if (tipo === "h2") {
+    L.push(cs(o, {...P, a:"edge", pr:"TCP", t:"TCP SYN: quiero conectar", l7:"—", l4:"TCP · 41234 → 443 · [SYN] · seq aleatorio",
+      nO:`Empieza el saludo de TCP (3 pasos). ${salida}`, nD:"El edge escucha en TCP 443 y acepta: contesta SYN-ACK."}));
+    L.push(sc(o, {...P, de:"edge", pr:"TCP", t:"TCP SYN-ACK: dale", l7:"—", l4:"TCP · 443 → 41234 · [SYN, ACK]",
+      nO:"El edge contesta por core0.", nD:"Primer viaje de ida y vuelta (1 RTT) gastado solo en abrir la conexión."}));
+    L.push(cs(o, {...P, a:"edge", pr:"TLS", t:"ACK + TLS ClientHello", l7:"TLS 1.3 ClientHello · SNI tienda.g2.lab · ALPN: h2, http/1.1 · clave X25519", l4:"TCP · 41234 → 443 · [ACK] + datos",
+      nO:"TCP queda abierto y en el mismo paquete empieza el saludo de TLS 1.3.", nD:"nginx elige TLS 1.3, la clave X25519 y el protocolo <b>h2</b> (ALPN)."}));
+    L.push(sc(o, {...P, de:"edge", pr:"TLS", t:"TLS ServerHello + certificado + Finished", l7:"TLS 1.3 ServerHello · certificado de tienda.g2.lab (firmado por la CA del lab) · Finished · ALPN = h2", l4:"TCP · 443 → 41234",
+      nO:"nginx manda su certificado.", nD:`CHASKI comprueba el certificado con <code>/certs/ca.crt</code>. Segundo RTT: ya hay canal cifrado.`}));
+    L.push(cs(o, {...P, a:"edge", pr:"HTTP", t:"HTTP/2 GET /api/productos (cifrado)", l7:"TLS Finished + HTTP/2 HEADERS: GET /api/productos (todo cifrado)", l4:"TCP · 41234 → 443",
+      nO:"Por fin la petición, ya cifrada.", nD:`nginx descifra. Ojo: ve como cliente a <b>${nat}</b>${o === "bench" ? "" : " (el router), no al agente: es el efecto del NAT"}.`}));
+  } else {
+    L.push(cs(o, {...P, a:"edge", pr:"QUIC", t:"QUIC Initial (con TLS ClientHello)", l7:"QUIC Initial: dentro va el TLS 1.3 ClientHello · ALPN h3", l4:"UDP · 50555 → 443",
+      nO:`QUIC va sobre <b>UDP</b> y junta el saludo de transporte con el de TLS. ${salida}`, nD:"nginx escucha UDP 443 (<code>listen 443 quic</code>) y responde."}));
+    L.push(sc(o, {...P, de:"edge", pr:"QUIC", t:"QUIC Initial + Handshake (certificado)", l7:"QUIC Initial + Handshake: ServerHello · certificado · Finished", l4:"UDP · 443 → 50555",
+      nO:"nginx manda su certificado dentro de QUIC.", nD:"Un solo RTT y ya hay conexión cifrada: <b>un viaje menos</b> que TCP + TLS (E6)."}));
+    L.push(cs(o, {...P, a:"edge", pr:"HTTP", t:"HTTP/3 GET /api/productos", l7:"QUIC Handshake Finished + HTTP/3 HEADERS: GET /api/productos (cifrado)", l4:"UDP · 50555 → 443",
+      nO:"La petición viaja en el mismo vuelo que el final del saludo.", nD:`nginx la recibe. Ve como cliente a <b>${nat}</b>${o === "bench" ? "" : " (el router), por el NAT"}.`}));
+  }
+  backend(tipo);
+  L.push(sc(o, {...P, de:"edge", pr:"HTTP", t:`${tipo === "h3" ? "HTTP/3" : "HTTP/2"} 200 OK (cifrado)`, l7:`${tipo === "h3" ? "HTTP/3" : "HTTP/2"} 200 · JSON con los productos (cifrado)`, l4:tipo === "h3" ? "UDP · 443 → 50555" : "TCP · 443 → 41234",
+    nO:"El edge cifra la respuesta y sale por core0.", nD:"CHASKI anota cuánto tardó la visita. ¡Listo!"}));
+  return L;
+}
+
+function notaSalto(m, nodo, i) {
+  if (i === 0) return m.nO;
+  if (i === m.path.length - 1) return m.nD;
+  if (nodo.startsWith("net-")) {
+    const prev = m.path[i - 1], next = m.path[i + 1];
+    const a = ifDe(prev, nodo), b = ifDe(next, nodo);
+    return `Switch <b>${nodo}</b> (bridge de Docker, capa 2): la trama va de <code>${prev} ${a ? a[0] : ""}</code> a <code>${next} ${b ? b[0] : ""}</code>, según la MAC de destino.`;
+  }
+  if (nodo.startsWith("isp-")) {
+    const o = nodo.slice(4), p = ISP[o], half = p.rtt / 2;
+    const perd = p.loss ? ` y lo puede tirar (${p.loss} %)` : "";
+    if (m.dir === "ida") return `Entra por <b>usr0</b>. <b>netem</b> (ifb1) lo retrasa <b>${half} ms</b>${perd}. Ruta: 10.30.0.0/24 está directo por core0. <b>NAT</b>: origen ${p.net}.10 → <b>${p.core}</b> (conntrack lo anota). Sale por <b>core0</b> con <b>HTB</b> a ${p.up} Mbit/s.`;
+    return `Entra por <b>core0</b>. <b>netem</b> (ifb0) lo retrasa <b>${half} ms</b>${perd}. <b>conntrack</b> deshace el NAT: destino ${p.core} → <b>${p.net}.10</b>. Sale por <b>usr0</b> con <b>HTB</b> a ${p.down} Mbit/s.`;
+  }
+  return "";
+}
+
+const S = {msgs:[], idx:0, corriendo:false, token:0};
+function prepararSim() {
+  S.token++; S.corriendo = false; S.idx = 0;
+  S.msgs = flujo($("#sOrigen").value, $("#sTipo").value);
+  gP.innerHTML = "";
+  limpiarLuces();
+  let acc = 0;
+  $("#tEv").innerHTML = S.msgs.map((m, i) => {
+    acc += m.retardo;
+    return `<tr class="pend" data-i="${i}"><td>${i + 1}</td><td class="mono">${m.retardo ? "+" + m.retardo : "0"} ms<br><span style="color:#A7AEBB">Σ ${acc} ms</span></td><td><b>${m.de}</b> → <b>${m.a}</b><br>${m.t}</td><td><span class="pr" style="background:${PCOL[m.pr]}">${m.pr}</span></td></tr>`;
+  }).join("");
+  document.querySelectorAll("#tEv tr").forEach(tr => tr.onclick = () => abrirPdu(+tr.dataset.i));
+  ahora(`Listo: ${S.msgs.length} paquetes preparados desde <b>${nomCli($("#sOrigen").value)}</b>. Pulsa <b>Enviar</b> o <b>Siguiente</b>.`);
+  botones();
+}
+function ahora(html, quien) { $("#ahora").innerHTML = `<div class="q">${quien ? esc(quien) : "Qué está pasando"}</div>${html}`; }
+function botones() {
+  const fin = S.idx >= S.msgs.length;
+  $("#bPlay").disabled = S.corriendo || fin; $("#bPaso").disabled = S.corriendo || fin;
+  $("#bPlay").textContent = S.idx === 0 ? "▶ Enviar" : "▶ Seguir";
+}
+function limpiarLuces() {
+  document.querySelectorAll(".enlace.act").forEach(e => e.classList.remove("act"));
+  document.querySelectorAll(".etq.act").forEach(e => e.classList.remove("act"));
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
+function mover(sobre, A, B, ms, tok) {
+  return new Promise(res => {
+    const t0 = performance.now();
+    const paso = now => {
+      if (tok !== S.token) return res(false);
+      const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      sobre.setAttribute("transform", `translate(${A.x + (B.x - A.x) * e} ${A.y + (B.y - A.y) * e})`);
+      k < 1 ? requestAnimationFrame(paso) : res(true);
+    };
+    requestAnimationFrame(paso);
+  });
+}
+function pulso(id) {
+  const g = gN.querySelector(`[data-id="${id}"]`);
+  if (!g) return;
+  g.classList.remove("pulso"); void g.getBBox(); g.classList.add("pulso");
+}
+async function animar(i, tok) {
+  const m = S.msgs[i], vel = +$("#sVel").value;
+  document.querySelectorAll("#tEv tr").forEach(tr => tr.classList.toggle("cur", +tr.dataset.i === i));
+  const fila = $(`#tEv tr[data-i="${i}"]`); fila.scrollIntoView({block:"nearest"});
+  limpiarLuces();
+  gP.innerHTML = "";
+  const sobre = mk("g", {class:"sobre"}, gP), col = PCOL[m.pr];
+  mk("rect", {x:-15, y:-10, width:30, height:20, rx:3, fill:col, stroke:"#fff", "stroke-width":1.5}, sobre);
+  mk("path", {d:"M-15 -10L0 2L15 -10", stroke:"#fff", "stroke-width":1.5, fill:"none"}, sobre);
+  const tag = mk("g", {}, sobre);
+  const w = m.pr.length * 7 + 10;
+  mk("rect", {x:-w / 2, y:-30, width:w, height:15, rx:3, fill:"#19213A"}, tag);
+  mk("text", {x:0, y:-19, "text-anchor":"middle"}, tag).textContent = m.pr;
+  const P0 = POS[m.path[0]];
+  sobre.setAttribute("transform", `translate(${P0.x} ${P0.y})`);
+  pulso(m.path[0]);
+  ahora(notaSalto(m, m.path[0], 0), `${m.path[0]} · ${m.t}`);
+  if (!await espera(900 / vel).then(() => tok === S.token)) return false;
+  for (let k = 0; k < m.path.length - 1; k++) {
+    const a = m.path[k], b = m.path[k + 1], key = clave(a, b);
+    ENL_EL[key] && ENL_EL[key].classList.add("act");
+    ETQ_EL[key] && ETQ_EL[key].classList.add("act");
+    const A = POS[a], B = POS[b], dist = Math.hypot(B.x - A.x, B.y - A.y);
+    if (!await mover(sobre, A, B, (380 + dist * 2.2) / vel, tok)) return false;
+    pulso(b);
+    const nota = notaSalto(m, b, k + 1);
+    ahora(nota, `${b} · ${m.t}`);
+    const pausa = b.startsWith("net-") ? 650 : 1500;
+    await espera(pausa / vel);
+    if (tok !== S.token) return false;
+  }
+  fila.classList.remove("pend"); fila.classList.add("hecho");
+  return true;
+}
+async function correr(todos) {
+  if (S.corriendo || S.idx >= S.msgs.length) return;
+  S.corriendo = true; botones();
+  const tok = S.token;
+  do {
+    const ok = await animar(S.idx, tok);
+    if (!ok) return;
+    S.idx++;
+  } while (todos && S.idx < S.msgs.length && tok === S.token);
+  S.corriendo = false; botones();
+  if (S.idx >= S.msgs.length) {
+    const total = S.msgs.reduce((s, m) => s + m.retardo, 0);
+    ahora(`Terminó: ${S.msgs.length} paquetes. Solo por el retardo que puso netem se van <b>${total} ms</b>${$("#sOrigen").value === "bench" ? " (bench no pasa por ningún ISP)" : ""}. Haz clic en cualquier fila de la lista para abrir el paquete por capas.`, "Fin");
+  }
+}
+$("#bPlay").onclick = () => correr($("#sAuto").value === "1");
+$("#bPaso").onclick = () => correr(false);
+$("#bReset").onclick = prepararSim;
+$("#sOrigen").onchange = $("#sTipo").onchange = prepararSim;
+
+function abrirPdu(i) {
+  const m = S.msgs[i];
+  $("#mPr").textContent = m.pr; $("#mPr").style.background = PCOL[m.pr];
+  $("#mTit").textContent = `#${i + 1} · ${m.t}`;
+  const l2 = [];
+  m.path.forEach((n, k) => {
+    if (!n.startsWith("net-")) return;
+    const a = ifDe(m.path[k - 1], n), b = ifDe(m.path[k + 1], n);
+    l2.push(`<b>${n}</b>: MAC de <code>${m.path[k - 1]} ${a ? a[0] : ""}</code> → MAC de <code>${m.path[k + 1]} ${b ? b[0] : ""}</code>`);
+  });
+  const l3 = m.l3.map(([ip, donde]) => `<span class="mono">${ip}</span>${donde ? ` <span style="color:var(--gris)">· ${donde}</span>` : ""}`).join("<br>");
+  const capas = [["Capa 7 · Aplicación", "#C2365E", m.l7], ["Capa 4 · Transporte", "#3B6FD1", m.l4], ["Capa 3 · Red (IP)", "#3F8F5E", l3],
+                 ["Capa 2 · Enlace", "#C98A06", l2.join("<br>") + `<br><span style="color:var(--gris)">La IP de destino no cambia (salvo el NAT); la MAC cambia en cada salto.</span>`]];
+  let h = `<p style="margin:0 0 8px;color:var(--gris)"><b>${m.de}</b> → <b>${m.a}</b> · retardo de netem en este paquete: <b>${m.retardo} ms</b></p>
+    <div class="osi">${capas.map(([n, c, v]) => `<div class="cap" style="background:${c}">${n}</div><div>${v}</div>`).join("")}</div>
+    <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--suave);margin:18px 0 4px">Recorrido salto a salto</h3>`;
+  h += m.path.map((n, k) => `<div class="salto"><b class="q">${k + 1}. ${n}</b><div>${notaSalto(m, n, k)}</div></div>`).join("");
+  $("#mCuerpo").innerHTML = h;
+  $("#modal").classList.add("on");
+}
+$("#mCerrar").onclick = () => $("#modal").classList.remove("on");
+$("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").classList.remove("on"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#modal").classList.remove("on"); });
+
+/* ====================== PÁGINA: COMANDOS ====================== */
+const GRUPOS = [
+  ["Ver todos los equipos", "Lista de contenedores, su estado y los puertos que llegan a Windows.", [
+    C("python lab.py estado", "SERVICE         STATUS\nagente-4g       Up (healthy)\nagente-fibra    Up (healthy)\n...             (17 equipos)"),
+    C("docker compose ps --format \"table {{.Service}}\\t{{.Status}}\"", "(lo mismo, directo con Docker)")]],
+  ["Ver las redes (los “switches”)", "Cada red de compose.yml es un bridge Linux con su subred.", [
+    C("docker network ls --filter name=chaski", "chaski_net-4g · chaski_net-core · chaski_net-dc\nchaski_net-fibra · chaski_net-mala · chaski_net-mgmt"),
+    C("docker network inspect chaski_net-core", "\"Subnet\": \"10.30.0.0/24\", \"Gateway\": \"10.30.0.1\"\n\"Containers\": isp-fibra 10.30.0.11, isp-4g .12, isp-mala .13,\n              coredns .53, bench .70, edge .80")]],
+  ["Entrar a un equipo y ver su IP y rutas", "Como abrir la CLI de un equipo en Packet Tracer.", [
+    C("docker compose exec agente-mala sh", "/ # ip -br addr\n/ # ip route\n/ # exit"),
+    C("docker compose exec agente-mala ip route", "default via 10.20.3.254 dev isp0\n10.20.3.0/24 dev isp0 ... src 10.20.3.10\n10.50.0.0/24 dev mgmt0 ... src 10.50.0.23")]],
+  ["Probar el camino", "Ping, saltos, DNS y una petición web real desde un cliente.", [
+    C("docker compose exec agente-mala ping -c 4 10.30.0.80", "tiempo ≈ 200 ms (RTT de la red mala)"),
+    C("docker compose exec agente-mala tracepath -n 10.30.0.80", " 1:  10.20.3.254   (isp-mala)\n 2:  10.30.0.80    (edge)"),
+    C("docker compose exec agente-mala dig +short tienda.g2.lab", "10.30.0.80"),
+    C("docker compose exec agente-mala chaski probe --proto h2 --url https://tienda.g2.lab/healthz", "(una visita real, con el desglose DNS / TCP / TLS / respuesta)")]],
+  ["Ver la emulación del enlace (tc)", "Retardo y pérdida (netem), velocidad (HTB) y la cola.", [
+    C("python lab.py perfil ver", "--- isp-fibra\nqdisc netem ... delay 5ms loss 0%\n--- isp-4g\nqdisc netem ... delay 30ms loss 0.5%\n--- isp-mala\nqdisc netem ... delay 100ms loss 3%"),
+    C("docker compose exec isp-mala tc -s qdisc show dev usr0", "qdisc htb 1: root ... Sent N bytes N pkt (dropped N, overlimits N)\n backlog Nb Np   ← la cola en este momento")]],
+  ["Ver el NAT", "La regla de iptables y las conexiones traducidas.", [
+    C("docker compose exec isp-mala iptables -t nat -L POSTROUTING -n -v", "MASQUERADE  all  --  *  core0  0.0.0.0/0  0.0.0.0/0"),
+    C("docker compose exec isp-mala conntrack -L", "src=10.20.3.10 dst=10.30.0.80 ... src=10.30.0.80 dst=10.30.0.13 ..."),
+    C("docker compose exec isp-mala conntrack -C", "N   ← cuántas conexiones sigue el NAT (E3)")]],
+  ["Capturar paquetes (para Wireshark)", "La misma conexión vista antes y después del NAT.", [
+    C("docker compose exec isp-mala tcpdump -n -c 5 -i usr0 tcp port 443", "IP 10.20.3.10.41234 > 10.30.0.80.443: Flags [S]   ← antes del NAT"),
+    C("docker compose exec isp-mala tcpdump -n -c 5 -i core0 tcp port 443", "IP 10.30.0.13.41234 > 10.30.0.80.443: Flags [S]   ← después del NAT"),
+    C("docker compose exec isp-mala tcpdump -n -i core0 -w /tmp/captura.pcap", "(Ctrl+C para parar; luego: docker compose cp isp-mala:/tmp/captura.pcap . y se abre en Wireshark)")]],
+  ["Cambiar la red en vivo", "Empeorar o mejorar un ISP sin reiniciar nada.", [
+    C("python lab.py perfil mala --rtt 400 --perdida 5", "perfil isp-mala: rtt=400ms (200+200) perdida=5%/sentido bajada=2Mbit subida=1Mbit cola=pfifo ..."),
+    C("python lab.py perfil 4g --cola fq_codel", "(cambia la cola del 4G a fq_codel: la solución del bufferbloat, E2)"),
+    C("python lab.py perfil restaurar", "(los tres routers vuelven a su perfil normal)")]],
+  ["Ver la configuración del servidor", "nginx: TLS, HTTP/1.1-2-3, balanceo y límite de tasa.", [
+    C("docker compose exec edge nginx -T", "(toda la configuración activa)"),
+    C("docker run --rm --network container:chaski-edge-1 chaski/isp:f03 ss -tlnu", "udp 0.0.0.0:443 (QUIC) · tcp 0.0.0.0:443 · tcp 0.0.0.0:80 ..."),
+    C("docker compose exec edge tail -n 5 /var/log/edge/acceso.log", "... 10.30.0.13 \"GET /api/productos HTTP/2.0\" 200 ... up=10.40.0.12:8000")]],
+  ["Comprobar el aislamiento", "Lo que NO se puede alcanzar también es configuración de red.", [
+    C("docker compose exec agente-mala curl -m 3 http://10.40.0.11:8000/healthz", "curl: (28) timeout   ← un cliente no entra al datacenter"),
+    C("docker compose exec bench dig @10.30.0.53 google.com", "status: NXDOMAIN   ← el lab no sale a Internet")]],
+];
+$("#gridCmd").innerHTML = GRUPOS.map(([t, d, cmds], i) => `<div class="tarj"><h3><span class="num">${i + 1}</span>${t}</h3><p>${d}</p>${cmds.map(bloqueCli).join("")}</div>`).join("");
+
+/* ====================== PÁGINA: CAPAS ====================== */
+const CAPAS = [
+  ["Enlace", "capa 2 · el cable", "#C98A06",
+   "Los “cables” de cada ISP: retardo y pérdida con <code>netem</code>, velocidad con <code>HTB</code> y la cola del router (<code>pfifo</code> o <code>fq_codel</code>). Los switches son bridges de Docker.",
+   "<code>isp/perfil.sh</code> · valores por ISP en <code>compose.yml</code> (PERFIL_RTT, PERFIL_PERDIDA, PERFIL_BAJADA, PERFIL_SUBIDA)",
+   "<code>python lab.py perfil ver</code><br><code>docker compose exec isp-4g tc -s qdisc</code>",
+   "<b>E2 · bufferbloat:</b> 4 descargas llenan el 4G y el ping sube de <b>60,5 a 255 ms</b>, con el servidor al 0,5 % de CPU. Con <code>fq_codel</code> vuelve a 60,5 ms."],
+  ["Red", "capa 3 · IP y rutas", "#3F8F5E",
+   "6 subredes /24 con IP fija para cada equipo. Los ISP son routers (<code>ip_forward=1</code>) con NAT (<code>MASQUERADE</code>) y <code>conntrack</code>. Los agentes cambian su ruta por defecto para pasar por su router.",
+   "<code>compose.yml</code> (networks, ipv4_address, sysctls) · <code>isp/agente.sh</code> (ruta) · <code>isp/perfil.sh</code> (NAT)",
+   "<code>docker compose exec agente-mala ip route</code><br><code>docker compose exec isp-mala iptables -t nat -L -n -v</code>",
+   "<b>E3 · NAT sin puertos:</b> 1100 conexiones por un NAT con 1000 puertos: entran <b>1000</b> y las otras 100 se quedan sin respuesta (ni siquiera un error)."],
+  ["Transporte", "capa 4 · TCP y UDP", "#3B6FD1",
+   "TCP del kernel de Linux (CUBIC o BBR), estados como <code>TIME_WAIT</code>, la cola de aceptación (<code>backlog</code>) y QUIC sobre UDP 443. Offloads apagados para medir paquetes reales.",
+   "<code>edge/nginx.conf</code> (listen 443 quic, :8082 backlog=8) · <code>isp/comun.sh</code> (ethtool)",
+   "<code>docker run --rm --network container:chaski-edge-1 chaski/isp:f03 ss -tin</code>",
+   "<b>E5:</b> con 3 % de pérdida, CUBIC logra <b>0,38 Mbit/s</b> de 2; BBR 1,79 (4,7 veces más). <b>E4:</b> solo <b>471</b> conexiones nuevas por segundo por el TIME_WAIT."],
+  ["Seguridad", "TLS 1.3 y QUIC", "#8A55C9",
+   "CA propia del laboratorio, certificado para <code>tienda.g2.lab</code>, solo TLS 1.3, clave X25519, sin 0-RTT. QUIC trae TLS 1.3 por dentro.",
+   "<code>certs/generar.sh</code> · <code>edge/nginx.conf</code> (ssl_protocols, ssl_ecdh_curve)",
+   "<code>docker compose exec bench curl -v --cacert /certs/ca.crt https://tienda.g2.lab/healthz</code>",
+   "<b>E6 · primera visita con 200 ms por viaje:</b> HTTP/2 <b>805 ms</b> (4 viajes), HTTP/3 622 ms (3 viajes), conexión reutilizada 201 ms (1 viaje)."],
+  ["Aplicación", "DNS y HTTP", "#C2365E",
+   "DNS propio (CoreDNS, zona g2.lab). HTTP/1.1, HTTP/2 y HTTP/3. Balanceo <code>least_conn</code> entre 3 apps. Límite de tasa con <code>limit_req</code> (429).",
+   "<code>dns/db.g2.lab</code> · <code>edge/nginx.conf</code> · <code>edge/upstream/</code> · <code>edge/limite/</code>",
+   "<code>docker compose exec bench dig @10.30.0.53 tienda.g2.lab</code><br><code>docker compose exec edge nginx -T</code>",
+   "<b>E7:</b> página de 31 archivos en la red mala: HTTP/1.1 <b>5,0 s</b>, HTTP/2 11,4 s, HTTP/3 14,8 s. <b>E8:</b> pico ×3 sin control: esperan 9,9 s; con límite 429: 0,07 s."],
+];
+$("#listaCapas").innerHTML = CAPAS.map(([n, s, c, que, donde, ver, exp]) =>
+  `<div class="capa"><div style="background:${c}">${n}<small>${s}</small></div>
+   <div><h4>Qué hay en el lab</h4>${que}</div>
+   <div><h4>Dónde se configura</h4>${donde}<h4 style="margin-top:10px">Cómo verlo</h4>${ver}</div>
+   <div><h4>Experimento que la rompe</h4><div class="res">${exp}</div></div></div>`).join("");
+
+/* ====================== PÁGINA: VM vs contenedores (dibujos) ====================== */
+function pilaSvg(svg, vm) {
+  const g = (x, y, w, h, fill, txt, col = "#fff", fs = 12) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}"/><text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="${fs}" fill="${col}" font-family="Segoe UI" font-weight="600">${txt}</text>`;
+  let s = "";
+  if (vm) {
+    for (let i = 0; i < 4; i++) {
+      const x = 10 + i * 102;
+      s += `<rect x="${x}" y="10" width="94" height="132" rx="8" fill="#F4F6FA" stroke="#C9D0DC"/>`;
+      s += g(x + 6, 18, 82, 26, "#C2365E", i === 3 ? "…×17" : "equipo " + (i + 1), "#fff", 11);
+      s += g(x + 6, 50, 82, 26, "#3F8F5E", "red propia", "#fff", 11);
+      s += g(x + 6, 82, 82, 24, "#5E6679", "kernel propio", "#fff", 10.5);
+      s += g(x + 6, 110, 82, 24, "#8A92A3", "~1 GB RAM", "#fff", 10.5);
+    }
+    s += g(10, 152, 400, 30, "#26314F", "Hipervisor (VirtualBox / VMware)");
+    s += g(10, 190, 400, 30, "#19213A", "Windows · 8,5 a 17 GB solo en VMs");
+  } else {
+    s += `<rect x="10" y="10" width="400" height="172" rx="10" fill="#EEF3FF" stroke="#9DB4EA" stroke-dasharray="5 4"/>`;
+    s += `<text x="20" y="28" font-size="11" fill="#3B6FD1" font-weight="700" font-family="Segoe UI">UNA VM: WSL2 (Linux)</text>`;
+    for (let i = 0; i < 5; i++) {
+      const x = 20 + i * 78;
+      s += `<rect x="${x}" y="38" width="72" height="92" rx="7" fill="#fff" stroke="#C9D0DC"/>`;
+      s += g(x + 5, 44, 62, 24, "#C2365E", i === 4 ? "…×17" : ["agente", "isp", "edge", "app"][i], "#fff", 11);
+      s += g(x + 5, 72, 62, 24, "#3F8F5E", "red propia", "#fff", 10.5);
+      s += g(x + 5, 100, 62, 24, "#8A92A3", "64–512 MB", "#fff", 10);
+    }
+    s += g(20, 140, 380, 32, "#5E6679", "un solo kernel Linux · 6 bridges = 6 switches");
+    s += g(10, 190, 400, 30, "#19213A", "Windows + Docker Desktop · máx. 3,4 GB en total");
+  }
+  svg.innerHTML = s;
+}
+pilaSvg($("#svgVm"), true); pilaSvg($("#svgCt"), false);
+
+intro();
+prepararSim();
+</script>
+</body>
+</html>

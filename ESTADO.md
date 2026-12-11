@@ -14,7 +14,7 @@
 | F07 | lab.py + capturas + E0 + E6 | hecho | 30/11/2026 |
 | F08 | E5 + E2 | hecho (E2 pfifo bajo lo predicho) | 03/12/2026 |
 | F09 | E7 + análisis | hecho (2 predicciones fallidas) | 03/12/2026 |
-| F10 | Avance del artículo + repaso (HITO 04/12) | hecho (faltan nombres) | 03/12/2026 |
+| F10 | Avance del artículo + repaso (HITO 04/12) | hecho | 03/12/2026 |
 | F11 | E4 + E3 | hecho (2 predicciones fallidas) | 03/12/2026 |
 | F12 | E8 + E1 + E9 | hecho E8 y E9; E1 lo hace el humano | 03/12/2026 |
 | F13 | Menú "Profesor, elija la capa" | hecho | 03/12/2026 |
@@ -159,5 +159,5 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - Artículo final `articulo/main.pdf` (6 págs.; E4, E3, E8, E9, discusión con tabla por capa, conclusiones; 5 RFC nuevos en la bibliografía). El avance del hito queda en `articulo/avance-0412.pdf`.
 - Tríptico `triptico/triptico.pdf` (HTML → PDF con Edge, `python triptico/imprimir.py`). Entregables a–f en `entregables/` y `diagramas/`; `lab.py empaquetar` → 14 imágenes, ≈ 680 MB (fuera de Git).
 - `docs/guion-final-1112.md`, `docs/preguntas-jurado.md` (40), `docs/checklist-1112.md`.
-- **Pendiente humano:** nombres en `main.tex` y en el tríptico; E1; verificar RFC y Mathis; capturas de Wireshark; probar el LEEME en otra laptop; ensayos y videos de respaldo.
+- **Pendiente humano:** (nombres ya puestos el 10/12) E1; verificar RFC y Mathis; capturas de Wireshark; probar el LEEME en otra laptop; ensayos y videos de respaldo.
 
