@@ -1,6 +1,7 @@
 """Menú «Profesor, elija la capa» (F13).
 
     python demo/menu.py          → abre http://127.0.0.1:8765
+    python demo/menu.py --mapa   → abre http://127.0.0.1:8765/mapa (interfaz del mapa con zoom)
 
 Solo biblioteca estándar. Escucha SOLO en 127.0.0.1. El navegador no envía comandos: elige una
 capa de una lista fija y este programa ejecuta `python lab.py demo <capa>` (nada de texto libre).
@@ -28,6 +29,14 @@ ARCHIVOS = {                        # lo único que se sirve como archivo (nada 
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/escenas.js": ("escenas.js", "text/javascript; charset=utf-8"),
     "/detras.js": ("detras.js", "text/javascript; charset=utf-8"),
+}
+MAPA = Path(__file__).resolve().parent / "web-mapa"
+ARCHIVOS_MAPA = {                   # interfaz del mapa con zoom (/mapa), también lista fija
+    "/mapa": ("index.html", "text/html; charset=utf-8"),
+    "/mapa/": ("index.html", "text/html; charset=utf-8"),
+    "/mapa/mapa.css": ("mapa.css", "text/css; charset=utf-8"),
+    "/mapa/mapa.js": ("mapa.js", "text/javascript; charset=utf-8"),
+    "/mapa/dentro.js": ("dentro.js", "text/javascript; charset=utf-8"),
 }
 
 
@@ -108,6 +117,9 @@ class Manejador(BaseHTTPRequestHandler):
         if u.path in ARCHIVOS:                       # interfaz nueva (demo/web): lista fija de archivos
             nombre, tipo = ARCHIVOS[u.path]
             self._archivo(WEB / nombre, tipo)
+        elif u.path in ARCHIVOS_MAPA:                # mapa con zoom (demo/web-mapa)
+            nombre, tipo = ARCHIVOS_MAPA[u.path]
+            self._archivo(MAPA / nombre, tipo)
         elif u.path == "/clasico":                   # menú anterior, de respaldo
             self._archivo(Path(__file__).parent / "menu.html", "text/html; charset=utf-8")
         elif u.path == "/api/grabado":
@@ -155,5 +167,5 @@ if __name__ == "__main__":
     servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador)
     print(f"Menú en http://127.0.0.1:{PUERTO}  (Ctrl+C para salir)")
     if "--sin-navegador" not in sys.argv:
-        webbrowser.open(f"http://127.0.0.1:{PUERTO}")
+        webbrowser.open(f"http://127.0.0.1:{PUERTO}" + ("/mapa" if "--mapa" in sys.argv else ""))
     servidor.serve_forever()

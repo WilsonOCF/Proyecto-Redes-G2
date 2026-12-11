@@ -96,6 +96,69 @@ Mientras mide, el panel **«Lo que pasa detrás»** dibuja en vivo lo que el lab
 
 Si el laboratorio falla en plena presentación, el enlace **«Ver la última medición paso a paso»** repite la última medición grabada con los mismos datos.
 
+### El mapa con zoom (`/mapa`)
+
+`python demo/menu.py --mapa` abre una segunda interfaz, en una página aparte: http://127.0.0.1:8765/mapa. Es toda la red en un mapa que se puede acercar. Cada problema está marcado en el lugar donde ocurre: el router 4G, el NAT de la fibra, el cable de la red mala, la puerta (nginx) y la tienda.
+
+- **Vista sencilla o técnica.** Un botón cambia entre 3 zonas (casas, internet, centro de datos) y los 17 contenedores con sus 6 subredes e IP.
+- **Los números 1 a 5** (o las teclas 1–5) llevan la cámara hasta el equipo, que «se abre». Adentro hay una animación de lo que pasa (la fila, la tabla NAT, el cable que pierde paquetes, los saludos, el portero) y un panel con la pregunta, *El problema / La solución* y el número antes → después.
+- **▶ Medir en vivo** corre la misma prueba de `python lab.py demo <capa>` en el laboratorio. Los iconos ⓘ, gráfica y 🎓 agrandan el recuadro y muestran la explicación, todas las mediciones y lo que hay que mirar en Wireshark.
+- **Tráfico:** los cables se ponen gruesos y rojos según la etapa que se está midiendo.
+- **Seguir un paquete:** recorre el camino casa → router → DNS → puerta → tienda y muestra las 5 capas del paquete (HTTP, TLS, TCP, IP, Ethernet). En cada salto resalta la capa que cambia.
+- **Ficha del equipo:** al tocar un equipo se ve su configuración (netem → HTB → cola, NAT, interfaces), tomada de `compose.yml` y `isp/perfil.sh`.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/mapa/1-sencilla.png" alt="Mapa sencillo: casas, internet y centro de datos con los 5 lugares numerados"></td>
+    <td width="50%"><img src="docs/img/mapa/2-tecnica.png" alt="Mapa técnico: 17 contenedores, 6 subredes e IP"></td>
+  </tr>
+  <tr>
+    <td><b>Vista sencilla.</b> Los 5 lugares donde se pierde el tiempo.</td>
+    <td><b>Vista técnica.</b> Los mismos equipos con sus subredes, IP e interfaces.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/mapa/3-enlace.png" alt="Dentro del router 4G: la fila de paquetes y el ping"></td>
+    <td><img src="docs/img/mapa/4-enlace-info.png" alt="El recuadro crece y muestra qué pasa, qué hace el laboratorio y la solución"></td>
+  </tr>
+  <tr>
+    <td><b>Dentro del router 4G.</b> La fila se llena y el ping (punto azul) espera detrás.</td>
+    <td><b>ⓘ</b> El recuadro crece: lo que ves, lo que hace el laboratorio y la solución.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/mapa/5-enlace-grafica.png" alt="Todas las mediciones del ping, por etapa"></td>
+    <td><img src="docs/img/mapa/6-aplicacion.png" alt="La tienda con el portero (límite de tasa)"></td>
+  </tr>
+  <tr>
+    <td><b>Gráfica.</b> Cada punto es un ping real: sin carga, cola normal y <code>fq_codel</code>.</td>
+    <td><b>Aplicación.</b> Con portero, lo que sobra recibe 429 y los que entran esperan poco.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/mapa/7-ficha.png" alt="Ficha del router 4G con su configuración"></td>
+    <td><img src="docs/img/mapa/8-paquete.png" alt="Seguir un paquete: el router cambia la IP de origen (NAT)"></td>
+  </tr>
+  <tr>
+    <td><b>Ficha del equipo.</b> Cómo trata el router lo que baja a la casa.</td>
+    <td><b>Seguir un paquete.</b> En el router solo cambia la capa de red: el NAT pone su IP.</td>
+  </tr>
+</table>
+
+Los números del mapa salen de `resultados/demo/<capa>-ultimo.json`, la última medición real. Las capturas son del 11/12/2026, con el laboratorio encendido.
+
+### Comandos para probar la red a mano
+
+Los contenedores son equipos de verdad, con IP, rutas y herramientas (`ping`, `tracepath`, `dig`, `curl`, `tcpdump`):
+
+```powershell
+docker compose exec agente-4g sh                  # entrar a la «casa con 4G»
+  ip route                                        # puerta de enlace: el router 10.20.2.254
+  ping -c 4 10.30.0.80                            # ≈ 60 ms (perfil 4G); en agente-fibra ≈ 10 ms, en agente-mala ≈ 200 ms
+  tracepath -n 10.30.0.80                         # pasa por el router y llega a la tienda
+  dig +short tienda.g2.lab @10.30.0.53            # el DNS del laboratorio: 10.30.0.80
+  curl -k https://tienda.g2.lab/api/productos     # la tienda por HTTPS
+docker compose exec isp-4g tc qdisc show          # la fila y el retardo del router
+docker compose exec isp-4g iptables -t nat -S     # el NAT (MASQUERADE)
+```
+
 ## Cómo está armado el laboratorio
 
 Todo corre en **Docker Compose**, en una sola laptop. Cada «casa» sale a internet por un router que emula una conexión distinta con `netem` y `HTB`, y todas llegan a la misma tienda.
@@ -182,6 +245,7 @@ docker compose build          # compila CHASKI y la app dentro de Docker
 python lab.py up              # enciende el laboratorio
 python lab.py e0              # 21 comprobaciones ✓/✗
 python demo/menu.py           # abre la demo en http://127.0.0.1:8765
+python demo/menu.py --mapa    # o el mapa con zoom: http://127.0.0.1:8765/mapa
 ```
 
 | Comando | Qué hace |
@@ -207,7 +271,7 @@ monitoreo/             Prometheus y Grafana
 experimentos/eN/       predicción (antes de medir) y ficha con el resultado
 resultados/eN/         CSV, JSON y salidas de cada corrida
 analisis/              gráficas e intervalos de confianza (Python)
-demo/                  la interfaz para presentar (HTML, CSS y JS sin dependencias)
+demo/                  la interfaz para presentar: web/ (camino) y web-mapa/ (mapa con zoom), HTML, CSS y JS sin dependencias
 articulo/              artículo en LaTeX (IEEEtran)
 triptico/              tríptico para la exposición
 docs/                  guion, preguntas del jurado y una explicación por fase

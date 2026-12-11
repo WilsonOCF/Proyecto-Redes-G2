@@ -161,3 +161,8 @@ Conclusión F00: **el diseño es viable tal cual.** Salidas en `resultados/f00/`
 - `docs/guion-final-1112.md`, `docs/preguntas-jurado.md` (40), `docs/checklist-1112.md`.
 - **Pendiente humano:** (nombres ya puestos el 10/12) E1; verificar RFC y Mathis; capturas de Wireshark; probar el LEEME en otra laptop; ensayos y videos de respaldo.
 
+
+### Mapa con zoom (10–11/12/2026)
+- Nueva interfaz en `demo/web-mapa/`, servida por `demo/menu.py` en `/mapa` (`--mapa` la abre). La demo de siempre (`/`) no cambió.
+- Mapa sencillo/técnico, 5 lugares que se abren con su animación, panel con «Medir en vivo», ⓘ / gráfica / profesor, tráfico en los cables, seguir un paquete y ficha de cada equipo.
+- Probado el 11/12 con el laboratorio encendido: las 5 capas midieron en vivo desde `/mapa` (enlace 258→61 ms, red 100→130, transporte 0,34→1,68 Mbit/s, seguridad 804→622 ms, aplicación p99 9,8 s→559 ms). Ping, tracepath, DNS y HTTPS (h2 y h3) verificados desde las 3 casas.

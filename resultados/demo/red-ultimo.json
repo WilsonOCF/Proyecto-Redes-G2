@@ -20,7 +20,7 @@
   "conntrack -C en isp-fibra: 100",
   "130 peticiones por 1 conexión H2: 130 correctas"
  ],
- "fecha": "04/12/2026 00:39:47",
- "duracion_s": 19.2,
- "carpeta": "resultados\\demo\\2026-12-04_00-39-28"
+ "fecha": "11/12/2026 00:09:36",
+ "duracion_s": 19.6,
+ "carpeta": "resultados\\demo\\2026-12-11_00-09-17"
 }

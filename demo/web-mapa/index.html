@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHASKI · Mapa de la red</title>
+<link rel="stylesheet" href="/mapa/mapa.css">
+</head>
+<body>
+<!-- El mapa: un solo SVG que la «cámara» mueve (arrastrar, rueda, volar a un número). -->
+<svg id="mapa" aria-label="Mapa de la red del laboratorio">
+  <g id="mundo">
+    <g id="zonas"></g>
+    <g id="cables"></g>
+    <g id="paquetes"></g>
+    <g id="ruta-bajo"></g>
+    <g id="nodos"></g>
+    <g id="ruta"></g>
+    <g id="pines"></g>
+  </g>
+</svg>
+
+<header class="top">
+  <button class="logo" id="inicio" title="Volver a toda la red">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#1F1D1A"/><path d="M9 21h6l3-7 4 13 3-6h6" fill="none" stroke="#F4F1EA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>CHASKI
+  </button>
+  <nav class="migas" id="migas" aria-label="Dónde estás"></nav>
+  <div class="vista" id="vista" role="radiogroup" aria-label="Tipo de mapa">
+    <button data-vista="sencilla" class="on" role="radio" aria-checked="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6"/></svg>Sencilla</button>
+    <button data-vista="tecnica" role="radio" aria-checked="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="8.5" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg>Técnica</button>
+  </div>
+  <div class="der">
+    <span class="pill" id="estado-lab"><span class="d"></span><span id="estado-texto">Laboratorio</span></span>
+    <button class="pill boton" id="b-trafico" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12c3-6 6 6 9 0s6 6 9 0"/></svg>Tráfico</button>
+    <button class="pill boton" id="b-paquete" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Seguir un paquete</button>
+  </div>
+</header>
+
+<div class="titulo" id="titulo">
+  <h1>¿Se cae el servidor… o se cae el camino?</h1>
+  <p id="subtitulo">Hay 5 lugares donde se pierde el tiempo. Acércate a un número para descubrir cuál.</p>
+</div>
+
+<!-- abajo al centro: ayuda, leyenda del tráfico o pasos del paquete (uno a la vez) -->
+<div class="abajo" id="ayuda"><span><b>Rueda</b> para acercar</span><span><b>Arrastra</b> para moverte</span><span><b>Toca un número</b> (o teclas 1–5) para volar ahí</span></div>
+<div class="abajo claro" id="leyenda-trafico" hidden>
+  <span class="ley-t"><span class="d"></span><b>Tráfico</b></span>
+  <span class="ley-esc">poco <svg width="120" height="16"><path d="M4 8H40" stroke="#CDBFA6" stroke-width="3" stroke-linecap="round"/><path d="M46 8H80" stroke="#A8743A" stroke-width="7" stroke-linecap="round"/><path d="M86 8H116" stroke="#C0434F" stroke-width="13" stroke-linecap="round"/></svg> lleno</span>
+  <span class="ley-txt" id="trafico-txt">No hay ninguna medición corriendo.</span>
+</div>
+<div class="abajo claro pasos" id="pasos" hidden></div>
+
+<div class="mini" id="mini" title="Toca para moverte"><svg viewBox="0 0 1920 1080" id="mini-svg"></svg></div>
+<div class="nivel" id="nivel"><span id="nivel-txt">Toda la red</span><div><i></i><i></i><i></i></div></div>
+<div class="zoom">
+  <button id="z-mas" title="Acercar">+</button><button id="z-menos" title="Alejar">−</button><button id="z-todo" title="Ver toda la red">⤢</button>
+</div>
+
+<div class="tip" id="tip" hidden></div>
+
+<!-- ficha de un equipo (al tocar un equipo del mapa) -->
+<aside class="ficha" id="ficha" hidden></aside>
+
+<!-- tarjeta del paquete (modo «Seguir un paquete») -->
+<aside class="tarjeta-paquete" id="tarjeta-paquete" hidden></aside>
+
+<!-- Dentro de una capa: el equipo «se abre» y a la derecha el panel con la pregunta -->
+<section class="dentro" id="dentro" hidden>
+  <div class="caja" id="caja">
+    <div class="caja-k" id="caja-k">DENTRO DEL ROUTER</div>
+    <canvas id="escena"></canvas>
+    <div class="caja-extra" id="extra" hidden></div>
+  </div>
+  <aside class="panel" id="panel">
+    <div class="k"><i id="p-num">1</i><span id="p-capa">CAPA</span></div>
+    <h2 id="p-pregunta"></h2>
+    <div class="tog" role="radiogroup" aria-label="Problema o solución">
+      <button data-modo="problema" class="on">El problema</button><button data-modo="solucion">La solución</button>
+    </div>
+    <div class="lbl" id="p-serie">EN VIVO</div>
+    <canvas id="grafica" width="420" height="170"></canvas>
+    <div class="big"><span class="a" id="v-antes">—</span><small id="v-unidad"></small><span class="f" id="v-flecha">→</span><span class="dsp" id="v-despues">?</span></div>
+    <div class="nota" id="p-nota"></div>
+    <div class="origen" id="p-origen"></div>
+    <div class="btns">
+      <button class="btn" id="medir"><span id="medir-txt">▶ Medir en vivo</span></button>
+      <button class="ib" data-extra="info" title="¿Qué pasa aquí?"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+      <button class="ib" data-extra="grafica" title="Ver todas las mediciones"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><circle cx="8" cy="15" r="1.2"/><circle cx="12" cy="9" r="1.2"/><circle cx="16" cy="12" r="1.2"/><circle cx="19" cy="6" r="1.2"/></svg></button>
+      <button class="ib" data-extra="profe" title="Para el profesor"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/></svg></button>
+    </div>
+    <button class="repetir" id="repetir">↻ Repetir la última medición grabada</button>
+  </aside>
+</section>
+
+<script src="/mapa/mapa.js"></script>
+<script src="/mapa/dentro.js"></script>
+</body>
+</html>
